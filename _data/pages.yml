@@ -10,4 +10,5 @@ titles:
 
 # Pages to leave out of the list, by URL. The wedding invitations are friends'
 # pages, not part of the homepage, and don't load the list themselves either.
-hide: [/senujin/, /yoonyoung/]
+# /flying/data/ is flying/data/README.md, which GitHub Pages renders as a page.
+hide: [/senujin/, /yoonyoung/, /flying/data/]

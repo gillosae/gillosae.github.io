@@ -15,11 +15,14 @@
 
   const pages = [
     {%- for p in site.pages -%}
+      {%- comment -%}
+        Go by the source file, not the URL: permalink /:slug.html gives pages
+        URLs like /aib. This keeps .md/.html and drops main.scss, feed.xml, ...
+      {%- endcomment -%}
       {%- assign u = p.url | replace: 'index.html', '' -%}
-      {%- assign tail = u | slice: -5, 5 -%}
-      {%- assign last = u | slice: -1 -%}
-      {%- if last == '/' or tail == '.html' -%}
-        {%- unless u == '/404.html' or site.data.pages.hide contains u -%}
+      {%- assign ext = p.name | split: '.' | last -%}
+      {%- if ext == 'md' or ext == 'markdown' or ext == 'html' -%}
+        {%- unless p.name contains '404' or site.data.pages.hide contains u -%}
           {%- assign t = p.title | default: site.data.pages.titles[u] -%}
           {%- if u == '/' -%}{%- assign t = t | default: site.title -%}{%- endif -%}
     { url: {{ u | jsonify }}, title: {{ t | strip | jsonify }} },
