@@ -1,0 +1,13 @@
+# The Ctrl+T / Ctrl+K page list (assets/js/pages.js) finds every page by itself.
+# This file only adds what it can't work out: titles for the standalone apps,
+# which have no front matter to take one from, and pages to leave out.
+
+titles:
+  /countdown/: "Countdown Timer"
+  /flying/: "Flying"
+  /hanasu/: "はなす · 말하는 일본어"
+  /taberu/: "일본어 가나 훈련"
+
+# Pages to leave out of the list, by URL. The wedding invitations are friends'
+# pages, not part of the homepage, and don't load the list themselves either.
+hide: [/senujin/, /yoonyoung/]
