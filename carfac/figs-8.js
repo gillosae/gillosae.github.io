@@ -277,10 +277,11 @@
   // §6 — efferents land basal to the place that drove them
   panel('anat-agc-space', 208, function (T) {
     var pk = A.mmFromBase(1000), u = A.uncoiled(18, 34, 1.0, { bm: 1, fluid: 1 }, {}), s = u.svg, x = u.X(pk), k;
+    // efferent endings land 0.5 … 3.2 mm toward the base of the place that drove them (about half an octave)
     s += K.arrow([[x, u.yMid - 6], [x, 18]], { color: T.ihc, width: 2 });
     s += K.label(x + 6, 24, '이 자리의 신호가 뇌간으로', { size: 10.5, weight: 650 });
-    for (k = 0; k < 4; k++) { var xe = u.X(pk - 0.6 - k * 1.3); s += K.arrow([[xe - 26, 20], [xe, u.yMid - 7]], { color: T.agc, width: 1.8, head: 6, opacity: 1 - k * 0.17 }); }
-    s += K.label(u.X(pk - 5) - 34, 24, '되먹임은 입구 쪽으로 퍼져 도착', { size: 10.5, weight: 650, anchor: 'end' });
+    for (k = 0; k < 4; k++) { var xe = u.X(pk - 0.5 - k * 0.9); s += K.arrow([[xe - 26, 20], [xe, u.yMid - 7]], { color: T.agc, width: 1.8, head: 6, opacity: 1 - k * 0.17 }); }
+    s += K.label(u.X(pk - 3.4) - 34, 24, '되먹임은 입구 쪽으로 퍼져 도착', { size: 10.5, weight: 650, anchor: 'end' });
     s += K.arrow([[u.X(8), u.yMid + 26], [u.X(18), u.yMid + 26]], { color: T.car, width: 1.8 });
     s += K.text(u.X(13), u.yMid + 42, '진행파 방향', { size: 10.5, anchor: 'middle' });
     s += K.text(u.pt.base[0], 196, 'Base', { size: 11, fill: T.ink, weight: 650, anchor: 'middle' }) + K.text(u.pt.apex[0] - 8, 196, 'Apex', { size: 11, fill: T.ink, weight: 650, anchor: 'end' });
