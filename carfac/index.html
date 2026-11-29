@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>CARFAC 시각화</title>
-<meta name="description" content="디지털 달팽이관 모델 CARFAC(CAR · DOHC · DIHC · AGC)을 브라우저에서 직접 돌려 보며 처음부터 끝까지 따라가는 인터랙티브 해설.">
+<meta name="description" content="디지털 달팽이관 모델 CARFAC(CAR · DOHC · DIHC · AGC)을 브라우저에서 직접 돌려 보며, 각 부품이 실제 귀의 어디에 해당하는지와 함께 처음부터 끝까지 따라가는 인터랙티브 해설.">
 <meta property="og:title" content="CARFAC 시각화">
 <meta property="og:description" content="디지털 달팽이관 CARFAC을 부품별로 열어 보는 인터랙티브 해설. 모든 그림은 브라우저 안에서 실제 모델을 돌려 그립니다.">
 <link rel="icon" href="/assets/logo.png">
@@ -44,13 +44,14 @@
 <header class="hero">
   <p class="eyebrow">Lyon, Human and Machine Hearing (2017) · 15–19장, 21장</p>
   <h1>CARFAC 시각화</h1>
-  <p class="lead"><b>CARFAC</b>은 소리 파형 $x(t)$를 받아 기저막의 진동(<b>BM</b>)과 청신경의 발화 패턴(<b>NAP</b>)을 내놓는 디지털 달팽이관입니다. 이 페이지는 그 안을 부품별로 열어 봅니다.</p>
-  <p class="lead">그림은 미리 그려 둔 것이 아닙니다. 브라우저 안에서 실제 CARFAC 모델을 돌려 그 자리에서 계산한 결과이고, 슬라이더를 움직이면 모델이 다시 돕니다.</p>
+  <p class="lead"><b>CARFAC</b>은 소리 파형 $x(t)$를 받아 기저막의 진동(<b>BM</b>)과 청신경의 발화 패턴(<b>NAP</b>)을 내놓는 디지털 달팽이관입니다.</p>
 
   <figure class="figure">
-    <div class="fig" data-fig="hero" style="--h:270" data-label="달팽이관을 편 그림 위에서 진행파의 봉우리가 입력 주파수에 따라 자리를 옮기는 애니메이션"></div>
-    <figcaption><b>달팽이관을 길게 편 그림.</b> 왼쪽이 입구(Base), 오른쪽이 안쪽 끝(Apex)입니다. 들어오는 소리의 주파수가 바뀌면 진행파의 봉우리가 자리를 옮깁니다. 고음은 입구 가까이에서, 저음은 깊숙한 곳에서 봉우리를 만듭니다. 점 71개가 CARFAC의 탭(채널) 71개입니다.</figcaption>
+    <div class="fig" data-fig="overview" style="--h:510" data-label="소리 파형이 달팽이관으로 들어가 기저막의 진동과 청신경의 발화 패턴이 되어 나오는 과정을 보여 주는 개요 애니메이션"></div>
+    <figcaption><b>한눈에 보기.</b> ① 소리 파형 $x(t)$가 고막과 이소골을 거쳐 ② 달팽이관으로 들어갑니다. 달팽이관 안에서는 주파수마다 다른 자리의 기저막이 흔들립니다(파란 점). 고음은 입구(Base) 쪽, 저음은 안쪽 끝(Apex) 쪽입니다. 그 흔들림을 유모세포가 감지해 청신경으로 내보냅니다. CARFAC은 이 과정을 계산으로 흉내 내어 두 가지를 출력합니다. ③ 71개 자리 각각의 기저막 진동(BM)과 ④ 각 자리에서 뇌로 가는 신호의 세기(NAP)입니다. 세로선이 지금 재생 중인 시각이고, 0.2초짜리 소리를 느리게 되풀이합니다.</figcaption>
   </figure>
+
+  <p class="lead">이 페이지는 그 안을 부품별로 열어 봅니다. 그림은 미리 그려 둔 것이 아니라 브라우저 안에서 실제 CARFAC 모델을 돌려 그 자리에서 계산한 결과이고, 슬라이더를 움직이면 모델이 다시 돕니다. 각 부품 옆에는 그것이 <b>실제 귀의 어느 부분</b>에 해당하는지 보여 주는 그림을 함께 두었습니다.</p>
 
   <h3>읽기 전에: 색과 기호</h3>
   <p>CARFAC은 부품 네 개로 이루어져 있고, 네 부품은 이 페이지 끝까지 같은 색으로 나옵니다.</p>
@@ -76,9 +77,17 @@
   <h2>부품 4개와 루프 2개</h2>
   <p>실제 귀에는 되먹임 고리가 두 개 있습니다. 하나는 기저막의 파동과 외유모세포가 주고받는 <b>빠른 고리</b>로, 소리의 진동 그대로의 속도로 돕니다. 다른 하나는 내유모세포 → 뇌간 → 원심성 신경 → 외유모세포로 돌아오는 <b>느린 고리</b>로, 수 ms에서 수백 ms에 걸쳐 전체 볼륨을 맞춥니다. CARFAC은 이 구조를 모듈 네 개로 그대로 옮겼습니다.</p>
 
+  <h3>실제 귀에서는 어디인가</h3>
+  <p>모델을 보기 전에 실제 귀를 먼저 봅시다. 달팽이관을 어느 한 자리에서 자르면 아래 왼쪽과 같은 단면이 나옵니다. 기저막 위에 <b>코르티 기관</b>이 얹혀 있고, 그 안에 내유모세포 한 줄과 외유모세포 세 줄이 있습니다. 이 단면이 달팽이관의 길이를 따라 약 35 mm 이어집니다. 오른쪽은 두 귀와 뇌간을 잇는 신경 고리입니다.</p>
+  <figure class="figure">
+    <div class="fig" data-fig="anat-map" style="--h:470" data-label="코르티 기관의 단면과 뇌간 회로 위에 CARFAC의 네 부품이 해당하는 구조를 색으로 표시한 그림"></div>
+    <figcaption><b>그림 1-1.</b> 실제 귀의 구조와 CARFAC 부품의 대응. 버튼으로 부품을 고르면 해당하는 구조만 색이 남습니다. 이 색은 페이지 끝까지 같은 뜻으로 쓰이고, 뒤의 각 절에는 그 절의 부품에 해당하는 부위만 따로 확대한 그림이 옆에 붙어 있습니다.</figcaption>
+  </figure>
+
+  <h3>모델의 블록도</h3>
   <figure class="figure">
     <div class="fig" data-fig="map" style="--h:480" data-label="CARFAC 전체 구조도: 직렬로 이어진 CAR 칸마다 DOHC와 DIHC가 붙고, 아래의 AGC 루프 필터가 DIHC 출력을 모아 DOHC로 되돌린다"></div>
-    <figcaption><b>그림 1-1.</b> CARFAC의 뼈대(책 그림 15.2를 다시 그린 것). 위의 버튼으로 두 고리를 따로 강조해 볼 수 있습니다. 가운데 칸들은 생략했고, 실제로는 같은 구조가 71번 반복됩니다.</figcaption>
+    <figcaption><b>그림 1-2.</b> CARFAC의 뼈대(책 그림 15.2를 다시 그린 것). 위의 버튼으로 두 고리를 따로 강조해 볼 수 있습니다. 가운데 칸들은 생략했고, 실제로는 같은 구조가 71번 반복됩니다.</figcaption>
   </figure>
 
   <ul class="parts">
@@ -93,7 +102,7 @@
   <p>부품을 뜯어보기 전에 전체를 한 번 돌려 봅시다. 아래 그림은 0.2초짜리 소리를 넣었을 때 모델 안에서 나오는 신호들입니다.</p>
   <figure class="figure">
     <div class="fig" data-fig="io" style="--h:650" data-label="입력 파형과 그에 대한 71채널 기저막 출력, NAP, AGC 피드백 b를 시간축에 맞춰 쌓은 그림"></div>
-    <figcaption><b>그림 1-2.</b> 세로축은 71개 채널을 특성 주파수(CF) 순으로 쌓은 것이고 위쪽이 고음입니다. 톤버스트를 넣으면 기저막에서는 1 kHz 자리 주변만 흔들리고, NAP는 소리가 시작되는 순간에 유난히 진하며, $b$는 한 박자 늦게 천천히 올라갔다가 소리가 끝난 뒤에도 잠시 남습니다. 기저막 그림에서 1 kHz보다 아래쪽 채널에 깔리는 옅은 띠는 DOHC가 만든 왜곡 성분(4절)이 저주파 칸으로 흘러간 것입니다.</figcaption>
+    <figcaption><b>그림 1-3.</b> 세로축은 71개 채널을 특성 주파수(CF) 순으로 쌓은 것이고 위쪽이 고음입니다. 톤버스트를 넣으면 기저막에서는 1 kHz 자리 주변만 흔들리고, NAP는 소리가 시작되는 순간에 유난히 진하며, $b$는 한 박자 늦게 천천히 올라갔다가 소리가 끝난 뒤에도 잠시 남습니다. 기저막 그림에서 1 kHz보다 아래쪽 채널에 깔리는 옅은 띠는 DOHC가 만든 왜곡 성분(4절)이 저주파 칸으로 흘러간 것입니다.</figcaption>
   </figure>
 </section>
 
@@ -103,7 +112,17 @@
   <h2>구슬 미끄럼틀과 텐트 기둥·말뚝</h2>
 
   <h3>왜 병렬이 아니라 직렬인가</h3>
-  <p>실제 달팽이관에서 소리는 입구(Base, 기저부)에서 안쪽 끝(Apex, 와우첨)으로 <b>진행파</b>를 그리며 나아갑니다. 파동이 짧은 한 구간을 지나는 일을 필터 하나로 근사하면(WKB 근사), 달팽이관 전체는 필터를 한 줄로 이어 붙인 <b>캐스케이드</b>가 됩니다. 구간과 구간 사이의 지점이 곧 그 자리의 기저막 움직임, 즉 탭입니다.</p>
+  <div class="side">
+    <div class="side-text">
+      <p>실제 달팽이관에서 소리는 입구(Base, 기저부)에서 안쪽 끝(Apex, 와우첨)으로 <b>진행파</b>를 그리며 나아갑니다. 등자뼈가 난원창을 밀면 림프액이 움직이고, 그 압력이 기저막을 휘게 하며, 그 휨이 입구에서 안쪽으로 한 방향으로만 퍼져 갑니다.</p>
+      <p>파동이 짧은 한 구간을 지나는 일을 필터 하나로 근사하면(WKB 근사), 달팽이관 전체는 필터를 한 줄로 이어 붙인 <b>캐스케이드</b>가 됩니다. ‘앞 칸의 출력이 뒤 칸의 입력’이라는 구조가 곧 ‘파동이 앞 구간을 지나야 뒤 구간에 닿는다’는 사실이고, 구간과 구간 사이의 지점이 그 자리의 기저막 움직임, 즉 탭입니다.</p>
+    </div>
+    <figure class="figure">
+      <p class="where"><span class="dot car"></span>실제 귀에서는 여기 · 달팽이관을 길게 편 옆모습</p>
+      <div class="fig" data-fig="anat-car-len" style="--w:440; --h:218" data-label="펼친 달팽이관의 옆모습: 등자뼈와 난원창, 전정계와 고실계, 기저막 위의 진행파, 와우공, CARFAC 탭 71개의 위치"></div>
+      <figcaption><b>직렬 구조 = 달팽이관의 길이 방향.</b> 파동은 기저막을 타고 한쪽으로만 차례차례 지나갑니다. 아래 눈금 71개가 CARFAC의 탭이고, 약 0.4 mm마다 하나입니다.</figcaption>
+    </figure>
+  </div>
   <figure class="figure">
     <div class="fig" data-fig="parcas" style="--h:300" data-label="병렬 필터뱅크와 필터 캐스케이드의 구조 비교"></div>
     <figcaption><b>그림 2-1.</b> 같은 채널들을 만드는 두 방법. 병렬 필터뱅크는 채널마다 날카로운 필터를 통째로 둬야 하지만, 캐스케이드는 가벼운 2차 필터를 한 줄로 세우고 사이사이에서 꺼내 씁니다. 앞 칸들의 효과가 곱해지므로 뒤쪽 탭일수록 사실상 차수가 높은 필터가 됩니다.</figcaption>
@@ -114,8 +133,18 @@
   </figure>
 
   <h3>71칸은 어떤 주파수에 놓이나</h3>
-  <p>각 칸이 맡는 주파수를 <b>CF</b><span class="en"> (Characteristic Frequency, 특성 주파수)</span>라 합니다. 음성 분석에서 흔히 쓰는 Mel 눈금은 700 Hz에서 꺾이기 때문에 그 아래 저음을 좁은 구간에 눌러 넣습니다. CARFAC은 달팽이관의 실제 위치–주파수 관계인 <b>Greenwood 지도</b>(꺾임 165.4 Hz)를 따라 등간격으로 칸을 놓습니다. Mel, ERB, Greenwood는 모두 같은 모양의 식이고 꺾임 주파수만 다릅니다.</p>
-  <div class="formula">$$\text{눈금 위 위치}\;\propto\;\log\!\left(\frac{f}{f_\text{break}}+1\right)$$</div>
+  <div class="side">
+    <div class="side-text">
+      <p>각 칸이 맡는 주파수를 <b>CF</b><span class="en"> (Characteristic Frequency, 특성 주파수)</span>라 합니다. 실제 기저막은 입구에서 좁고 뻣뻣하고 안쪽으로 갈수록 넓고 낭창해서, 자리마다 가장 잘 흔들리는 주파수가 다릅니다. 이 위치–주파수 관계가 <b>Greenwood 지도</b>(꺾임 165.4 Hz)이고, CARFAC은 이 지도 위에 등간격으로 칸을 놓습니다.</p>
+      <p>음성 분석에서 흔히 쓰는 Mel 눈금은 700 Hz에서 꺾이기 때문에 그 아래 저음을 좁은 구간에 눌러 넣습니다. Mel, ERB, Greenwood는 모두 같은 모양의 식이고 꺾임 주파수만 다릅니다.</p>
+      <div class="formula">$$\text{눈금 위 위치}\;\propto\;\log\!\left(\frac{f}{f_\text{break}}+1\right)$$</div>
+    </div>
+    <figure class="figure">
+      <p class="where"><span class="dot car"></span>실제 귀에서는 여기 · 말려 있는 달팽이관 (2¾바퀴)</p>
+      <div class="fig" data-fig="anat-car-map" style="--w:440; --h:300" data-label="2와 4분의 3바퀴 말린 달팽이관 위에 옥타브별 주파수 자리와 CARFAC 채널 71개를 표시한 그림"></div>
+      <figcaption><b>주파수 지도 = 달팽이관 위의 자리.</b> 점 71개가 CARFAC의 채널입니다(9.4 kHz 자리 → 31 Hz 자리). 한 옥타브가 약 5 mm, 채널 간격이 약 0.4 mm, 전체 길이는 약 35 mm입니다. 사람 귀는 20 kHz 근처까지 듣지만, 기본 설정의 CARFAC은 9.4 kHz 자리에서 시작합니다.</figcaption>
+    </figure>
+  </div>
   <figure class="figure">
     <div class="fig" data-fig="scales" style="--h:470" data-label="꺾임 주파수에 따른 주파수 눈금 비교: Mel과 Greenwood"></div>
     <figcaption><b>그림 2-3.</b> 꺾임 주파수 하나가 눈금 전체의 성격을 정합니다. 위 띠를 Mel(700 Hz)에 두면 500 Hz 아래의 옥타브들이 왼쪽 끝에 몰리고, Greenwood에서는 넉넉하게 펴집니다. 띠 아래의 짧은 선이 그 눈금 위에 등간격으로 놓은 71칸입니다.</figcaption>
@@ -123,7 +152,17 @@
   <p class="note"><b>숫자 메모.</b> 공개 구현의 기본값(샘플레이트 22,050 Hz)에서는 맨 앞 칸의 극점이 약 9.37 kHz, 71번째 칸이 약 31 Hz이고, 고음 쪽에서 옥타브당 약 12칸입니다. 책 그림 16.6의 설명에는 맨 앞이 “약 9,900 Hz”라고 적혀 있는데, 그 값으로 같은 규칙을 적용하면 72칸이 됩니다. 이 페이지의 시뮬레이터는 71칸이 나오는 공개 구현 기본값을 따릅니다.</p>
 
   <h3>한 칸: 비대칭 공진기</h3>
-  <p>한 칸의 필터에는 천막을 위로 밀어 올리는 기둥(<b>극점</b>, pole)과, 바로 옆 약 반 옥타브 위에서 천막을 땅에 박는 말뚝(<b>영점</b>, zero)이 한 쌍씩 들어 있습니다.</p>
+  <div class="side">
+    <div class="side-text">
+      <p>한 칸의 필터에는 천막을 위로 밀어 올리는 기둥(<b>극점</b>, pole)과, 바로 옆 약 반 옥타브 위에서 천막을 땅에 박는 말뚝(<b>영점</b>, zero)이 한 쌍씩 들어 있습니다.</p>
+      <p>이 모양은 실제 기저막 위에서 한 주파수의 파동이 겪는 일을 옮긴 것입니다. 파동은 자기 자리에 이르기 전까지는 거의 그대로 지나가고, 자리 바로 앞에서 외유모세포의 도움을 받아 커지며, 자리를 지나자마자 급히 사라집니다. 한 칸의 입장에서 보면, 자기 CF보다 낮은 주파수는 통과시키고, CF 근처는 키우고, CF보다 높은 주파수는 지웁니다.</p>
+    </div>
+    <figure class="figure">
+      <p class="where"><span class="dot car"></span>실제 귀에서는 여기 · 기저막 위 한 주파수의 여정</p>
+      <div class="fig" data-fig="anat-car-seg" style="--w:440; --h:200" data-label="펼친 달팽이관 위에서 1 kHz 진행파가 그대로 통과하는 구간, 증폭되는 구간, 급히 감쇠하는 구간을 표시한 그림"></div>
+      <figcaption><b>극점과 영점 = 그 자리에서 파동이 겪는 일.</b> 극점의 봉우리는 자기 자리 직전에서 파동이 커지는 구간에, 영점의 골은 자리를 지나자마자 파동이 사라지는 구간에 해당합니다.</figcaption>
+    </figure>
+  </div>
   <figure class="figure">
     <div class="fig" data-fig="stage" style="--h:420" data-label="CAR 한 칸의 주파수 응답: 극점의 봉우리와 영점의 골"></div>
     <figcaption><b>그림 2-4.</b> 한 칸의 주파수 응답. 왼쪽(저주파)은 이득이 정확히 0 dB라서 자기보다 낮은 소리를 깎지 않고 뒤 칸에 넘깁니다. 극점 근처에서 조금 밀어 올리고 영점에서 깊게 누릅니다. 영점 뒤로 이득이 다시 조금 올라오지만, 그 주파수는 앞 칸들에서 이미 사라진 뒤라 상관없습니다. 체크박스를 켜면 영점이 없는 보통 공진기와 비교할 수 있습니다. 영점은 봉우리 바로 뒤의 비탈을 가파르게 만듭니다(대신 봉우리는 조금 낮아집니다).</figcaption>
@@ -153,9 +192,18 @@
 <section id="s3">
   <p class="kicker"><span class="dot car"></span>3 · CAR 한 칸의 속살</p>
   <h2>결합형 필터와 반지름 $r$</h2>
-  <p>한 칸의 전달함수는 다음과 같습니다.</p>
-  <div class="formula">$$H(z)=g\,\frac{z^2+(-2a_0+h\,c_0)\,r\,z+r^2}{z^2-2a_0\,r\,z+r^2},\qquad a_0=\cos\theta_R,\quad c_0=\sin\theta_R$$</div>
-  <p>분자와 분모의 상수항이 둘 다 $r^2$입니다. <b>극점과 영점이 같은 반지름 $r$ 위에</b> 있다는 뜻이고, $r$ 하나만 바꾸면 둘이 나란히 움직입니다. 각도 $\theta_R$, 곧 주파수는 그대로입니다. CARFAC에서는 $h=c_0$로 두는데, 그러면 영점이 극점보다 약 반 옥타브 위에 놓입니다.</p>
+  <div class="side">
+    <div class="side-text">
+      <p>한 칸은 달팽이관을 약 0.4 mm 두께로 썬 한 조각에 해당합니다. 그 조각의 기저막은 스프링처럼 튕기고, 그 위의 세포와 림프액은 무게추처럼 움직이며, 마찰이 그 움직임을 잦아들게 합니다. 한 칸의 전달함수는 이 작은 공진기를 디지털 필터로 옮긴 것입니다.</p>
+      <div class="formula">$$H(z)=g\,\frac{z^2+(-2a_0+h\,c_0)\,r\,z+r^2}{z^2-2a_0\,r\,z+r^2},\qquad a_0=\cos\theta_R,\quad c_0=\sin\theta_R$$</div>
+      <p>분자와 분모의 상수항이 둘 다 $r^2$입니다. <b>극점과 영점이 같은 반지름 $r$ 위에</b> 있다는 뜻이고, $r$ 하나만 바꾸면 둘이 나란히 움직입니다. 각도 $\theta_R$, 곧 주파수는 그대로입니다. CARFAC에서는 $h=c_0$로 두는데, 그러면 영점이 극점보다 약 반 옥타브 위에 놓입니다.</p>
+    </div>
+    <figure class="figure">
+      <p class="where"><span class="dot car"></span>실제 귀에서는 여기 · 한 자리의 단면, 기저막</p>
+      <div class="fig" data-fig="anat-stage" style="--w:440; --h:274" data-label="코르티 기관의 단면에서 기저막을 강조하고 위아래로 흔들리는 방향을 화살표로 표시한 그림"></div>
+      <figcaption><b>한 칸 = 기저막의 짧은 한 조각.</b> 각도 $\theta_R$은 이 자리 기저막의 폭과 강성이 정하는 공진 주파수에, 반지름 $r$은 감쇠(림프액의 마찰에서 외유모세포가 밀어 준 몫을 뺀 것)에 해당합니다. $g$와 $h$는 해부학적 짝이 없는 모델의 장치입니다.</figcaption>
+    </figure>
+  </div>
   <figure class="figure">
     <div class="fig" data-fig="flow" style="--h:300" data-label="CAR 한 칸의 신호 흐름도: 직진 경로와 회전하는 상태, h와 g"></div>
     <figcaption><b>그림 3-1.</b> 한 칸의 신호 흐름(책 그림 16.1). 곱셈 몇 번과 덧셈 몇 번이 전부이고, 근이나 삼각함수를 매 샘플 계산할 일이 없습니다.</figcaption>
@@ -199,8 +247,18 @@
 <section id="s4">
   <p class="kicker"><span class="dot ohc"></span>4 · DOHC — Digital Outer Hair Cell</p>
   <h2>작은 소리만 밀어주는 조수</h2>
-  <p>물속에서 그네가 흔들린다고 합시다. 그냥 두면 물의 마찰(감쇠) 때문에 금방 멈춥니다. 외유모세포는 그네의 등을 박자에 맞춰 밀어 마찰을 상쇄해 주는 조수입니다(<b>능동 감쇠 상쇄</b>, active undamping). 다만 힘이 약해서, 그네가 빠르게 크게 흔들리면 따라가지 못하고 손을 놓습니다(<b>포화</b>). 조용한 소리는 크게 키워 주고 큰 소리는 그냥 두니, 결과는 <b>압축</b>입니다.</p>
-  <div class="formula">$$r \;=\; r_1 \;+\; d_{rz}\,(1-b)\,\mathrm{NLF}(v),\qquad \mathrm{NLF}(v)=\frac{1}{1+(0.1\,v+0.04)^2}$$</div>
+  <div class="side">
+    <div class="side-text">
+      <p>물속에서 그네가 흔들린다고 합시다. 그냥 두면 물의 마찰(감쇠) 때문에 금방 멈춥니다. 외유모세포는 그네의 등을 박자에 맞춰 밀어 마찰을 상쇄해 주는 조수입니다(<b>능동 감쇠 상쇄</b>, active undamping). 다만 힘이 약해서, 그네가 빠르게 크게 흔들리면 따라가지 못하고 손을 놓습니다(<b>포화</b>). 조용한 소리는 크게 키워 주고 큰 소리는 그냥 두니, 결과는 <b>압축</b>입니다.</p>
+      <p>실제 외유모세포는 기저막 위에 세 줄로 서 있고, 섬모 끝이 덮개막에 닿아 있습니다. 기저막이 흔들려 섬모가 꺾이면 세포 안으로 전류가 흐르고, 그 전압에 따라 세포 몸통의 길이가 변하면서 기저막을 다시 밀어 줍니다.</p>
+      <div class="formula">$$r \;=\; r_1 \;+\; d_{rz}\,(1-b)\,\mathrm{NLF}(v),\qquad \mathrm{NLF}(v)=\frac{1}{1+(0.1\,v+0.04)^2}$$</div>
+    </div>
+    <figure class="figure">
+      <p class="where"><span class="dot ohc"></span>실제 귀에서는 여기 · 코르티 기관의 외유모세포</p>
+      <div class="fig" data-fig="anat-ohc" style="--w:440; --h:274" data-label="코르티 기관의 단면에서 세 줄의 외유모세포와 그 바닥의 원심성 신경 종말을 강조한 그림"></div>
+      <figcaption><b>DOHC = 세 줄의 외유모세포.</b> 섬모의 꺾임을 느끼고 몸통을 늘였다 줄여 기저막의 움직임에 힘을 보탭니다. 바닥에 붙은 원심성 신경은 그 힘을 줄이라는 지시($b$)를 전합니다.</figcaption>
+    </figure>
+  </div>
   <figure class="figure">
     <div class="fig" data-fig="ohcflow" style="--h:250" data-label="DOHC가 속도 v와 피드백 b로부터 반지름 r을 계산하는 블록도"></div>
     <figcaption><b>그림 4-1.</b> DOHC가 반지름을 정하는 길(책 그림 17.1). $r_1$은 조수가 완전히 손을 놓았을 때의 반지름이고, 거기에 얼마를 더 얹을지는 두 가지가 정합니다. 지금 이 순간의 속도 $v$(빠른 고리)와 AGC가 보내는 $b$(느린 고리)입니다.</figcaption>
@@ -211,6 +269,17 @@
   </ul>
 
   <h3>브레이크 함수 NLF</h3>
+  <div class="side">
+    <div class="side-text">
+      <p>NLF의 모양은 임의로 고른 것이 아닙니다. 외유모세포의 섬모가 꺾일 때 흐르는 전류는 꺾임에 대해 S자 곡선으로 포화하는데, NLF는 그 곡선의 <b>기울기</b>에 해당합니다.</p>
+      <p>섬모가 가운데 근처에 있을 때는 조금만 움직여도 전류가 크게 변합니다(기울기가 1에 가까움). 어느 쪽으로든 많이 꺾인 상태에서는 더 꺾여도 전류가 변하지 않습니다(기울기 0). 세포가 힘을 보탤 수 있는 것은 전류가 변할 때뿐이므로, 파동이 클수록 밀어주는 힘의 비율이 줄어듭니다.</p>
+    </div>
+    <figure class="figure">
+      <p class="where"><span class="dot ohc"></span>실제 귀에서는 여기 · 외유모세포 하나</p>
+      <div class="fig" data-fig="anat-ohc-nlf" style="--w:440; --h:300" data-label="외유모세포 하나의 확대도: 섬모 다발, 몸통의 모터, 바닥의 원심성 시냅스가 각각 NLF, 밀어주는 힘, 1 빼기 b에 해당함을 표시"></div>
+      <figcaption><b>식의 세 인자 = 세포의 세 부위.</b> $\mathrm{NLF}(v)$는 섬모 다발의 포화하는 변환 곡선에서, 밀어주는 힘은 몸통의 모터(prestin)에서, $(1-b)$는 바닥의 원심성 시냅스에서 옵니다.</figcaption>
+    </figure>
+  </div>
   <figure class="figure">
     <div class="fig" data-fig="nlf" style="--h:480" data-label="NLF 곡선과, 한 주기 동안 속도에 따라 변하는 undamping, 그 변동의 고조파 성분"></div>
     <figcaption><b>그림 4-2.</b> 왼쪽: NLF는 속도가 0 근처일 때 1이고 양쪽으로 갈수록 0에 가까워집니다. $b$가 커지면 곡선 전체가 $(1-b)$배로 낮아집니다. 오른쪽: 파동이 한 번 오르내리는 동안 밀어주는 힘은 두 번 꺼집니다(양의 속도에서 한 번, 음의 속도에서 한 번). 이 ‘두 배 빠른 흔들림’이 신호와 곱해져 3차 왜곡을 만듭니다. offset이 만드는 좌우 비대칭은 ‘파동과 같은 빠르기의 흔들림’이 되어 2차 왜곡을 만듭니다. offset 슬라이더를 키워 과장해 보면 아래 막대의 1f 성분이 커집니다.</figcaption>
@@ -224,7 +293,17 @@
   <p class="note"><b>책의 숫자와 비교.</b> 책은 1.6~2.2 kHz 4음 복합음으로 약 3:1(기울기 1/3) 압축과 50 dB의 이득 변화를 보고합니다(그림 17.3). 이 시뮬레이터에서 1 kHz 순음으로 재면 40~80 dB 구간에서 2.4:1쯤 나옵니다. 입력을 ‘4음 복합음’으로 바꿔 비교해 보세요.</p>
 
   <h3>덤으로 생기는 소리: 왜곡음</h3>
-  <p>이득을 순간순간 바꾸는 장치는 필연적으로 왜곡을 만듭니다. 두 음 $f_1 &lt; f_2$를 함께 넣으면 귀 안에서 $2f_1-f_2$(3차 왜곡음, CDT)와 $f_2-f_1$(2차 왜곡음, QDT)이 새로 생깁니다. 이 성분들은 캐스케이드를 따라 더 안쪽으로 흘러가 자기 주파수의 자리에서 증폭됩니다. 실제 귀에서도 들리는 소리이고, 이비인후과 검사(이음향방사)에 쓰이기도 합니다.</p>
+  <div class="side">
+    <div class="side-text">
+      <p>이득을 순간순간 바꾸는 장치는 필연적으로 왜곡을 만듭니다. 두 음 $f_1 &lt; f_2$를 함께 넣으면 귀 안에서 $2f_1-f_2$(3차 왜곡음, CDT)와 $f_2-f_1$(2차 왜곡음, QDT)이 새로 생깁니다.</p>
+      <p>이 성분들은 두 음의 자리에 있는 외유모세포에서 만들어진 뒤, 캐스케이드를 따라 더 안쪽으로 흘러가 자기 주파수의 자리에서 증폭됩니다. 실제 귀에서도 들리는 소리이고, 이비인후과 검사(이음향방사)에 쓰이기도 합니다.</p>
+    </div>
+    <figure class="figure">
+      <p class="where"><span class="dot ohc"></span>실제 귀에서는 여기 · 기저막 위의 네 자리</p>
+      <div class="fig" data-fig="anat-dp" style="--w:440; --h:218" data-label="펼친 달팽이관 위에 800 Hz와 1000 Hz 주음의 자리, 그리고 더 안쪽에 있는 600 Hz와 200 Hz 왜곡음의 자리를 표시한 그림"></div>
+      <figcaption><b>왜곡음은 주음의 자리에서 생겨 안쪽으로 흘러갑니다.</b> 800·1000 Hz 자리에서 만들어진 600 Hz와 200 Hz 성분이 더 안쪽의 자기 자리까지 가서 다시 증폭됩니다.</figcaption>
+    </figure>
+  </div>
   <figure class="figure">
     <div class="fig" data-fig="dp" style="--h:490" data-label="800 Hz와 1000 Hz 두 음을 넣었을 때 각 채널에서 주음과 왜곡음 성분의 크기"></div>
     <figcaption><b>그림 4-4.</b> 800 Hz와 1000 Hz만 넣었는데 600 Hz 자리와 200 Hz 자리에도 봉우리가 생깁니다. offset을 끄면 200 Hz 성분(2차)이 줄어듭니다. NLF를 꺼도 왜곡이 다 사라지지는 않는데, AGC의 빠른 단이 내보내는 $b$의 잔물결도 이득을 소리의 박자로 흔들기 때문입니다. 두 스위치를 모두 꺼야 넣지 않은 주파수가 사라집니다.</figcaption>
@@ -244,11 +323,39 @@
 <section id="s5">
   <p class="kicker"><span class="dot ihc"></span>5 · DIHC — Digital Inner Hair Cell</p>
   <h2>한 방향 자동문과 금방 닳는 물총</h2>
-  <p>기저막 출력 $y_i$는 0을 중심으로 위아래로 흔들리는 파형입니다. 내유모세포는 이것을 뇌가 받는 신호, 곧 청신경의 발화율로 바꿉니다. CARFAC의 DIHC는 네 단계입니다.</p>
+  <div class="side">
+    <div class="side-text">
+      <p>기저막 출력 $y_i$는 0을 중심으로 위아래로 흔들리는 파형입니다. 내유모세포는 이것을 뇌가 받는 신호, 곧 청신경의 발화율로 바꿉니다.</p>
+      <p>실제 내유모세포는 기저막 위에 한 줄로 서 있습니다. 외유모세포처럼 섬모가 꺾이면 전류가 흐르지만, 그 결과로 기저막을 미는 대신 바닥의 시냅스에서 신경전달물질을 내보내 청신경 섬유를 발화시킵니다. CARFAC의 DIHC는 이 과정을 네 단계로 나눕니다.</p>
+    </div>
+    <figure class="figure">
+      <p class="where"><span class="dot ihc"></span>실제 귀에서는 여기 · 코르티 기관의 내유모세포</p>
+      <div class="fig" data-fig="anat-ihc" style="--w:440; --h:274" data-label="코르티 기관의 단면에서 한 줄의 내유모세포와 거기서 나가는 구심성 신경 섬유를 강조한 그림"></div>
+      <figcaption><b>DIHC = 한 줄의 내유모세포와 청신경.</b> 기저막의 흔들림을 뇌가 읽을 수 있는 신호로 바꾸는 창구입니다. 외유모세포와 달리 기저막을 밀지 않고 감지만 합니다.</figcaption>
+    </figure>
+  </div>
   <figure class="figure">
     <div class="fig" data-fig="ihc" style="--h:670" data-label="DIHC의 네 단계(고역통과, 시그모이드, 저장소, 저역통과)를 거치는 파형"></div>
     <figcaption><b>그림 5-1.</b> 기저막 파형이 네 단계를 차례로 통과하는 모습. 주파수를 2 kHz 위로 올리면 ④에서 잔떨림이 사라지고 윤곽만 남는 것을, 진폭을 올리면 ②가 납작하게 포화되는 것을, ‘느린 쏠림’을 켜면 ①이 그것을 빼내는 것을 볼 수 있습니다.</figcaption>
   </figure>
+
+  <h3>네 단계가 일어나는 곳</h3>
+  <div class="side">
+    <div class="side-text">
+      <p>네 단계에는 각각 실제 구조의 짝이 있습니다.</p>
+      <ul>
+        <li><b>① 고역통과 ↔ 와우공.</b> 달팽이관 맨 끝의 이 구멍으로 위아래 두 계단의 림프액이 통하기 때문에, 아주 느린 압력 변화는 기저막을 휘게 하지 못하고 빠져나갑니다. CARFAC은 되돌아오는 파동을 다루지 않으므로 이 효과를 필터 하나로 대신합니다.</li>
+        <li><b>② 시그모이드 ↔ 섬모 끝의 이온 통로.</b> 섬모가 한쪽으로 기울면 통로가 당겨져 열리고, 반대쪽이면 닫힙니다.</li>
+        <li><b>③ 저장소 ↔ 세포 안의 여유분.</b> 세포 내부 전위 또는 신경전달물질의 비축량으로, 책은 두 해석을 모두 소개합니다.</li>
+        <li><b>④ 평활 ↔ 시냅스.</b> 신경전달물질이 퍼져 건너가는 데 시간이 걸려서, 수 kHz의 빠른 떨림은 청신경에 그대로 실리지 못합니다.</li>
+      </ul>
+    </div>
+    <figure class="figure">
+      <p class="where"><span class="dot ihc"></span>실제 귀에서는 여기 · 내유모세포 하나와 와우공</p>
+      <div class="fig" data-fig="anat-ihc-steps" style="--w:440; --h:318" data-label="내유모세포 하나의 확대도와 달팽이관 끝의 와우공: DIHC의 네 단계가 각각 와우공, 섬모 끝의 통로, 세포 내부, 시냅스에 해당함을 표시"></div>
+      <figcaption><b>네 단계가 실제로 일어나는 곳.</b> ①은 달팽이관 맨 끝의 와우공, ②~④는 내유모세포 하나의 위에서 아래로 차례로 놓여 있습니다.</figcaption>
+    </figure>
+  </div>
 
   <h3>② 시그모이드: 한 방향 자동문</h3>
   <div class="formula">$$u=\max(0,\;x+0.175),\qquad g=\frac{u^3}{u^3+u^2+0.1}$$</div>
@@ -286,7 +393,17 @@
 <section id="s6">
   <p class="kicker"><span class="dot agc"></span>6 · AGC 루프 필터</p>
   <h2>속도 네 가지, 옆 칸, 반대쪽 귀</h2>
-  <p>AGC는 뇌간에서 내려오는 내측 올리브–와우(MOC) 원심성 신경과, 코르티 기관 안에서 일어나는 더 빠른 국소 되먹임을 한데 묶어 흉내 냅니다. 입력은 NAP, 출력은 채널마다의 $b$입니다. 평범한 평활 필터와 다른 점이 세 가지 있습니다.</p>
+  <div class="side">
+    <div class="side-text">
+      <p>AGC는 뇌간에서 내려오는 내측 올리브–와우(MOC) 원심성 신경과, 코르티 기관 안에서 일어나는 더 빠른 국소 되먹임을 한데 묶어 흉내 냅니다. 입력은 NAP, 출력은 채널마다의 $b$입니다.</p>
+      <p>실제 귀에서 이 고리는 꽤 먼 길을 돕니다. 내유모세포의 신호가 청신경을 타고 뇌간의 와우핵으로 가고, 거기서 상올리브 복합체의 MOC 뉴런으로 넘어간 뒤, 원심성 섬유를 타고 다시 달팽이관으로 내려와 외유모세포의 바닥에 닿습니다. 평범한 평활 필터와 다른 점이 세 가지 있습니다.</p>
+    </div>
+    <figure class="figure">
+      <p class="where"><span class="dot agc"></span>실제 귀에서는 여기 · 두 귀와 뇌간</p>
+      <div class="fig" data-fig="anat-agc" style="--w:440; --h:296" data-label="두 귀와 뇌간의 개략도: 달팽이관에서 와우핵, 상올리브를 거쳐 원심성 섬유가 다시 달팽이관으로 돌아오는 고리"></div>
+      <figcaption><b>AGC = 귀 → 뇌간 → 귀로 되돌아오는 고리.</b> 느린 단(32·128 ms)은 와우핵과 상올리브를 거쳐 돌아오는 이 고리에, 빠른 단(2·8 ms)은 뇌간까지 가지 않는 코르티 기관 안의 국소 회로에 해당합니다. 왼쪽 귀로 돌아오는 섬유만 그렸고 오른쪽도 대칭입니다.</figcaption>
+    </figure>
+  </div>
 
   <h3>① 시간: 네 가지 속도를 겹친다</h3>
   <figure class="figure">
@@ -304,16 +421,35 @@
   </figure>
 
   <h3>② 공간: 옆 칸과 묶는다</h3>
-  <p>채널마다 따로 볼륨을 맞추면, 모음의 포먼트처럼 도드라진 봉우리만 골라 눌러서 음색의 굴곡이 평평해집니다. 그래서 각 단은 갱신할 때마다 자기 상태를 양옆 채널과 섞습니다(3점 공간 필터). 가장 빠른 단의 계수는 이렇습니다.</p>
-  <div class="formula">$$s_i \;\leftarrow\; 0.286\,s_{i-1} \;+\; 0.310\,s_{i} \;+\; 0.404\,s_{i+1}$$</div>
-  <p>$i+1$, 곧 더 안쪽(저음 쪽) 이웃에서 받는 몫이 더 큽니다. 뒤집어 말하면 어느 칸의 활동은 <b>기저부(고음) 쪽 이웃들에게 더 멀리</b> 번집니다. 진행파는 기저부에서 오므로, 어떤 자리가 크게 울리면 그 파동이 지나온 앞쪽 칸들의 증폭을 덜어내는 셈입니다. 실제 MOC 신경이 자신을 자극한 자리보다 기저부 쪽 외유모세포로 뻗는 것과 같은 방향입니다. 이런 식의 ‘이웃을 억누르는 이득 조절’을 감각계에서는 측방 억제라고 부릅니다.</p>
+  <div class="side">
+    <div class="side-text">
+      <p>채널마다 따로 볼륨을 맞추면, 모음의 포먼트처럼 도드라진 봉우리만 골라 눌러서 음색의 굴곡이 평평해집니다. 그래서 각 단은 갱신할 때마다 자기 상태를 양옆 채널과 섞습니다(3점 공간 필터). 가장 빠른 단의 계수는 이렇습니다.</p>
+      <div class="formula">$$s_i \;\leftarrow\; 0.286\,s_{i-1} \;+\; 0.310\,s_{i} \;+\; 0.404\,s_{i+1}$$</div>
+      <p>$i+1$, 곧 더 안쪽(저음 쪽) 이웃에서 받는 몫이 더 큽니다. 뒤집어 말하면 어느 칸의 활동은 <b>기저부(고음) 쪽 이웃들에게 더 멀리</b> 번집니다. 진행파는 기저부에서 오므로, 어떤 자리가 크게 울리면 그 파동이 지나온 앞쪽 칸들의 증폭을 덜어내는 셈입니다. 이런 식의 ‘이웃을 억누르는 이득 조절’을 감각계에서는 측방 억제라고 부릅니다.</p>
+    </div>
+    <figure class="figure">
+      <p class="where"><span class="dot agc"></span>실제 귀에서는 여기 · 기저막 위에서 본 되먹임</p>
+      <div class="fig" data-fig="anat-agc-space" style="--w:440; --h:208" data-label="펼친 달팽이관 위에서 한 자리의 신호가 뇌간으로 올라가고, 원심성 되먹임이 그보다 입구 쪽 여러 자리로 돌아오는 모습"></div>
+      <figcaption><b>공간 결합 = 원심성 섬유가 닿는 범위.</b> 한 자리가 일으킨 되먹임은 그보다 입구 쪽 약 반 옥타브(2~3 mm)의 외유모세포에 닿아, 그 자리로 다가오는 파동의 증폭을 미리 줄입니다.</figcaption>
+    </figure>
+  </div>
   <figure class="figure">
     <div class="fig" data-fig="spatial" style="--h:660" data-label="AGC의 공간 확산: 한 채널 입력에 대한 응답과, 실제 소리에서 평균 NAP와 b의 채널별 분포"></div>
     <figcaption><b>그림 6-4.</b> 위: 3점 필터는 한 번에 바로 옆 칸까지만 섞지만, 시정수 하나 동안 여러 번 되풀이되므로 느린 단일수록 멀리 번집니다. 아래: 실제 소리에서 AGC의 입력(평균 NAP)과 출력($b$). 점선은 결합을 껐을 때의 $b$로, 입력 모양을 그대로 따라갑니다.</figcaption>
   </figure>
 
   <h3>③ 두 귀: 서로의 볼륨을 참고한다</h3>
-  <p>왼쪽과 오른쪽 귀가 따로 볼륨을 줄이면, 큰 쪽이 더 많이 눌려서 두 귀 사이의 크기 차이(ILD)가 줄어듭니다. 소리가 어느 쪽에서 오는지 알려 주는 단서가 흐려지는 것입니다. 그래서 느린 세 단(8·32·128 ms)은 갱신할 때마다 두 귀의 상태를 평균 쪽으로 조금씩 당깁니다.</p>
+  <div class="side">
+    <div class="side-text">
+      <p>왼쪽과 오른쪽 귀가 따로 볼륨을 줄이면, 큰 쪽이 더 많이 눌려서 두 귀 사이의 크기 차이(ILD)가 줄어듭니다. 소리가 어느 쪽에서 오는지 알려 주는 단서가 흐려지는 것입니다.</p>
+      <p>실제 귀에서는 두 귀의 신호가 뇌간에서 만납니다. 한쪽 달팽이관으로 내려가는 원심성 섬유의 대부분은 같은 쪽 귀의 소리에 반응하지만, 일부는 반대쪽 귀의 소리에 반응합니다. CARFAC은 느린 세 단(8·32·128 ms)이 갱신할 때마다 두 귀의 상태를 평균 쪽으로 조금씩 당기는 것으로 이를 옮겼습니다.</p>
+    </div>
+    <figure class="figure">
+      <p class="where"><span class="dot agc"></span>실제 귀에서는 여기 · 두 귀를 잇는 원심성 경로</p>
+      <div class="fig" data-fig="anat-agc-bin" style="--w:440; --h:296" data-label="두 귀와 뇌간의 개략도: 왼쪽 귀로 돌아오는 원심성 섬유 가운데 왼쪽 귀의 소리가 만든 것과 오른쪽 귀의 소리가 만든 것을 구분해 표시"></div>
+      <figcaption><b>양귀 결합 = 두 귀의 소리가 뇌간에서 만남.</b> 왼쪽 귀로 돌아오는 원심성 섬유의 다수는 왼쪽 귀의 소리가, 일부(많게는 1/3)는 오른쪽 귀의 소리가 움직입니다. CARFAC은 이를 ‘내 쪽 75% + 반대쪽 25%’로 단순화합니다.</figcaption>
+    </figure>
+  </div>
   <figure class="figure">
     <div class="fig" data-fig="binaural" style="--h:460" data-label="좌우 레벨 차이가 두 귀 결합 유무에 따라 출력에서 얼마나 보존되는지"></div>
     <figcaption><b>그림 6-5.</b> 두 귀의 이득을 비슷하게 묶으면 절대 음량은 여전히 강하게 누르면서도 좌우 차이는 덜 누릅니다. 이득이 비슷해지면 3절에서 본 영교차 시각도 두 귀에서 비슷하게 유지되므로 시간 차이(ITD) 단서에도 도움이 됩니다.</figcaption>
@@ -340,6 +476,17 @@
   </figure>
 
   <h3>달팽이관 다음: 네 계층</h3>
+  <div class="side">
+    <div class="side-text">
+      <p>CARFAC이 맡은 것은 달팽이관과 청신경까지입니다. 그 뒤로 신호는 뇌간의 와우핵과 상올리브, 중뇌의 하구를 거쳐 시상과 청각피질로 올라갑니다.</p>
+      <p>책은 이 길을 네 계층으로 나누어 기계로 옮깁니다. 아래 계층일수록 귀의 구조를 그대로 따르고, 위 계층일수록 풀려는 문제에 맞춰 달라집니다.</p>
+    </div>
+    <figure class="figure">
+      <p class="where"><span class="dot "></span>실제 귀에서는 여기 · 달팽이관 이후의 경로</p>
+      <div class="fig" data-fig="anat-brain" style="--w:440; --h:296" data-label="달팽이관에서 와우핵, 상올리브, 하구를 거쳐 시상과 청각피질로 올라가는 청각 경로의 개략도"></div>
+      <figcaption><b>네 계층 = 귀에서 피질까지.</b> 1계층 CARFAC은 달팽이관과 청신경, 2계층 SAI는 와우핵에서 하구(중뇌)까지, 3·4계층은 시상과 청각피질이 하는 일에 해당합니다.</figcaption>
+    </figure>
+  </div>
   <figure class="figure">
     <div class="fig" data-fig="layers" style="--h:250" data-label="머신 히어링 4계층: 달팽이관 모델, 청각 이미지, 특징 추출, 머신러닝"></div>
     <figcaption><b>그림 7-2.</b> 책이 제안하는 머신 히어링 시스템의 네 계층(책 그림 1.5). CARFAC은 맨 아래 계층이고, 그 출력 NAP는 두 번째 계층의 입력이 됩니다.</figcaption>
@@ -367,7 +514,7 @@
   </ul>
   <figure class="figure">
     <div class="fig" data-fig="lab" style="--h:700" data-label="전체 CARFAC 모델 실험실: 입력, 기저막 출력, NAP, b를 보며 각 메커니즘을 켜고 끌 수 있다"></div>
-    <figcaption><b>그림 8-1.</b> 그림 1-2와 같은 그림에 스위치를 단 것입니다. 색의 진하기는 그림마다 그 그림의 최댓값에 맞춰지므로, 절대적인 크기는 아래 요약 문장의 숫자로 비교하세요.</figcaption>
+    <figcaption><b>그림 8-1.</b> 그림 1-3과 같은 그림에 스위치를 단 것입니다. 색의 진하기는 그림마다 그 그림의 최댓값에 맞춰지므로, 절대적인 크기는 아래 요약 문장의 숫자로 비교하세요.</figcaption>
   </figure>
 </section>
 
@@ -382,6 +529,11 @@
     <dt>NAP</dt><dd>Neural Activity Pattern. 채널별 청신경 발화율 추정. DIHC의 출력.</dd>
     <dt>CF</dt><dd>Characteristic Frequency. 조용할 때 그 탭이 가장 크게 반응하는 주파수.</dd>
     <dt>Base / Apex</dt><dd>달팽이관의 입구(고음) / 안쪽 끝(저음).</dd>
+    <dt>코르티 기관</dt><dd>기저막 위에 얹힌 감각 기관. 내유모세포 한 줄과 외유모세포 세 줄이 들어 있습니다.</dd>
+    <dt>덮개막</dt><dd>유모세포의 섬모 위를 덮은 막. 기저막이 흔들리면 이 막과의 사이에서 섬모가 꺾입니다.</dd>
+    <dt>난원창 · 정원창</dt><dd>등자뼈가 미는 달팽이관의 입구 · 밀린 림프액이 빠져나가는 맞은편 창.</dd>
+    <dt>와우공</dt><dd>달팽이관 맨 끝에서 위아래 두 계단(전정계·고실계)을 잇는 구멍.</dd>
+    <dt>와우핵 · 상올리브 · 하구</dt><dd>청신경이 처음 닿는 뇌간의 핵 · MOC 뉴런이 있는 뇌간의 핵 · 중뇌의 청각 중계소.</dd>
     <dt>극점 · 영점</dt><dd>필터 응답의 봉우리 · 골을 만드는 $z$-평면 위의 점.</dd>
     <dt>감쇠 ζ</dt><dd>공진이 얼마나 빨리 잦아드는지. 작을수록 봉우리가 높습니다. CARFAC에서는 0.1(조용)~0.35(큰 소리).</dd>
     <dt>undamping</dt><dd>OHC가 감쇠를 지워 주는 정도. $(1-b)\cdot\mathrm{NLF}(v)$, 0~1.</dd>
@@ -396,6 +548,7 @@
     <li>구조와 수식은 책의 15~19장과 21장을, 책에 숫자가 없는 설계값(극점 배치, 감쇠의 채널별 보정, AGC 공간 필터의 설계)은 공개 CARFAC 구현의 기본값을 따랐습니다. 그 결과 책에 적힌 숫자들(AGC 1단의 계수 0.286 / 0.404 / 0.166, 1 kHz 순음에서 $b$가 채널 34에서 최대)이 그대로 재현됩니다.</li>
     <li>DIHC는 책의 식($c = 20$)을 그대로 쓰고, AGC로 보낼 때는 쉬는 값이 0, 포화했을 때의 평균이 1이 되도록 정규화합니다. 책은 이 이득을 “마지막에 고리를 닫으며 맞춘다”고만 적고 있어서, 공개 구현의 방식을 따랐습니다.</li>
     <li>2절과 3절의 주파수 응답 그림은 감쇠를 고정한 선형 해석이고, 4절 이후의 그림은 시간 영역에서 전체 비선형 모델을 돌린 결과입니다.</li>
+    <li>해부 그림은 위치와 연결 관계를 보여 주기 위한 개략도이고 실제 비율이 아닙니다. 달팽이관 위의 주파수 자리는 사람 귀의 Greenwood 지도(길이 35 mm)로 계산했습니다.</li>
     <li>교육용 재구현입니다. 연구에는 공식 구현(GitHub의 google/carfac)을 쓰세요.</li>
   </ul>
 
@@ -425,6 +578,7 @@
 <script defer src="carfac-model.js"></script>
 <script defer src="kit.js"></script>
 <script defer src="figs-common.js"></script>
+<script defer src="anatomy.js"></script>
 <script defer src="figs-1.js"></script>
 <script defer src="figs-2.js"></script>
 <script defer src="figs-3.js"></script>
@@ -432,6 +586,7 @@
 <script defer src="figs-5.js"></script>
 <script defer src="figs-6.js"></script>
 <script defer src="figs-7.js"></script>
+<script defer src="figs-8.js"></script>
 <script defer src="main.js"></script>
 <script src="/assets/js/pages.js" defer></script>
 </body>

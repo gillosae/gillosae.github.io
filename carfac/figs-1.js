@@ -1,4 +1,4 @@
-/* figs-1.js — hero traveling wave, the system map, and the "one sound, three views" figure. */
+/* figs-1.js — the traveling wave, the system map, and the "one sound through the whole model" figure. */
 (function (root) {
   'use strict';
   var K = root.KIT, C = root.CARFAC, LAB = root.LAB;
@@ -6,20 +6,17 @@
 
   /* ---------- traveling wave along the cascade (analytic, linear at a fixed undamping) ---------- */
 
-  function waveFig(api, hero) {
-    var W = 880, H = hero ? 270 : 470, SUB = 8;
+  K.fig('wave', function (api) {
+    var W = 880, H = 470, SUB = 8;
     var st = { f: 1000, u: 1, phase: 0 };
-    var stage, P, P2 = null, db = new Float64Array(n), ph = new Float64Array(n), peak = 0, peakDb = 0;
+    var stage, P, P2, db = new Float64Array(n), ph = new Float64Array(n), peak = 0, peakDb = 0;
     var loop;
 
-    if (!hero) {
-      var ctl = api.controls();
-      ctl.slider({ id: 'f', label: '입력 주파수', min: 60, max: 8000, log: true, value: st.f, fmt: K.fmt.hzLong, on: function (v) { st.f = v; compute(); draw(); } });
-      ctl.seg({ id: 'u', label: '소리 크기 (= OHC가 밀어주는 정도)', value: 1, options: [[1, '아주 작게'], [0.5, '중간'], [0, '아주 크게']], on: function (v) { st.u = v; compute(); draw(); } });
-      ctl.play(function () { return loop; });
-    }
+    var ctl = api.controls();
+    ctl.slider({ id: 'f', label: '입력 주파수', min: 60, max: 8000, log: true, value: st.f, fmt: K.fmt.hzLong, on: function (v) { st.f = v; compute(); draw(); } });
+    ctl.seg({ id: 'u', label: '소리 크기 (= OHC가 밀어주는 정도)', value: 1, options: [[1, '아주 작게'], [0.5, '중간'], [0, '아주 크게']], on: function (v) { st.u = v; compute(); draw(); } });
+    ctl.play(function () { return loop; });
     stage = api.stage(W, H);
-    if (hero) api.controls().play(function () { return loop; });
 
     function compute() {
       var R = C.cascadeResponse(D, st.u, [st.f]), mx = -1e9;
@@ -30,24 +27,17 @@
       peakDb = mx;
     }
     function base() {
-      var hTop = hero ? H : 300;
       P = K.plot({
-        w: W, h: hTop, m: { l: 66, r: 22, t: hero ? 44 : 34, b: hero ? 76 : 30 },
-        x: { min: 1, max: 71, ticks: LAB.chTicks, labels: hero },
+        w: W, h: 300, m: { l: 66, r: 22, t: 34, b: 30 },
+        x: { min: 1, max: 71, ticks: LAB.chTicks, labels: false },
         y: { min: -1.18, max: 1.18, ticks: [-1, 0, 1], label: '기저막 변위(정규화)', fmt: function (v) { return v === 0 ? '0' : (v > 0 ? '+' : '−') + '최대'; } }
       });
-      var s = P.frame;
-      if (hero) s += LAB.placeAxis(P);
-      else {
-        P2 = K.plot({
-          w: W, y0: 280, h: 190, m: { l: 66, r: 22, t: 26, b: 76 },
-          x: { min: 1, max: 71, ticks: LAB.chTicks },
-          y: { min: -60, max: 70, ticks: [-60, -30, 0, 30, 60], label: '입력 대비 이득 (dB)', fmt: function (v) { return (v > 0 ? '+' : '') + v; } }
-        });
-        s += P2.frame + LAB.placeAxis(P2);
-        s += K.text(P2.px0, P2.py0 - 9, '같은 순간, 각 탭까지 누적된 이득', { size: 12, weight: 650, fill: K.theme().ink });
-      }
-      stage.setBase(s);
+      P2 = K.plot({
+        w: W, y0: 280, h: 190, m: { l: 66, r: 22, t: 26, b: 76 },
+        x: { min: 1, max: 71, ticks: LAB.chTicks },
+        y: { min: -60, max: 70, ticks: [-60, -30, 0, 30, 60], label: '입력 대비 이득 (dB)', fmt: function (v) { return (v > 0 ? '+' : '') + v; } }
+      });
+      stage.setBase(P.frame + P2.frame + LAB.placeAxis(P2) + K.text(P2.px0, P2.py0 - 9, '같은 순간, 각 탭까지 누적된 이득', { size: 12, weight: 650, fill: K.theme().ink }));
     }
     function draw() {
       var T = K.theme(), xs = [], up = [], lo = [], y = [], tx = [], ty = [], ch, k;
@@ -68,35 +58,27 @@
       for (ch = 0; ch < n; ch++) if (Math.abs(ty[ch]) > 0.012) dots += K.circle(P.X(tx[ch]), P.Y(ty[ch]), 2.4, { fill: T.car, stroke: T.surface, width: 1 });
       s += dots;
       var px = P.X(peak + 1);
-      s += K.line(px, P.py0 + 14, px, (P2 || P).py1, { color: T.ink3, dash: '2 3' });
+      s += K.line(px, P.py0 + 14, px, P2.py1, { color: T.ink3, dash: '2 3' });
       var txt = '봉우리: 채널 ' + (peak + 1) + ' · CF ' + K.fmt.hzLong(cf[peak]);
       var tw = K.textW(txt, 12), txx = Math.max(P.px0 + tw / 2 + 4, Math.min(P.px1 - tw / 2 - 4, px));
       s += K.label(txx, P.py0 + 9, txt, { anchor: 'middle', size: 12, weight: 650 });
       var pdb = Math.round(peakDb) || 0, pTxt = (pdb >= 0 ? '+' : '−') + Math.abs(pdb) + ' dB';
       var head = '입력 ' + K.fmt.hzLong(st.f) + ' 순음  ·  봉우리 이득 ' + pTxt;
-      s += K.text(P.px0, hero ? 22 : 18, head, { size: hero ? 13.5 : 12.5, fill: T.ink, weight: 650, nums: true });
-      if (P2) {
-        var cx = [], cd = [];
-        for (ch = 0; ch < n; ch++) { cx.push(ch + 1); cd.push(Math.max(db[ch], -200)); }
-        s += P2.hline(0, { color: T.ink3 });
-        s += P2.area(cx, cd, 0, { color: T.car, opacity: 0.1 }) + P2.line(cx, cd, { color: T.car, width: 2.2 });
-        s += K.dot(P2.X(peak + 1), P2.Y(peakDb), T.car, 4.5);
-        s += K.label(P2.X(peak + 1) + 10, P2.Y(peakDb) - 6, pTxt, { size: 11.5, weight: 650 });
-        s += K.text(P2.px0 + 8, P2.Y(0) - 6, '앞쪽 칸: 이득 0 dB로 그냥 통과', { size: 11 });
-        if (peak < 58) s += K.text(P2.px1 - 6, P2.py1 - 8, '봉우리 뒤: 급경사 절벽', { size: 11, anchor: 'end' });
-      }
+      s += K.text(P.px0, 18, head, { size: 12.5, fill: T.ink, weight: 650, nums: true });
+      var cx = [], cd = [];
+      for (ch = 0; ch < n; ch++) { cx.push(ch + 1); cd.push(Math.max(db[ch], -200)); }
+      s += P2.hline(0, { color: T.ink3 });
+      s += P2.area(cx, cd, 0, { color: T.car, opacity: 0.1 }) + P2.line(cx, cd, { color: T.car, width: 2.2 });
+      s += K.dot(P2.X(peak + 1), P2.Y(peakDb), T.car, 4.5);
+      s += K.label(P2.X(peak + 1) + 10, P2.Y(peakDb) - 6, pTxt, { size: 11.5, weight: 650 });
+      s += K.text(P2.px0 + 8, P2.Y(0) - 6, '앞쪽 칸: 이득 0 dB로 그냥 통과', { size: 11 });
+      if (peak < 58) s += K.text(P2.px1 - 6, P2.py1 - 8, '봉우리 뒤: 급경사 절벽', { size: 11, anchor: 'end' });
       stage.setDyn(s);
     }
     api.redraw = function () { base(); draw(); };
     compute(); base(); draw();
-    loop = api.loop(function (dt, t) {
-      st.phase += dt * 2 * Math.PI * 1.15;
-      if (hero) { st.f = 180 * Math.pow(36, 0.5 - 0.5 * Math.cos(2 * Math.PI * t / 18)); compute(); }
-      draw();
-    });
-  }
-  K.fig('hero', function (api) { waveFig(api, true); });
-  K.fig('wave', function (api) { waveFig(api, false); });
+    loop = api.loop(function (dt) { st.phase += dt * 2 * Math.PI * 1.15; draw(); });
+  });
 
   /* ---------- the system map: four modules, two loops ---------- */
 
