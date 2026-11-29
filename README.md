@@ -20,6 +20,7 @@ assets/                site assets
 index.md               homepage (renders _data/menu.yml)
 aib.md emosical.md     publication pages, served at /<slug>.html
 
+carfac/                interactive explainer of the CARFAC cochlear model, served at /carfac/
 countdown/             standalone deadline countdown, served at /countdown/
 flying/                flight log app, served at /flying/
   data/ logos/sq/

@@ -3,6 +3,7 @@
 # which have no front matter to take one from, and pages to leave out.
 
 titles:
+  /carfac/: "CARFAC 시각화"
   /countdown/: "Countdown Timer"
   /flying/: "Flying"
   /hanasu/: "はなす · 말하는 일본어"
