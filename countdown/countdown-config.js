@@ -13,14 +13,8 @@ const config = {
     timezone: "-12:00",
     events: [
         {
-            name: "SIGIR",
-            date: "2026-12-16",
-            time: "23:59:59",
-            est: false
-        },
-        {
             name: "ACL ARR",
-            date: "2027-01-06",
+            date: "2027-01-05",
             time: "23:59:59",
             est: false
         },
@@ -32,7 +26,13 @@ const config = {
         },
         {
             name: "Interspeech",
-            date: "2027-02-16",
+            date: "2027-02-17",
+            time: "23:59:59",
+            est: false
+        },
+        {
+            name: "ISMIR",
+            date: "2027-03-17",
             time: "23:59:59",
             est: false
         },
