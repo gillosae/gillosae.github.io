@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phoneme-Conditional Singing Analysis — IEEE TASLPRO Interactive Explorer</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Phoneme-Conditional Singing Analysis <span class="badge">IEEE TASLPRO</span></h1>
+      <p class="subtitle">15-Language Real Vocal Space (295 Songs, 258 Artists), SLERP Geodesics &amp; WORLD Neutral-Vowel Delexicalization</p>
+    </div>
+    <div class="header-controls">
+      <label>Projection:
+        <select id="projSelect">
+          <option value="umap" selected>UMAP (Cosine)</option>
+          <option value="pca">PCA (Linear)</option>
+        </select>
+      </label>
+      <label>SLERP Path:
+        <select id="slerpSelect">
+          <option value="">-- None --</option>
+        </select>
+      </label>
+    </div>
+  </header>
+
+  <section class="kpi-strip">
+    <div class="kpi-card">
+      <span class="kpi-label">Real Singing + Speech Corpus</span>
+      <strong class="kpi-val">15 Langs · 295 Songs · 5,250 Speech Utts</strong>
+      <span class="kpi-sub">258 Soloists · 16,393 Sung &amp; 225,780 Spoken Syllables (0% Synthetic)</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-label">H1 Micro · Retention Law</span>
+      <strong class="kpi-val">6/19 Global · 61/285 Lang Cells (FDR)</strong>
+      <span class="kpi-sub">10 Preserved (F1 R=1.11) · 7 Attenuated (Dur R=0.24) · 2 Reversed (Slope R=-0.81)</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-label">H2 Meso · Marker Neutralization</span>
+      <strong class="kpi-val">34.6% Full &rarr; 25.6% Neut (p = 0.0466)</strong>
+      <span class="kpi-sub">10,000-Perm Excess +4.06% vs Random (29.7%); MMD&sup2; Drop 10.2&times; Larger</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-label">H3 Macro · Areal Autonomy</span>
+      <strong class="kpi-val">27.6% Non-Marker (4.13&times; Chance)</strong>
+      <span class="kpi-sub">MRM Decouples Phylogeny (p=0.29) while Preserving Geography (&beta;=0.31, p=0.0022)</span>
+    </div>
+  </section>
+
+  <main class="grid-layout">
+    <section class="panel map-panel">
+      <div class="panel-header">
+        <h2>2D Vocal Embedding Map</h2>
+        <div class="legend-inline">
+          <span><i class="dot dot-centroid"></i> Language Centroid</span>
+          <span><i class="dot dot-archetype"></i> Medoid Archetype</span>
+          <span><i class="dot dot-outlier"></i> Boundary / Modern Pop</span>
+        </div>
+      </div>
+      <div id="langPills" class="lang-pills" aria-label="Jump to Language Archetype"></div>
+      <canvas id="mapCanvas" width="680" height="470"></canvas>
+      <div id="slerpBar" class="slerp-bar hidden">
+        <span id="slerpLabel">SLERP Geodesic Step:</span>
+        <input type="range" id="slerpSlider" min="0" max="6" value="0" step="1" />
+        <span id="slerpStepInfo">t = 0.00</span>
+      </div>
+    </section>
+
+    <section class="panel detail-panel">
+      <div class="panel-header">
+        <h2 id="segTitle">Select a Vocal Prototype</h2>
+        <span id="segMetaBadge" class="meta-pill">--</span>
+      </div>
+
+      <div class="audio-controls">
+        <div class="mode-toggle" role="group" aria-label="Audio Mode">
+          <button id="btnModeOrig" class="mode-btn active" type="button">Original Vocal</button>
+          <button id="btnModeDelex" class="mode-btn" type="button">Delexicalized (/ə/-/a/ WORLD)</button>
+        </div>
+        <audio id="audioPlayer" controls preload="metadata"></audio>
+      </div>
+
+      <div class="timeline-card">
+        <div class="timeline-legend">
+          <span><i class="swatch sw-h1"></i> H1 Typological Marker (dist=0)</span>
+          <span><i class="swatch sw-adj"></i> Coarticulatory Neighbor (dist=1)</span>
+          <span><i class="swatch sw-h3"></i> H3 Buffered Non-Marker (dist&ge;2)</span>
+          <span><i class="swatch sw-f0"></i> F0 Contour (Hz)</span>
+        </div>
+        <canvas id="timelineCanvas" width="680" height="240"></canvas>
+      </div>
+
+      <div class="abx-card">
+        <div class="panel-header">
+          <h3>Blind Perceptual ABX Probe (Delexicalized Only)</h3>
+          <span id="abxScore" class="meta-pill">Score: 0 / 0</span>
+          <button id="btnNextAbx" class="secondary-btn" type="button">New ABX Trial</button>
+        </div>
+        <p id="abxPrompt" class="abx-prompt">Listen to A, B, and X (all lyrics removed via WORLD neutral-vowel resynthesis, mean F0 r = 0.941). Is X from the same language as A or B?</p>
+        <div class="abx-buttons">
+          <button id="btnPlayA" type="button">&#9654; Play A</button>
+          <button id="btnPlayB" type="button">&#9654; Play B</button>
+          <button id="btnPlayX" type="button">&#9654; Play X</button>
+          <button id="btnGuessA" class="guess-btn" type="button">X matches A</button>
+          <button id="btnGuessB" class="guess-btn" type="button">X matches B</button>
+        </div>
+        <div id="abxFeedback" class="abx-feedback"></div>
+      </div>
+    </section>
+  </main>
+
+  <section class="results-section">
+    <h2>Three-Level Hypothesis (H1 &rarr; H2 &rarr; H3) Empirical Results</h2>
+    <div class="figures-grid">
+      <figure class="fig-card">
+        <img src="assets/figures/h1_retention_forest.png" alt="H1 Speech-to-Singing Retention Ratio Forest Plot" loading="lazy" />
+        <figcaption><strong>H1 Retention Hierarchy:</strong> Vocal-tract formants &amp; spectral envelope are preserved (F1 R = 1.11), rhythm-constrained duration is attenuated (R = 0.24), and melody reverses directed pitch slope (R = -0.81).</figcaption>
+      </figure>
+      <figure class="fig-card">
+        <img src="assets/figures/h1_lmm_heatmap.png" alt="H1 Per-Language Standardized LMM Marker Effects" loading="lazy" />
+        <figcaption><strong>H1 Typological Realizations (61/285 FDR Cells):</strong> Arabic pharyngeals (+F1/-F2), Turkish/Vietnamese back unrounded (-F1), French uvular/nasals (-F2), Finnish vowel/geminate length (+duration).</figcaption>
+      </figure>
+      <figure class="fig-card">
+        <img src="assets/figures/h2_counterfactual_ablation.png" alt="H2 4-Condition Counterfactual Marker Neutralization" loading="lazy" />
+        <figcaption><strong>H2 Counterfactual Neutralization:</strong> Neutralizing H1 markers drops language separability significantly beyond matched random non-marker ablation (p = 0.0466; 10.2&times; larger RBF MMD&sup2; reduction).</figcaption>
+      </figure>
+      <figure class="fig-card">
+        <img src="assets/figures/h3_phylo_areal_mrm.png" alt="H3 Phylogenetic vs Geographic Distance MRM" loading="lazy" />
+        <figcaption><strong>H3 Areal Conventionalization:</strong> Removing markers (dist &ge; 2) decouples singing style from language-family phylogeny (p = 0.29) while retaining strong geographic/cultural contact (&beta; = 0.31, p = 0.0022).</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>

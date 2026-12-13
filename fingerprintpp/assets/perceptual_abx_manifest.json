@@ -1,0 +1,488 @@
+{
+  "experiment": "Phoneme-Conditional Singing Analysis \u2014 Delexicalized Perceptual ABX",
+  "vocoder": "WORLD (Harvest/StoneMask F0 + Fixed /\u0259/-/a/ Neutral Formants + Smoothed Syllable RMS)",
+  "n_trials": 30,
+  "n_languages": 15,
+  "trials": [
+    {
+      "trial_id": "ABX_001",
+      "task_type": "delexicalized_language_ABX",
+      "target_lang": "ara",
+      "foil_lang": "swe",
+      "same_language_family": false,
+      "stimulus_A_delex_wav": "audio/real_ssd_ara_ia_ara_e0e9499987__seg03_delex.mp3",
+      "stimulus_B_delex_wav": "audio/real_ssd_swe_eu_swe_1967_1ef566a777__seg02_delex.mp3",
+      "stimulus_X_delex_wav": "audio/real_ssd_ara_ia_ara_e1413728a1__seg01_delex.mp3",
+      "correct_answer": "A",
+      "segment_ids": {
+        "A": "real_ssd_ara_ia_ara_e0e9499987__seg03",
+        "B": "real_ssd_swe_eu_swe_1967_1ef566a777__seg02",
+        "X": "real_ssd_ara_ia_ara_e1413728a1__seg01"
+      }
+    },
+    {
+      "trial_id": "ABX_002",
+      "task_type": "delexicalized_language_ABX",
+      "target_lang": "ara",
+      "foil_lang": "yue",
+      "same_language_family": false,
+      "stimulus_A_delex_wav": "audio/real_ssd_ara_wm_ara_2ae1b21df2__seg03_delex.mp3",
+      "stimulus_B_delex_wav": "audio/ia_yue_c27c654c7a__seg02_delex.mp3",
+      "stimulus_X_delex_wav": "audio/ia_ara_3d24b9f129__seg01_delex.mp3",
+      "correct_answer": "A",
+      "segment_ids": {
+        "A": "real_ssd_ara_wm_ara_2ae1b21df2__seg03",
+        "B": "ia_yue_c27c654c7a__seg02",
+        "X": "ia_ara_3d24b9f129__seg01"
+      }
+    },
+    {
+      "trial_id": "ABX_003",
+      "task_type": "delexicalized_language_ABX",
+      "target_lang": "aze",
+      "foil_lang": "jpn",
+      "same_language_family": false,
+      "stimulus_A_delex_wav": "audio/ia_aze_5f474d4c2e__seg01_delex.mp3",
+      "stimulus_B_delex_wav": "audio/ia_jpn_aaff3f19d4__seg01_delex.mp3",
+      "stimulus_X_delex_wav": "audio/ia_aze_b90109a392__seg00_delex.mp3",
+      "correct_answer": "A",
+      "segment_ids": {
+        "A": "ia_aze_5f474d4c2e__seg01",
+        "B": "ia_jpn_aaff3f19d4__seg01",
+        "X": "ia_aze_b90109a392__seg00"
+      }
+    },
+    {
+      "trial_id": "ABX_004",
+      "task_type": "delexicalized_language_ABX",
+      "target_lang": "aze",
+      "foil_lang": "swe",
+      "same_language_family": false,
+      "stimulus_A_delex_wav": "audio/eurovision_swe_1987_be6ca6f815__seg00_delex.mp3",
+      "stimulus_B_delex_wav": "audio/real_ssd_aze_ia_aze_3bdf9e8761__seg00_delex.mp3",
+      "stimulus_X_delex_wav": "audio/ia_aze_5f474d4c2e__seg01_delex.mp3",
+      "correct_answer": "B",
+      "segment_ids": {
+        "A": "eurovision_swe_1987_be6ca6f815__seg00",
+        "B": "real_ssd_aze_ia_aze_3bdf9e8761__seg00",
+        "X": "ia_aze_5f474d4c2e__seg01"
+      }
+    },
+    {
+      "trial_id": "ABX_005",
+      "task_type": "delexicalized_language_ABX",
+      "target_lang": "cmn",
+      "foil_lang": "hun",
+      "same_language_family": false,
+      "stimulus_A_delex_wav": "audio/eurovision_hun_2013_ec42a0e1e4__seg02_delex.mp3",
+      "stimulus_B_delex_wav": "audio/real_ssd_cmn_ia_cmn_e20e964497__seg02_delex.mp3",
+      "stimulus_X_delex_wav": "audio/gtsinger_cmn_72827e4780__seg00_delex.mp3",
+      "correct_answer": "B",
+      "segment_ids": {
+        "A": "eurovision_hun_2013_ec42a0e1e4__seg02",
+        "B": "real_ssd_cmn_ia_cmn_e20e964497__seg02",
+        "X": "gtsinger_cmn_72827e4780__seg00"
+      }
+    },
+    {
+      "trial_id": "ABX_006",
+      "task_type": "delexicalized_language_ABX",
+      "target_lang": "cmn",
+      "foil_lang": "yue",
+      "same_language_family": true,
+      "stimulus_A_delex_wav": "audio/ia_yue_a06348b50f__seg03_delex.mp3",
+      "stimulus_B_delex_wav": "audio/ia_cmn_2698d03efc__seg03_delex.mp3",
+      "stimulus_X_delex_wav": "audio/m4singer_cmn_Alto-3_5aacdaf3e8__seg00_delex.mp3",
+      "correct_answer": "B",
+      "segment_ids": {
+        "A": "ia_yue_a06348b50f__seg03",
+        "B": "ia_cmn_2698d03efc__seg03",
+        "X": "m4singer_cmn_Alto-3_5aacdaf3e8__seg00"
+      }
+    },
+    {
+      "trial_id": "ABX_007",
+      "task_type": "delexicalized_language_ABX",
+      "target_lang": "eng",
+      "foil_lang": "kor",
+      "same_language_family": false,
+      "stimulus_A_delex_wav": "audio/ia_kor_c9eeb33e28__seg01_delex.mp3",
+      "stimulus_B_delex_wav": "audio/eurovision_eng_2023_4c0d3f13e4__seg00_delex.mp3",
+      "stimulus_X_delex_wav": "audio/eurovision_eng_2015_07dc4c78f6__seg01_delex.mp3",
+      "correct_answer": "B",
+      "segment_ids": {
+        "A": "ia_kor_c9eeb33e28__seg01",
+        "B": "eurovision_eng_2023_4c0d3f13e4__seg00",
+        "X": "eurovision_eng_2015_07dc4c78f6__seg01"
+      }
+    },
+    {
+      "trial_id": "ABX_008",
+      "task_type": "delexicalized_language_ABX",
+      "target_lang": "eng",
+      "foil_lang": "cmn",
+      "same_language_family": false,
+      "stimulus_A_delex_wav": "audio/real_ssd_eng_eu_hi_eng_2015_ccb852e7d5__seg00_delex.mp3",
+      "stimulus_B_delex_wav": "audio/ia_cmn_2698d03efc__seg03_delex.mp3",
+      "stimulus_X_delex_wav": "audio/eurovision_eng_2023_4c0d3f13e4__seg00_delex.mp3",
+      "correct_answer": "A",
+      "segment_ids": {
+        "A": "real_ssd_eng_eu_hi_eng_2015_ccb852e7d5__seg00",
+        "B": "ia_cmn_2698d03efc__seg03",
+        "X": "eurovision_eng_2023_4c0d3f13e4__seg00"
+      }
+    },
+    {
+      "trial_id": "ABX_009",
+      "task_type": "delexicalized_language_ABX",
+      "target_lang": "fin",
+      "foil_lang": "fra",
+      "same_language_family": false,
+      "stimulus_A_delex_wav": "audio/real_ssd_fin_eu_fin_1987_4f0d345a92__seg03_delex.mp3",
+      "stimulus_B_delex_wav": "audio/eurovision_fra_2006_5bc8db4155__seg00_delex.mp3",
+      "stimulus_X_delex_wav": "audio/eurovision_fin_1979_c3fc2b5c09__seg03_delex.mp3",
+      "correct_answer": "A",
+      "segment_ids": {
+        "A": "real_ssd_fin_eu_fin_1987_4f0d345a92__seg03",
+        "B": "eurovision_fra_2006_5bc8db4155__seg00",
+        "X": "eurovision_fin_1979_c3fc2b5c09__seg03"
+      }
+    },
+    {
+      "trial_id": "ABX_010",
+      "task_type": "delexicalized_language_ABX",
+      "target_lang": "fin",
+      "foil_lang": "kor",
+      "same_language_family": false,
+      "stimulus_A_delex_wav": "audio/ia_kor_c9eeb33e28__seg01_delex.mp3",
+      "stimulus_B_delex_wav": "audio/ia_fin_95bc3c9819__seg02_delex.mp3",
+      "stimulus_X_delex_wav": "audio/real_ssd_fin_eu_fin_1987_4f0d345a92__seg03_delex.mp3",
+      "correct_answer": "B",
+      "segment_ids": {
+        "A": "ia_kor_c9eeb33e28__seg01",
+        "B": "ia_fin_95bc3c9819__seg02",
+        "X": "real_ssd_fin_eu_fin_1987_4f0d345a92__seg03"
+      }
+    },
+    {
+      "trial_id": "ABX_011",
+      "task_type": "delexicalized_language_ABX",
+      "target_lang": "fra",
+      "foil_lang": "yue",
+      "same_language_family": false,
+      "stimulus_A_delex_wav": "audio/ia_yue_1db0725a0d__seg03_delex.mp3",
+      "stimulus_B_delex_wav": "audio/eurovision_fra_1998_3ba989196c__seg01_delex.mp3",
+      "stimulus_X_delex_wav": "audio/eurovision_fra_2006_5bc8db4155__seg00_delex.mp3",
+      "correct_answer": "B",
+      "segment_ids": {
+        "A": "ia_yue_1db0725a0d__seg03",
+        "B": "eurovision_fra_1998_3ba989196c__seg01",
+        "X": "eurovision_fra_2006_5bc8db4155__seg00"
+      }
+    },
+    {
+      "trial_id": "ABX_012",
+      "task_type": "delexicalized_language_ABX",
+      "target_lang": "fra",
+      "foil_lang": "fin",
+      "same_language_family": false,
+      "stimulus_A_delex_wav": "audio/eurovision_fra_2005_5dc3df0a38__seg01_delex.mp3",
+      "stimulus_B_delex_wav": "audio/ia_fin_6592b35ce9__seg01_delex.mp3",
+      "stimulus_X_delex_wav": "audio/eurovision_fra_1997_41d696e042__seg00_delex.mp3",
+      "correct_answer": "A",
+      "segment_ids": {
+        "A": "eurovision_fra_2005_5dc3df0a38__seg01",
+        "B": "ia_fin_6592b35ce9__seg01",
+        "X": "eurovision_fra_1997_41d696e042__seg00"
+      }
+    },
+    {
+      "trial_id": "ABX_013",
+      "task_type": "delexicalized_language_ABX",
+      "target_lang": "hin",
+      "foil_lang": "eng",
+      "same_language_family": true,
+      "stimulus_A_delex_wav": "audio/ia_hin_a315ed2cb7__seg00_delex.mp3",
+      "stimulus_B_delex_wav": "audio/eurovision_eng_2015_04ea2168f1__seg00_delex.mp3",
+      "stimulus_X_delex_wav": "audio/ia_hin_0d596b40e2__seg00_delex.mp3",
+      "correct_answer": "A",
+      "segment_ids": {
+        "A": "ia_hin_a315ed2cb7__seg00",
+        "B": "eurovision_eng_2015_04ea2168f1__seg00",
+        "X": "ia_hin_0d596b40e2__seg00"
+      }
+    },
+    {
+      "trial_id": "ABX_014",
+      "task_type": "delexicalized_language_ABX",
+      "target_lang": "hin",
+      "foil_lang": "eng",
+      "same_language_family": true,
+      "stimulus_A_delex_wav": "audio/ia_hin_457c66ff83__seg00_delex.mp3",
+      "stimulus_B_delex_wav": "audio/real_ssd_eng_eu_hi_eng_2015_ccb852e7d5__seg00_delex.mp3",
+      "stimulus_X_delex_wav": "audio/ia_hin_a315ed2cb7__seg00_delex.mp3",
+      "correct_answer": "A",
+      "segment_ids": {
+        "A": "ia_hin_457c66ff83__seg00",
+        "B": "real_ssd_eng_eu_hi_eng_2015_ccb852e7d5__seg00",
+        "X": "ia_hin_a315ed2cb7__seg00"
+      }
+    },
+    {
+      "trial_id": "ABX_015",
+      "task_type": "delexicalized_language_ABX",
+      "target_lang": "hun",
+      "foil_lang": "spa",
+      "same_language_family": false,
+      "stimulus_A_delex_wav": "audio/real_ssd_hun_eu_hun_2013_ec42a0e1e4__seg02_delex.mp3",
+      "stimulus_B_delex_wav": "audio/eurovision_spa_2020_9a1bc19ab7__seg01_delex.mp3",
+      "stimulus_X_delex_wav": "audio/eurovision_hun_1997_e776194827__seg00_delex.mp3",
+      "correct_answer": "A",
+      "segment_ids": {
+        "A": "real_ssd_hun_eu_hun_2013_ec42a0e1e4__seg02",
+        "B": "eurovision_spa_2020_9a1bc19ab7__seg01",
+        "X": "eurovision_hun_1997_e776194827__seg00"
+      }
+    },
+    {
+      "trial_id": "ABX_016",
+      "task_type": "delexicalized_language_ABX",
+      "target_lang": "hun",
+      "foil_lang": "fin",
+      "same_language_family": true,
+      "stimulus_A_delex_wav": "audio/eurovision_hun_2013_ec42a0e1e4__seg02_delex.mp3",
+      "stimulus_B_delex_wav": "audio/ia_fin_6592b35ce9__seg01_delex.mp3",
+      "stimulus_X_delex_wav": "audio/eurovision_hun_1997_e776194827__seg00_delex.mp3",
+      "correct_answer": "A",
+      "segment_ids": {
+        "A": "eurovision_hun_2013_ec42a0e1e4__seg02",
+        "B": "ia_fin_6592b35ce9__seg01",
+        "X": "eurovision_hun_1997_e776194827__seg00"
+      }
+    },
+    {
+      "trial_id": "ABX_017",
+      "task_type": "delexicalized_language_ABX",
+      "target_lang": "jpn",
+      "foil_lang": "hin",
+      "same_language_family": false,
+      "stimulus_A_delex_wav": "audio/ia_hin_457c66ff83__seg00_delex.mp3",
+      "stimulus_B_delex_wav": "audio/ia_jpn_4e42d8dc8f__seg02_delex.mp3",
+      "stimulus_X_delex_wav": "audio/gtsinger_jpn_fade218d57__seg00_delex.mp3",
+      "correct_answer": "B",
+      "segment_ids": {
+        "A": "ia_hin_457c66ff83__seg00",
+        "B": "ia_jpn_4e42d8dc8f__seg02",
+        "X": "gtsinger_jpn_fade218d57__seg00"
+      }
+    },
+    {
+      "trial_id": "ABX_018",
+      "task_type": "delexicalized_language_ABX",
+      "target_lang": "jpn",
+      "foil_lang": "yue",
+      "same_language_family": false,
+      "stimulus_A_delex_wav": "audio/ia_yue_8b446b06cd__seg03_delex.mp3",
+      "stimulus_B_delex_wav": "audio/ia_jpn_4e42d8dc8f__seg02_delex.mp3",
+      "stimulus_X_delex_wav": "audio/ia_jpn_6bba3721df__seg01_delex.mp3",
+      "correct_answer": "B",
+      "segment_ids": {
+        "A": "ia_yue_8b446b06cd__seg03",
+        "B": "ia_jpn_4e42d8dc8f__seg02",
+        "X": "ia_jpn_6bba3721df__seg01"
+      }
+    },
+    {
+      "trial_id": "ABX_019",
+      "task_type": "delexicalized_language_ABX",
+      "target_lang": "kor",
+      "foil_lang": "hun",
+      "same_language_family": false,
+      "stimulus_A_delex_wav": "audio/gtsinger_kor_e20086012d__seg00_delex.mp3",
+      "stimulus_B_delex_wav": "audio/eurovision_hun_2013_ec42a0e1e4__seg02_delex.mp3",
+      "stimulus_X_delex_wav": "audio/ia_kor_c9eeb33e28__seg01_delex.mp3",
+      "correct_answer": "A",
+      "segment_ids": {
+        "A": "gtsinger_kor_e20086012d__seg00",
+        "B": "eurovision_hun_2013_ec42a0e1e4__seg02",
+        "X": "ia_kor_c9eeb33e28__seg01"
+      }
+    },
+    {
+      "trial_id": "ABX_020",
+      "task_type": "delexicalized_language_ABX",
+      "target_lang": "kor",
+      "foil_lang": "yue",
+      "same_language_family": false,
+      "stimulus_A_delex_wav": "audio/ia_yue_8b446b06cd__seg03_delex.mp3",
+      "stimulus_B_delex_wav": "audio/csd_kor_kr005a__seg01_delex.mp3",
+      "stimulus_X_delex_wav": "audio/ia_kor_90bde75843__seg00_delex.mp3",
+      "correct_answer": "B",
+      "segment_ids": {
+        "A": "ia_yue_8b446b06cd__seg03",
+        "B": "csd_kor_kr005a__seg01",
+        "X": "ia_kor_90bde75843__seg00"
+      }
+    },
+    {
+      "trial_id": "ABX_021",
+      "task_type": "delexicalized_language_ABX",
+      "target_lang": "spa",
+      "foil_lang": "yue",
+      "same_language_family": false,
+      "stimulus_A_delex_wav": "audio/ia_yue_c27c654c7a__seg02_delex.mp3",
+      "stimulus_B_delex_wav": "audio/eurovision_spa_2020_9a1bc19ab7__seg01_delex.mp3",
+      "stimulus_X_delex_wav": "audio/eurovision_spa_2012_84558b0c14__seg00_delex.mp3",
+      "correct_answer": "B",
+      "segment_ids": {
+        "A": "ia_yue_c27c654c7a__seg02",
+        "B": "eurovision_spa_2020_9a1bc19ab7__seg01",
+        "X": "eurovision_spa_2012_84558b0c14__seg00"
+      }
+    },
+    {
+      "trial_id": "ABX_022",
+      "task_type": "delexicalized_language_ABX",
+      "target_lang": "spa",
+      "foil_lang": "yue",
+      "same_language_family": false,
+      "stimulus_A_delex_wav": "audio/eurovision_spa_1996_fe0b52f165__seg03_delex.mp3",
+      "stimulus_B_delex_wav": "audio/ia_yue_a28a1594fa__seg02_delex.mp3",
+      "stimulus_X_delex_wav": "audio/eurovision_spa_2012_84558b0c14__seg00_delex.mp3",
+      "correct_answer": "A",
+      "segment_ids": {
+        "A": "eurovision_spa_1996_fe0b52f165__seg03",
+        "B": "ia_yue_a28a1594fa__seg02",
+        "X": "eurovision_spa_2012_84558b0c14__seg00"
+      }
+    },
+    {
+      "trial_id": "ABX_023",
+      "task_type": "delexicalized_language_ABX",
+      "target_lang": "swe",
+      "foil_lang": "fra",
+      "same_language_family": true,
+      "stimulus_A_delex_wav": "audio/eurovision_fra_2005_8098fe8968__seg00_delex.mp3",
+      "stimulus_B_delex_wav": "audio/ia_swe_1b088c793d__seg00_delex.mp3",
+      "stimulus_X_delex_wav": "audio/real_ssd_swe_eu_swe_1967_1ef566a777__seg02_delex.mp3",
+      "correct_answer": "B",
+      "segment_ids": {
+        "A": "eurovision_fra_2005_8098fe8968__seg00",
+        "B": "ia_swe_1b088c793d__seg00",
+        "X": "real_ssd_swe_eu_swe_1967_1ef566a777__seg02"
+      }
+    },
+    {
+      "trial_id": "ABX_024",
+      "task_type": "delexicalized_language_ABX",
+      "target_lang": "swe",
+      "foil_lang": "jpn",
+      "same_language_family": false,
+      "stimulus_A_delex_wav": "audio/ia_jpn_aaff3f19d4__seg01_delex.mp3",
+      "stimulus_B_delex_wav": "audio/ia_swe_1b088c793d__seg00_delex.mp3",
+      "stimulus_X_delex_wav": "audio/eurovision_swe_1987_be6ca6f815__seg00_delex.mp3",
+      "correct_answer": "B",
+      "segment_ids": {
+        "A": "ia_jpn_aaff3f19d4__seg01",
+        "B": "ia_swe_1b088c793d__seg00",
+        "X": "eurovision_swe_1987_be6ca6f815__seg00"
+      }
+    },
+    {
+      "trial_id": "ABX_025",
+      "task_type": "delexicalized_language_ABX",
+      "target_lang": "tur",
+      "foil_lang": "ara",
+      "same_language_family": false,
+      "stimulus_A_delex_wav": "audio/real_ssd_tur_trfolk_013__seg00_delex.mp3",
+      "stimulus_B_delex_wav": "audio/real_ssd_ara_ia_ara_e1413728a1__seg01_delex.mp3",
+      "stimulus_X_delex_wav": "audio/real_ssd_tur_trfolk_000__seg02_delex.mp3",
+      "correct_answer": "A",
+      "segment_ids": {
+        "A": "real_ssd_tur_trfolk_013__seg00",
+        "B": "real_ssd_ara_ia_ara_e1413728a1__seg01",
+        "X": "real_ssd_tur_trfolk_000__seg02"
+      }
+    },
+    {
+      "trial_id": "ABX_026",
+      "task_type": "delexicalized_language_ABX",
+      "target_lang": "tur",
+      "foil_lang": "eng",
+      "same_language_family": false,
+      "stimulus_A_delex_wav": "audio/real_ssd_tur_trfolk_013__seg00_delex.mp3",
+      "stimulus_B_delex_wav": "audio/eurovision_eng_2015_5e02d4fd3f__seg03_delex.mp3",
+      "stimulus_X_delex_wav": "audio/real_ssd_tur_trfolk_007__seg00_delex.mp3",
+      "correct_answer": "A",
+      "segment_ids": {
+        "A": "real_ssd_tur_trfolk_013__seg00",
+        "B": "eurovision_eng_2015_5e02d4fd3f__seg03",
+        "X": "real_ssd_tur_trfolk_007__seg00"
+      }
+    },
+    {
+      "trial_id": "ABX_027",
+      "task_type": "delexicalized_language_ABX",
+      "target_lang": "vie",
+      "foil_lang": "eng",
+      "same_language_family": false,
+      "stimulus_A_delex_wav": "audio/ntqai_vie_cailuong_10__seg03_delex.mp3",
+      "stimulus_B_delex_wav": "audio/eurovision_eng_2015_5e02d4fd3f__seg03_delex.mp3",
+      "stimulus_X_delex_wav": "audio/ntqai_vie_ca_tru_27__seg02_delex.mp3",
+      "correct_answer": "A",
+      "segment_ids": {
+        "A": "ntqai_vie_cailuong_10__seg03",
+        "B": "eurovision_eng_2015_5e02d4fd3f__seg03",
+        "X": "ntqai_vie_ca_tru_27__seg02"
+      }
+    },
+    {
+      "trial_id": "ABX_028",
+      "task_type": "delexicalized_language_ABX",
+      "target_lang": "vie",
+      "foil_lang": "cmn",
+      "same_language_family": false,
+      "stimulus_A_delex_wav": "audio/gtsinger_cmn_e4dd182e51__seg01_delex.mp3",
+      "stimulus_B_delex_wav": "audio/ntqai_vie_ca_tru_23__seg03_delex.mp3",
+      "stimulus_X_delex_wav": "audio/ia_vie_df56543fe7__seg02_delex.mp3",
+      "correct_answer": "B",
+      "segment_ids": {
+        "A": "gtsinger_cmn_e4dd182e51__seg01",
+        "B": "ntqai_vie_ca_tru_23__seg03",
+        "X": "ia_vie_df56543fe7__seg02"
+      }
+    },
+    {
+      "trial_id": "ABX_029",
+      "task_type": "delexicalized_language_ABX",
+      "target_lang": "yue",
+      "foil_lang": "cmn",
+      "same_language_family": true,
+      "stimulus_A_delex_wav": "audio/ia_yue_a06348b50f__seg03_delex.mp3",
+      "stimulus_B_delex_wav": "audio/m4singer_cmn_Alto-3_5aacdaf3e8__seg00_delex.mp3",
+      "stimulus_X_delex_wav": "audio/ia_yue_a28a1594fa__seg02_delex.mp3",
+      "correct_answer": "A",
+      "segment_ids": {
+        "A": "ia_yue_a06348b50f__seg03",
+        "B": "m4singer_cmn_Alto-3_5aacdaf3e8__seg00",
+        "X": "ia_yue_a28a1594fa__seg02"
+      }
+    },
+    {
+      "trial_id": "ABX_030",
+      "task_type": "delexicalized_language_ABX",
+      "target_lang": "yue",
+      "foil_lang": "cmn",
+      "same_language_family": true,
+      "stimulus_A_delex_wav": "audio/ia_yue_a28a1594fa__seg02_delex.mp3",
+      "stimulus_B_delex_wav": "audio/real_ssd_cmn_ia_cmn_e20e964497__seg02_delex.mp3",
+      "stimulus_X_delex_wav": "audio/ia_yue_1db0725a0d__seg03_delex.mp3",
+      "correct_answer": "A",
+      "segment_ids": {
+        "A": "ia_yue_a28a1594fa__seg02",
+        "B": "real_ssd_cmn_ia_cmn_e20e964497__seg02",
+        "X": "ia_yue_1db0725a0d__seg03"
+      }
+    }
+  ]
+}
