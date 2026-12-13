@@ -2023,8 +2023,426 @@ code {
 /* Accessibility Focus */
 button:focus-visible,
 select:focus-visible,
+textarea:focus-visible,
 a:focus-visible,
 .fig-card:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+
+/* ==========================================================================
+   9. 3-Mode Interactive Vocal Generation Studio (Tabs 1–3)
+   ========================================================================== */
+
+.studio-tabs-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 6px;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 920px) {
+  .studio-tabs-bar {
+    grid-template-columns: 1fr;
+  }
+}
+
+.studio-tab-pill {
+  appearance: none;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.studio-tab-pill:hover {
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.studio-tab-pill.active {
+  background: #ffffff;
+  border-color: var(--accent-border);
+  box-shadow: var(--shadow-sm);
+}
+
+.tab-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #e2e8f0;
+  color: var(--ink-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.studio-tab-pill.active .tab-num {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.tab-label-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.tab-label-wrap strong {
+  font-size: 0.87rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.studio-tab-pill.active .tab-label-wrap strong {
+  color: var(--accent);
+}
+
+.tab-label-wrap small {
+  font-size: 0.73rem;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.studio-tab-pane {
+  animation: fadeInPane 0.18s ease;
+}
+
+@keyframes fadeInPane {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Tab 2: Cross-Lingual Melody & Ornamentation Adaptation */
+.adapt-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.adapt-melody-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.adapt-quick-btns {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.adapt-ornament-box {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+}
+
+.adapt-ornament-box .fp-box-label {
+  color: var(--accent);
+}
+
+.adapt-ornament-text {
+  margin: 4px 0 0;
+  font-size: 0.82rem;
+  line-height: 1.52;
+  color: var(--ink-secondary);
+}
+
+.adapt-syl-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  max-height: 225px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+@media (max-width: 560px) {
+  .adapt-syl-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+.adapt-syl-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 5px 8px;
+  font-size: 0.74rem;
+}
+
+.adapt-syl-chip.is-marker {
+  background: var(--h1-soft);
+  border-color: var(--h1-border);
+}
+
+.adapt-syl-ipa {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.adapt-syl-meta {
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.adapt-syl-chip.is-marker .adapt-syl-meta {
+  color: #9a3412;
+  font-weight: 650;
+}
+
+/* Tab 3: Live Custom Lyric-to-Singing Synthesizer */
+.live-lab-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 1080px) {
+  .live-lab-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.live-controls-card {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.live-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.live-field-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.compact-pills {
+  gap: 5px;
+}
+
+.compact-pills .lang-pill {
+  padding: 2px 8px;
+  font-size: 0.7rem;
+}
+
+.lyric-textarea {
+  width: 100%;
+  font-family: var(--font-sans);
+  font-size: 0.96rem;
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--surface-well);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  resize: vertical;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.lyric-textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+  outline: none;
+}
+
+.preset-chips-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.preset-lyric-btn {
+  appearance: none;
+  text-align: left;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+  font-size: 0.78rem;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.preset-lyric-btn:hover {
+  background: #ffffff;
+  border-color: var(--accent-border);
+  color: var(--ink);
+}
+
+.preset-tag {
+  font-family: var(--font-mono);
+  font-size: 0.67rem;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 1px 6px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.live-params-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  align-items: start;
+}
+
+@media (max-width: 620px) {
+  .live-params-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.h1-slider-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.h1-slider-wrap input[type="range"] {
+  width: 100%;
+  accent-color: var(--h1-color);
+  cursor: pointer;
+}
+
+.h1-slider-ticks {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.mini-tick-btn {
+  appearance: none;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-size: 0.67rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+.mini-tick-btn:hover {
+  border-color: var(--h1-color);
+  color: var(--h1-color);
+}
+
+.live-action-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 4px;
+}
+
+.primary-synth-btn {
+  appearance: none;
+  flex: 1;
+  min-width: 190px;
+  background: var(--accent);
+  color: #ffffff;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-md);
+  padding: 11px 18px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: background-color 0.14s ease, transform 0.1s ease;
+}
+
+.primary-synth-btn:hover {
+  background: #1e40af;
+  transform: translateY(-1px);
+}
+
+.live-token-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  background: var(--surface-well);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  max-height: 120px;
+  overflow-y: auto;
+}
+
+.g2p-token-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.75rem;
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--h3-soft);
+  border: 1px solid var(--h3-border);
+  color: #065f46;
+}
+
+.g2p-token-pill.is-neighbor {
+  background: var(--surface-subtle);
+  border-color: var(--border-strong);
+  color: var(--ink-secondary);
+}
+
+.g2p-token-pill.is-marker {
+  background: var(--h1-soft);
+  border-color: var(--h1-border);
+  color: #9a3412;
+  font-weight: 650;
+}
+
+.g2p-token-ipa {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  opacity: 0.9;
+}
+

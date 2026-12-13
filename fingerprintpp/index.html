@@ -16,7 +16,7 @@
       </a>
       <div class="nav-links" role="navigation">
         <a href="#overview" class="nav-link active" data-section="overview">Overview</a>
-        <a href="#average-songs" class="nav-link" data-section="average-songs">Average Songs (15 Langs)</a>
+        <a href="#average-songs" class="nav-link" data-section="average-songs">Vocal Studio (3 Modes)</a>
         <a href="#latent-space" class="nav-link" data-section="latent-space">2D Latent Space &amp; SLERP</a>
         <a href="#abx-lab" class="nav-link" data-section="abx-lab">Blind ABX Lab</a>
         <a href="#findings" class="nav-link" data-section="findings">H1–H3 Findings</a>
@@ -100,26 +100,53 @@
   </header>
 
   <main class="main-content">
-    <!-- SECTION 2: Canonical Average Song of Each Language -->
+    <!-- SECTION 2: 3-Mode Interactive Vocal Generation Studio -->
     <section id="average-songs" class="section-block">
       <div class="container">
         <div class="section-header">
           <div>
-            <span class="section-eyebrow">Section 01 · Generative &amp; Real Counterfactual Synthesis</span>
-            <h2 class="section-title">Canonical Average Song of Each Language</h2>
+            <span class="section-eyebrow">Section 01 · Interactive 3-Mode Vocal Generation Studio</span>
+            <h2 class="section-title">Language-Average Songs, Cross-Lingual Melody Bending &amp; Live Singing</h2>
           </div>
           <p class="section-desc">
-            Select any of the 15 languages to audition its <strong>generative WORLD canonical average song</strong> (synthesized over a 14-syllable breath-arch around 220&nbsp;Hz A3 from empirical H3 macro baselines + H1 typological marker excursions at rate <em>p<sub>i</sub></em>), flip instantaneously to its <strong>H1-neutralized counterfactual twin</strong> (<em>&beta;&#770;</em><sup>H1</sup> = 0), or compare directly against the language&rsquo;s <strong>real human centroid medoid</strong>.
+            Explore generative and counterfactual vocal synthesis across three complementary lenses: <strong>(1) autonomous language-average songs</strong>, <strong>(2) how 15 languages bend the exact same musical score</strong>, and <strong>(3) real-time in-browser custom lyric-to-singing synthesis</strong> via unit-selection TD-PSOLA.
           </p>
         </div>
 
-        <div id="avgManifestNotice" class="info-banner hidden" role="status"></div>
+        <!-- Clean 3-Tab Pill Switcher -->
+        <div class="studio-tabs-bar" id="genStudioTabs" role="tablist" aria-label="Vocal Generation Studio Modes">
+          <button type="button" class="studio-tab-pill active" id="studioTabAvg" data-studio-tab="avg" role="tab" aria-selected="true" aria-controls="studioPaneAvg">
+            <span class="tab-num">1</span>
+            <span class="tab-label-wrap">
+              <strong>Language-Native Average Song</strong>
+              <small>Full H1+H2+H3 vs. H3-Only Twin &amp; Medoid</small>
+            </span>
+          </button>
+          <button type="button" class="studio-tab-pill" id="studioTabAdapt" data-studio-tab="adapt" role="tab" aria-selected="false" aria-controls="studioPaneAdapt">
+            <span class="tab-num">2</span>
+            <span class="tab-label-wrap">
+              <strong>Same Melody &times; 15 Languages</strong>
+              <small>Cross-Lingual Micro-Melody &amp; Rhythm Warping</small>
+            </span>
+          </button>
+          <button type="button" class="studio-tab-pill" id="studioTabLive" data-studio-tab="live" role="tab" aria-selected="false" aria-controls="studioPaneLive">
+            <span class="tab-num">3</span>
+            <span class="tab-label-wrap">
+              <strong>Live Lyric-to-Singing Lab</strong>
+              <small>Real-Time Custom Lyrics &rarr; TD-PSOLA Vocal (&lt;100&nbsp;ms)</small>
+            </span>
+          </button>
+        </div>
 
-        <!-- 15-Language Selector Grid -->
-        <div id="avgLangGrid" class="avg-lang-grid" role="listbox" aria-label="Select Language for Canonical Average Song"></div>
+        <!-- ==================== TAB 1: LANGUAGE-NATIVE AVERAGE SONG ==================== -->
+        <div id="studioPaneAvg" class="studio-tab-pane" role="tabpanel" aria-labelledby="studioTabAvg">
+          <div id="avgManifestNotice" class="info-banner hidden" role="status"></div>
 
-        <!-- 2-Column Showcase: Left Studio & Multi-Track Canvas | Right Acoustic Fingerprint -->
-        <div class="avg-showcase-grid">
+          <!-- 15-Language Selector Grid -->
+          <div id="avgLangGrid" class="avg-lang-grid" role="listbox" aria-label="Select Language for Canonical Average Song"></div>
+
+          <!-- 2-Column Showcase: Left Studio & Multi-Track Canvas | Right Acoustic Fingerprint -->
+          <div class="avg-showcase-grid">
           <!-- Left: 4-Mode Comparative Audio Studio & Real-Time HiDPI Multi-Track Canvas -->
           <div class="card studio-card">
             <div class="studio-top">
@@ -250,6 +277,234 @@
               </div>
             </div>
           </aside>
+          </div>
+        </div>
+
+        <!-- ==================== TAB 2: SAME MELODY x 15 LANGUAGES ==================== -->
+        <div id="studioPaneAdapt" class="studio-tab-pane hidden" role="tabpanel" aria-labelledby="studioTabAdapt">
+          <div id="adaptManifestNotice" class="info-banner hidden" role="status"></div>
+
+          <!-- Top Selector Toolbar: Base Melody + 15-Language Adaptation Chips -->
+          <div class="card-subtle adapt-toolbar">
+            <div class="adapt-melody-row">
+              <div class="control-group">
+                <span class="control-label">Base Musical Score:</span>
+                <div id="adaptMelodyGroup" class="segmented-control" role="group" aria-label="Choose Base Musical Score"></div>
+              </div>
+              <div class="adapt-quick-btns">
+                <button type="button" id="btnAdaptPlayNeutral" class="secondary-btn">&#9654; Play Neutral Reference Score</button>
+                <button type="button" id="btnAdaptQuickFlip" class="ab-flip-btn">&#8644; Flip Neutral &harr; Language-Adapted</button>
+              </div>
+            </div>
+
+            <div class="filter-row">
+              <span class="control-label">Attach Language Phonology (15 Langs):</span>
+              <div id="adaptLangChips" class="lang-pills" role="listbox" aria-label="Choose Language Adaptation"></div>
+            </div>
+          </div>
+
+          <div class="avg-showcase-grid">
+            <!-- Left: Dual-Overlay Pitch & Rhythmic Warping Canvas -->
+            <div class="card studio-card">
+              <div class="studio-top">
+                <div>
+                  <div class="studio-title-row">
+                    <span id="adaptLangBadge" class="iso-badge">ARA</span>
+                    <h3 id="adaptActiveTitle" class="studio-title">Lyrical Ballad Arch &times; Arabic Adaptation</h3>
+                  </div>
+                  <p id="adaptMelodyDesc" class="card-subtitle">
+                    Comparing fixed neutral musical score against language-conditioned pitch bending, ornamentation, and phonemic duration warping.
+                  </p>
+                </div>
+                <span id="adaptAudioModeBadge" class="mode-status-tag">Language-Adapted</span>
+              </div>
+
+              <div class="audio-bar-wrap">
+                <audio id="adaptAudioPlayer" controls preload="metadata"></audio>
+                <span id="adaptTimeReadout" class="mono-readout">0.00s / 0.00s</span>
+              </div>
+
+              <div class="canvas-panel">
+                <div class="canvas-legend-bar">
+                  <div class="legend-items">
+                    <span><i class="line-swatch sw-line-h3"></i> Base Score F0 (Neutral)</span>
+                    <span><i class="line-swatch sw-line-full"></i> Adapted F0 (Ornamented)</span>
+                    <span><i class="swatch sw-adj"></i> Uniform Score Notes</span>
+                    <span><i class="swatch sw-h1"></i> Warped H1 Marker</span>
+                    <span><i class="swatch sw-h3"></i> Warped H3 Syllable</span>
+                  </div>
+                  <span class="canvas-hint">Click track to seek playhead</span>
+                </div>
+                <div class="canvas-stage">
+                  <canvas id="adaptCanvas" width="760" height="335" aria-label="Synchronized Pitch Ornamentation Bending and Rhythmic Quantity Warping Canvas"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Cross-Lingual Bending Summary & Per-Syllable Micro-Warp Metrics -->
+            <aside class="card fingerprint-card" aria-label="Cross-Lingual Adaptation Summary">
+              <div class="fp-header">
+                <div>
+                  <span class="fp-eyebrow">Cross-Lingual Bending Metrics</span>
+                  <h3 id="adaptSideTitle">Phonological Perturbation Profile</h3>
+                </div>
+                <span id="adaptSideIso" class="subtle-pill">Fixed Score &rarr; Adapted</span>
+              </div>
+
+              <div class="fp-kpi-row">
+                <div class="fp-kpi">
+                  <span class="fp-kpi-label">Pitch Deviation</span>
+                  <strong id="adaptPitchRms" class="fp-kpi-val">42.5 ct</strong>
+                  <span class="fp-kpi-sub">RMS cents vs. base F0</span>
+                </div>
+                <div class="fp-kpi">
+                  <span class="fp-kpi-label">Warped nPVI</span>
+                  <strong id="adaptWarpNpvi" class="fp-kpi-val">51.4</strong>
+                  <span class="fp-kpi-sub">Rhythmic quantity warp</span>
+                </div>
+                <div class="fp-kpi">
+                  <span class="fp-kpi-label">H1 Syllables</span>
+                  <strong id="adaptMarkerCount" class="fp-kpi-val">3 / 12</strong>
+                  <span class="fp-kpi-sub">Active marker anchors</span>
+                </div>
+              </div>
+
+              <div class="fp-marker-box adapt-ornament-box">
+                <div class="fp-marker-top">
+                  <span class="fp-box-label">Ornamentation &amp; Micro-Melody Mechanism</span>
+                </div>
+                <p id="adaptOrnamentSummary" class="adapt-ornament-text">
+                  Pharyngeal and emphatic consonants lower F2 while melismatic neighbor-note turns and phrase-final lengthening bend the lyrical arch.
+                </p>
+              </div>
+
+              <div class="fp-section">
+                <div class="fp-section-head">
+                  <h4>Syllable-Level Pitch &amp; Duration Warps</h4>
+                  <span class="fp-unit-note">&Delta;F0 (cents) &amp; Stretch Ratio</span>
+                </div>
+                <div id="adaptSyllableChips" class="adapt-syl-list"></div>
+              </div>
+            </aside>
+          </div>
+        </div>
+
+        <!-- ==================== TAB 3: LIVE LYRIC-TO-SINGING LAB ==================== -->
+        <div id="studioPaneLive" class="studio-tab-pane hidden" role="tabpanel" aria-labelledby="studioTabLive">
+          <div class="live-lab-grid">
+            <!-- Left: Custom Lyric Composer, Presets, Melody & H1 Intensity Controls -->
+            <div class="card live-controls-card">
+              <div class="fp-header">
+                <div>
+                  <span class="fp-eyebrow">100% In-Browser WebAudio TD-PSOLA Engine</span>
+                  <h3>Live Custom Lyric-to-Singing Synthesizer</h3>
+                </div>
+                <span id="liveLatencyBadge" class="subtle-pill">Ready · &lt;100 ms</span>
+              </div>
+
+              <!-- Step 1: Select Language -->
+              <div class="live-field">
+                <div class="live-field-head">
+                  <label class="control-label" for="liveLangSelect">1. Singing Language &amp; Vocal Unit Bank</label>
+                  <select id="liveLangSelect" class="clean-select compact-select"></select>
+                </div>
+                <div id="liveLangPills" class="lang-pills compact-pills" aria-label="Quick Language Selection"></div>
+              </div>
+
+              <!-- Step 2: Custom Lyrics + 3 Native Presets -->
+              <div class="live-field">
+                <div class="live-field-head">
+                  <label class="control-label" for="liveLyricInput">2. Custom Lyrics (Native Script or Romanization)</label>
+                  <span class="fp-unit-note">Click a preset or type freely</span>
+                </div>
+                <textarea id="liveLyricInput" class="lyric-textarea" rows="2" spellcheck="false" placeholder="Type lyrics in native script or romanization..."></textarea>
+                <div id="livePresetBtns" class="preset-chips-wrap" aria-label="Preset Native Lyric Examples"></div>
+              </div>
+
+              <!-- Step 3: Melody Contour & H1 Marker Intensity Slider -->
+              <div class="live-params-grid">
+                <div class="live-field">
+                  <label class="control-label" for="liveMelodySelect">3. Musical Melody Contour</label>
+                  <select id="liveMelodySelect" class="clean-select">
+                    <option value="native" selected>Language-Native Contour</option>
+                    <option value="ballad">Lyrical Ballad Arch</option>
+                    <option value="folk">Traditional Folk Motif</option>
+                    <option value="hook">Upbeat Lyric Hook</option>
+                    <option value="pentatonic">Pentatonic / Maqam Modal</option>
+                  </select>
+                </div>
+
+                <div class="live-field">
+                  <div class="live-field-head">
+                    <label class="control-label" for="liveH1Slider">4. H1 Marker Intensity</label>
+                    <span id="liveH1Readout" class="mono-pill">100% Empirical</span>
+                  </div>
+                  <div class="h1-slider-wrap">
+                    <input type="range" id="liveH1Slider" min="0" max="150" step="5" value="100" />
+                    <div class="h1-slider-ticks">
+                      <button type="button" class="mini-tick-btn" data-h1-val="0">0% Neutralized</button>
+                      <button type="button" class="mini-tick-btn" data-h1-val="100">100% Empirical</button>
+                      <button type="button" class="mini-tick-btn" data-h1-val="150">150% Vivid</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Step 4: Action Buttons -->
+              <div class="live-action-row">
+                <button type="button" id="btnLiveSynthPlay" class="primary-synth-btn">
+                  &#9654; Synthesize &amp; Sing Live
+                </button>
+                <button type="button" id="btnLiveStop" class="secondary-btn" disabled>
+                  &#9632; Stop
+                </button>
+                <button type="button" id="btnLiveDownloadWav" class="secondary-btn" disabled>
+                  &#11015; Download WAV
+                </button>
+              </div>
+            </div>
+
+            <!-- Right: Synchronized Live HiDPI F0 + Parsed IPA + H1 Marker Canvas -->
+            <div class="card studio-card">
+              <div class="studio-top">
+                <div>
+                  <div class="studio-title-row">
+                    <span id="liveCanvasBadge" class="iso-badge">ARA</span>
+                    <h3 id="liveCanvasTitle" class="studio-title">Live G2P Phoneme &amp; TD-PSOLA Pitch Score</h3>
+                  </div>
+                  <div id="liveParsedSummary" class="pill-row">
+                    <span class="subtle-pill">Parsed Syllables: --</span>
+                    <span class="subtle-pill">H1 Markers: --</span>
+                  </div>
+                </div>
+                <span id="liveTimeReadout" class="mono-readout">0.00s / 0.00s</span>
+              </div>
+
+              <div class="canvas-panel">
+                <div class="canvas-legend-bar">
+                  <div class="legend-items">
+                    <span><i class="line-swatch sw-line-full"></i> Active F0(t) Contour</span>
+                    <span><i class="line-swatch sw-line-h3"></i> 0% H1-Neutralized Reference</span>
+                    <span><i class="swatch sw-h1"></i> Detected H1 Marker</span>
+                    <span><i class="swatch sw-adj"></i> Neighbor [d=1]</span>
+                    <span><i class="swatch sw-h3"></i> H3 Non-Marker [d&ge;2]</span>
+                  </div>
+                  <span class="canvas-hint">Click canvas to replay from timestamp</span>
+                </div>
+                <div class="canvas-stage">
+                  <canvas id="liveSynthCanvas" width="720" height="305" aria-label="Live Synthesized F0 Pitch Curve and Parsed IPA Syllable Blocks"></canvas>
+                </div>
+              </div>
+
+              <div class="fp-section">
+                <div class="fp-section-head">
+                  <h4>Client-Side G2P Decomposition &amp; Unit Selection</h4>
+                  <span id="liveUnitSourceNote" class="fp-unit-note">TD-PSOLA Real-Voice Concatenation</span>
+                </div>
+                <div id="liveTokenStrip" class="live-token-strip" aria-label="Parsed Lyric Syllables and IPA Markers"></div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -596,6 +851,8 @@
     </div>
   </div>
 
+  <script src="g2p_client.js"></script>
+  <script src="psola_synth.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

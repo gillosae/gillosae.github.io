@@ -352,12 +352,35 @@ let demoBundle = null;
 let avgManifest = null;
 let avgEntriesByLang = {};
 let avgManifestLoaded = false;
+let adaptManifest = null;
+let adaptManifestLoaded = false;
+let adaptMelodiesList = [];
+let unitBankManifest = null;
 let abxManifest = null;
 
-/* Section 1 — Canonical Average Song state */
+/* Active tab inside Section 01 3-Mode Vocal Generation Studio */
+let activeStudioTab = "avg"; // "avg" | "adapt" | "live"
+
+/* Tab 1 — Canonical Average Song state */
 let selectedAvgLang = "ara";
 let avgAudioMode = "full"; // "full" | "h3_only" | "medoid_orig" | "medoid_delex"
 const avgAudioPlayer = document.getElementById("avgAudioPlayer");
+
+/* Tab 2 — Cross-Lingual Melody & Ornamentation Adaptation state */
+let selectedAdaptMelodyId = "";
+let selectedAdaptLang = "ara";
+let adaptAudioMode = "adapted"; // "adapted" | "neutral"
+const adaptAudioPlayer = document.getElementById("adaptAudioPlayer");
+
+/* Tab 3 — Live Lyric-to-Singing TD-PSOLA Lab state */
+let liveLang = "ara";
+let liveMelodyId = "native";
+let liveH1Intensity = 100;
+let liveParsedSyllables = [];
+const psolaEngine =
+  typeof window !== "undefined" && window.PsolaSynth
+    ? new window.PsolaSynth.PsolaSingingEngine()
+    : null;
 
 /* Section 2 — 2D Explorer & Segment Inspector state */
 let currentProj = "umap";
@@ -383,6 +406,10 @@ const abxAudio = new Audio();
 /* Canvas elements */
 const avgCanvas = document.getElementById("avgSongCanvas");
 const avgCtx = avgCanvas.getContext("2d");
+const adaptCanvas = document.getElementById("adaptCanvas");
+const adaptCtx = adaptCanvas ? adaptCanvas.getContext("2d") : null;
+const liveCanvas = document.getElementById("liveSynthCanvas");
+const liveCtx = liveCanvas ? liveCanvas.getContext("2d") : null;
 const mapCanvas = document.getElementById("mapCanvas");
 const mapCtx = mapCanvas.getContext("2d");
 const tlCanvas = document.getElementById("timelineCanvas");
@@ -391,6 +418,8 @@ const tlCtx = tlCanvas.getContext("2d");
 /* Logical CSS dimensions maintained by HiDPI resizer */
 const canvasSizes = {
   avg: { w: 760, h: 370 },
+  adapt: { w: 760, h: 335 },
+  live: { w: 720, h: 305 },
   map: { w: 680, h: 460 },
   tl: { w: 680, h: 265 }
 };
@@ -482,14 +511,21 @@ function setAudioSourceWithFallback(player, rawRelPath, { preserveTime = false, 
 
 /* Pause other players when any one starts playing */
 function coordinateExclusivePlayback(activePlayer) {
-  [avgAudioPlayer, audioPlayer, abxAudio].forEach(p => {
-    if (p !== activePlayer && !p.paused) {
+  [avgAudioPlayer, adaptAudioPlayer, audioPlayer, abxAudio].forEach(p => {
+    if (p && p !== activePlayer && !p.paused) {
       p.pause();
     }
   });
+  if (psolaEngine && activePlayer !== psolaEngine && psolaEngine.isPlaying) {
+    psolaEngine.stopPlayback();
+    updateLiveButtonsState();
+  }
 }
 
 avgAudioPlayer.addEventListener("play", () => coordinateExclusivePlayback(avgAudioPlayer));
+if (adaptAudioPlayer) {
+  adaptAudioPlayer.addEventListener("play", () => coordinateExclusivePlayback(adaptAudioPlayer));
+}
 audioPlayer.addEventListener("play", () => coordinateExclusivePlayback(audioPlayer));
 abxAudio.addEventListener("play", () => coordinateExclusivePlayback(abxAudio));
 
@@ -497,6 +533,12 @@ attachResilientAudioHandlers(avgAudioPlayer, () => {
   updateAvgTimeReadout();
   drawAvgSongCanvas();
 });
+if (adaptAudioPlayer) {
+  attachResilientAudioHandlers(adaptAudioPlayer, () => {
+    updateAdaptTimeReadout();
+    drawAdaptCanvas();
+  });
+}
 attachResilientAudioHandlers(audioPlayer, () => {
   updateSegTimeReadout();
   drawTimeline();
@@ -507,9 +549,15 @@ attachResilientAudioHandlers(abxAudio, null);
    Retina HiDPI Canvas Sizing
    ========================================================================== */
 
-function resizeHiDPICanvas(canvas, ctx, aspect, minH, maxH) {
+function resizeHiDPICanvas(canvas, ctx, aspect, minH, maxH, prevSize) {
+  if (!canvas || !ctx) return prevSize || { w: 700, h: 340 };
   const parent = canvas.parentElement;
-  const cssW = Math.max(300, Math.floor(parent ? parent.clientWidth : canvas.width));
+  const rawW = parent ? parent.clientWidth : canvas.width;
+  if (!rawW || rawW < 40) {
+    // Hidden tab pane (`display: none`) — preserve previous valid dimensions until shown
+    return prevSize || { w: 720, h: minH };
+  }
+  const cssW = Math.max(300, Math.floor(rawW));
   const cssH = Math.round(Math.min(maxH, Math.max(minH, cssW * aspect)));
   const dpr = Math.min(window.devicePixelRatio || 1, 3);
 
@@ -525,10 +573,14 @@ function resizeHiDPICanvas(canvas, ctx, aspect, minH, maxH) {
 }
 
 function refreshAllCanvases() {
-  canvasSizes.avg = resizeHiDPICanvas(avgCanvas, avgCtx, 0.50, 325, 405);
-  canvasSizes.map = resizeHiDPICanvas(mapCanvas, mapCtx, 0.68, 360, 500);
-  canvasSizes.tl = resizeHiDPICanvas(tlCanvas, tlCtx, 0.40, 235, 290);
+  canvasSizes.avg = resizeHiDPICanvas(avgCanvas, avgCtx, 0.50, 325, 405, canvasSizes.avg);
+  canvasSizes.adapt = resizeHiDPICanvas(adaptCanvas, adaptCtx, 0.46, 305, 375, canvasSizes.adapt);
+  canvasSizes.live = resizeHiDPICanvas(liveCanvas, liveCtx, 0.45, 285, 355, canvasSizes.live);
+  canvasSizes.map = resizeHiDPICanvas(mapCanvas, mapCtx, 0.68, 360, 500, canvasSizes.map);
+  canvasSizes.tl = resizeHiDPICanvas(tlCanvas, tlCtx, 0.40, 235, 290, canvasSizes.tl);
   drawAvgSongCanvas();
+  drawAdaptCanvas();
+  drawLiveSynthCanvas();
   drawMap();
   drawTimeline();
 }
@@ -757,6 +809,7 @@ function buildAnalyticCanonicalCurves(entry) {
         end,
         is_marker: isM,
         dist_to_marker: dist,
+        phonemes: s.phonemes || s.ipa || "",
         label: s.phonemes || s.ipa || s.label || (isM ? "H1" : dist === 1 ? "d=1" : "H3"),
         f0_hz: s.f0_hz,
         f1_hz: s.f1_hz,
@@ -1643,18 +1696,23 @@ function drawAvgSongCanvas() {
       avgCtx.stroke();
     }
 
-    if (bw >= 20) {
+    if (bw >= 18) {
       avgCtx.fillStyle = "#ffffff";
       avgCtx.font = "700 10px -apple-system, BlinkMacSystemFont, sans-serif";
       avgCtx.textAlign = "center";
-      const rawLbl = String(s.phonemes || s.label || `#${idx + 1}`);
-      const txt = rawLbl.length > 6 ? rawLbl.slice(0, 5) + "…" : rawLbl;
+      const hasIpa = Boolean(s.phonemes && String(s.phonemes).trim());
+      let rawLbl = hasIpa ? String(s.phonemes).trim() : String(s.label || `#${idx + 1}`);
+      if (hasIpa && !rawLbl.startsWith("/") && bw >= 30 && rawLbl.length <= 5) {
+        rawLbl = `/${rawLbl}/`;
+      }
+      const maxChars = bw >= 42 ? 8 : bw >= 28 ? 6 : 4;
+      const txt = rawLbl.length > maxChars ? rawLbl.slice(0, maxChars - 1) + "…" : rawLbl;
       avgCtx.fillText(txt, x0 + 0.75 + bw * 0.5, by + bh * 0.48);
 
-      if (bw >= 28) {
+      if (bw >= 26) {
         avgCtx.font = "600 8.5px ui-monospace, monospace";
         avgCtx.fillStyle = "rgba(255,255,255,0.88)";
-        const tag = isM ? (avgAudioMode === "h3_only" ? "β=0" : "d=0") : dist === 1 ? "d=1" : "d≥2";
+        const tag = isM ? (avgAudioMode === "h3_only" ? "H1(β=0)" : "H1·d=0") : dist === 1 ? "d=1" : "H3·d≥2";
         avgCtx.fillText(tag, x0 + 0.75 + bw * 0.5, by + bh * 0.80);
       }
     }
@@ -1716,6 +1774,1011 @@ avgAudioPlayer.addEventListener("timeupdate", () => {
   updateAvgTimeReadout();
   drawAvgSongCanvas();
 });
+
+/* ==========================================================================
+   Section 01 — 3-Tab Studio Controller, Tab 2 (Melody Adaptation) & Tab 3 (Live TD-PSOLA Lab)
+   ========================================================================== */
+
+function switchStudioTab(tabKey) {
+  activeStudioTab = tabKey;
+  const tabMap = {
+    avg: ["studioTabAvg", "studioPaneAvg"],
+    adapt: ["studioTabAdapt", "studioPaneAdapt"],
+    live: ["studioTabLive", "studioPaneLive"]
+  };
+  Object.entries(tabMap).forEach(([k, [btnId, paneId]]) => {
+    const btn = document.getElementById(btnId);
+    const pane = document.getElementById(paneId);
+    const isAct = k === tabKey;
+    if (btn) {
+      btn.classList.toggle("active", isAct);
+      btn.setAttribute("aria-selected", isAct ? "true" : "false");
+    }
+    if (pane) {
+      pane.classList.toggle("hidden", !isAct);
+    }
+  });
+  refreshAllCanvases();
+}
+
+document.querySelectorAll("#genStudioTabs .studio-tab-pill").forEach(btn => {
+  btn.addEventListener("click", () => switchStudioTab(btn.dataset.studioTab));
+});
+
+/* ---------------- TAB 2: SAME MELODY x 15 LANGUAGES ---------------- */
+
+const FALLBACK_BASE_MELODIES = [
+  {
+    melody_id: "lyrical_ballad",
+    title: "Lyrical Ballad Arch",
+    description: "Balanced 12-note sweeping vocal arch around 220 Hz A3 testing sustained vowel vibrato, tonal scoops, and phrase-final lengthening.",
+    notes_st: [0, 2, 4, 7, 9, 7, 5, 4, 2, 5, 4, 0]
+  },
+  {
+    melody_id: "traditional_folk",
+    title: "Traditional Folk Motif",
+    description: "Modal step-wise folk contour testing melismatic neighbor-note turns, consonant-induced pitch perturbations, and trochaic quantity.",
+    notes_st: [0, 3, 5, 7, 5, 3, 5, 7, 5, 3, 0, 0]
+  },
+  {
+    melody_id: "syncopated_hook",
+    title: "Syncopated Lyric Hook",
+    description: "Agile rhythmic hook testing checked-coda truncation, geminate/long-vowel stretching, and laryngeal onset F0 spikes.",
+    notes_st: [4, 7, 9, 7, 4, 2, 4, 7, 11, 9, 7, 4]
+  }
+];
+
+const ORNAMENT_SUMMARIES = {
+  ara: "Pharyngeal & emphatic consonants (/ʕ ħ tˤ sˤ/) induce micro-melodic scoops while high melisma density weaves upper-neighbor turns across sustained notes.",
+  aze: "Turkic back-unrounded /ɯ/ and uvulars (/q χ/) pair with expressive Mugham-style delayed vibrato and ornamental neighbor inflections.",
+  cmn: "Lexical contour tones (T2 rising, T3 dipping, T4 falling) bend local note onsets and slopes while retroflex sibilants anchor syllable boundaries.",
+  eng: "Stress-timed nPVI contrast compresses unstressed schwa (/ə/) syllables and stretches rhotic-colored (/ɹ ɚ/) stressed nuclei.",
+  fin: "Phonemic vowel & consonant quantity (/Vː Cː/) warps uniform note durations into high-contrast trochaic ratios without disturbing pitch stability.",
+  fra: "Syllable-timed phrasing maintains smooth legato note pacing while nasal vowels and uvular /ʁ/ reshape timbral spectral tilt and phrase-final cadence.",
+  hin: "Breathy-voiced murmured stops (/bʱ dʱ ɡʱ/) depress initial local F0 (~45 cents scoop) before blooming into wide vocalic melisma.",
+  hun: "Word-initial stress, phonemic long vowels (/á é ő ű/), and palatal stops (/ɟ ɲ c/) create crisp front-heavy rhythmic quantity warping.",
+  jpn: "Mora-timed regularity keeps base note spacing tight until moraic nasals (/ɴ/), geminates (/っ/), and long vowels double target mora duration.",
+  kor: "Fortis and aspirated laryngeal onsets (/kʰ tʰ pʰ k͈ t͈/) trigger sharp +80 to +140 cent initial F0 spikes that decay smoothly into the score pitch.",
+  spa: "Syllable-timed Romance cadence pairs crisp alveolar trills (/rː/) and intervocalic spirants (/β ð ɣ/) with warm 5.7 Hz vocal vibrato.",
+  swe: "Polysyllabic trochees exhibit subtle two-peaked Grave Accent II pitch inflections alongside long stressed vowels and sje-fricative (/ɧ/) attacks.",
+  tur: "Harmonic vowels (/ɯ y ø/) and Anatolian vocal phrasing introduce expressive grace-note turns and warm sustained vibrato tails.",
+  vie: "Six lexical tones (sắc rising, huyền falling, hỏi/ngã dipping-glottal) and implosive onsets (/ɓ ɗ/) strongly sculpt intra-note F0 trajectories.",
+  yue: "Unreleased checked stop codas (/p̚ t̚ k̚/) truncate syllable duration (~0.70×) while 6-level tonal registers offset local pitch targets."
+};
+
+function buildFallbackAdaptationMelodies() {
+  const refF0 = 220.0;
+  const g2p = typeof window !== "undefined" ? window.G2PClient : null;
+
+  return FALLBACK_BASE_MELODIES.map(bm => {
+    const nNotes = bm.notes_st.length;
+    const stepDur = 0.40;
+    const lead = 0.10;
+    const baseDur = Number((lead + nNotes * stepDur + 0.16).toFixed(3));
+    const baseNotes = bm.notes_st.map((st, idx) => ({
+      idx,
+      start: Number((lead + idx * stepDur).toFixed(3)),
+      end: Number((lead + (idx + 1) * stepDur - 0.02).toFixed(3)),
+      pitch_st: st
+    }));
+
+    const nFrames = Math.max(120, Math.round(baseDur / 0.02));
+    const timeline = Array.from({ length: nFrames }, (_, i) => Number(((i / (nFrames - 1)) * baseDur).toFixed(4)));
+    const baseF0 = timeline.map(t => {
+      const note = baseNotes.find(n => t >= n.start && t <= n.end);
+      if (!note) return 0;
+      return Number((refF0 * Math.pow(2, note.pitch_st / 12)).toFixed(2));
+    });
+
+    const adaptations = {};
+    Object.keys(LANG_NAMES)
+      .sort()
+      .forEach(lg => {
+        const ref = EMPIRICAL_LANG_REF[lg] || EMPIRICAL_LANG_REF.eng;
+        const presetText = g2p?.PRESET_LYRICS?.[lg]?.[0] || "la la la";
+        const parsed = g2p ? g2p.parseLyrics(lg, presetText) : [];
+
+        // Fit/pad parsed syllables to nNotes
+        const rawWeights = [];
+        for (let i = 0; i < nNotes; i++) {
+          const ps = parsed[i % Math.max(1, parsed.length)] || { phonemes: "la", is_marker: i % 4 === 1, marker_type: "typological", dur_mult: 1.0, tone_f0_st: 0 };
+          const npviSwing = ((ref.npvi - 38) / 120) * (i % 2 === 0 ? 1 : -0.8);
+          const w = Math.max(0.58, (ps.dur_mult || 1.0) * (1 + npviSwing) * (i === nNotes - 1 ? 1.22 : 1.0));
+          rawWeights.push({ ps, w });
+        }
+        const wSum = rawWeights.reduce((a, b) => a + b.w, 0);
+        const activeSpan = nNotes * stepDur;
+        let cur = lead;
+        const syls = rawWeights.map(({ ps, w }, idx) => {
+          const d = (w / wSum) * activeSpan;
+          const ratio = d / stepDur;
+          const dCents = ps.is_marker ? Math.round(((ps.tone_f0_st || 0.75) * 100)) : Math.round((idx % 2 === 0 ? 12 : -10));
+          const item = {
+            idx,
+            start: Number(cur.toFixed(3)),
+            end: Number((cur + d - 0.018).toFixed(3)),
+            phonemes: ps.phonemes || "la",
+            is_marker: Boolean(ps.is_marker),
+            marker_type: ps.marker_type || "none",
+            delta_f0_cents: dCents,
+            dur_ratio: Number(ratio.toFixed(2))
+          };
+          cur += d;
+          return item;
+        });
+
+        // Compute pairwise nPVI of warped syllable durations
+        const durs = syls.map(s => s.end - s.start);
+        let npviSum = 0;
+        for (let k = 0; k < durs.length - 1; k++) {
+          npviSum += Math.abs(durs[k] - durs[k + 1]) / (0.5 * (durs[k] + durs[k + 1]));
+        }
+        const warpedNpvi = Number(((100 * npviSum) / Math.max(1, durs.length - 1)).toFixed(1));
+
+        let sqCents = 0;
+        let voicedCount = 0;
+        const adaptedF0 = timeline.map((t, fIdx) => {
+          const syl = syls.find(s => t >= s.start && t <= s.end);
+          if (!syl) return 0;
+          const u = (t - syl.start) / Math.max(0.05, syl.end - syl.start);
+          const baseSt = bm.notes_st[syl.idx];
+          const port = syl.idx > 0 && u < 0.16 ? (bm.notes_st[syl.idx - 1] - baseSt) * (1 - u / 0.16) * 0.65 : 0;
+          const h1BendSt = syl.is_marker ? (syl.delta_f0_cents / 100) * Math.sin(Math.PI * u) : 0;
+          const ornamentSt = ref.melisma_rate > 0.17 && syl.idx % 3 === 1 && u > 0.48 && u < 0.86
+            ? 1.35 * Math.sin(Math.PI * ((u - 0.48) / 0.38))
+            : 0;
+          const vibSt = u > 0.35 ? 0.34 * Math.sin(2 * Math.PI * 5.5 * t) * ((u - 0.35) / 0.65) : 0;
+          const stTotal = baseSt + port + h1BendSt + ornamentSt + vibSt;
+          const hz = refF0 * Math.pow(2, stTotal / 12);
+          if (baseF0[fIdx] > 55) {
+            const diffC = 1200 * Math.log2(hz / baseF0[fIdx]);
+            sqCents += diffC * diffC;
+            voicedCount += 1;
+          }
+          return Number(hz.toFixed(2));
+        });
+
+        adaptations[lg] = {
+          lang: lg,
+          lang_name: LANG_NAMES[lg],
+          audio_mp3: "",
+          audio_wav: "",
+          duration_sec: baseDur,
+          timeline_sec: timeline,
+          adapted_f0_hz: adaptedF0,
+          pitch_deviation_rms_cents: Number(Math.sqrt(sqCents / Math.max(1, voicedCount)).toFixed(1)),
+          rhythm_warp_npvi: warpedNpvi,
+          ornament_summary: ORNAMENT_SUMMARIES[lg] || "Language-conditioned prosodic and articulatory adaptation.",
+          syllables: syls
+        };
+      });
+
+    return {
+      melody_id: bm.melody_id,
+      title: bm.title,
+      description: bm.description,
+      neutral_audio: "",
+      neutral_wav: "",
+      duration_sec: baseDur,
+      timeline_sec: timeline,
+      base_f0_hz: baseF0,
+      base_notes: baseNotes,
+      adaptations
+    };
+  });
+}
+
+function hydrateMelodyAdaptationData() {
+  if (adaptManifest && Array.isArray(adaptManifest.base_melodies) && adaptManifest.base_melodies.length) {
+    adaptMelodiesList = adaptManifest.base_melodies;
+    adaptManifestLoaded = true;
+  } else {
+    adaptMelodiesList = buildFallbackAdaptationMelodies();
+    adaptManifestLoaded = false;
+  }
+  if (!selectedAdaptMelodyId || !adaptMelodiesList.some(m => m.melody_id === selectedAdaptMelodyId)) {
+    selectedAdaptMelodyId = adaptMelodiesList[0]?.melody_id || "";
+  }
+}
+
+function getActiveBaseMelody() {
+  return adaptMelodiesList.find(m => m.melody_id === selectedAdaptMelodyId) || adaptMelodiesList[0] || null;
+}
+
+function renderAdaptControls() {
+  const melWrap = document.getElementById("adaptMelodyGroup");
+  const langWrap = document.getElementById("adaptLangChips");
+  if (!melWrap || !langWrap) return;
+
+  melWrap.innerHTML = "";
+  adaptMelodiesList.forEach(m => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "seg-btn" + (m.melody_id === selectedAdaptMelodyId ? " active" : "");
+    btn.textContent = m.title;
+    btn.addEventListener("click", () => {
+      selectedAdaptMelodyId = m.melody_id;
+      renderAdaptControls();
+      applyAdaptSelection(!adaptAudioPlayer.paused, false);
+    });
+    melWrap.appendChild(btn);
+  });
+
+  langWrap.innerHTML = "";
+  Object.keys(LANG_NAMES)
+    .sort()
+    .forEach(lg => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "lang-pill" + (lg === selectedAdaptLang ? " active" : "");
+      btn.style.borderLeft = `4px solid ${colorForLang(lg)}`;
+      btn.textContent = `${lg.toUpperCase()} · ${LANG_NAMES[lg]}`;
+      btn.addEventListener("click", () => {
+        selectedAdaptLang = lg;
+        adaptAudioMode = "adapted";
+        renderAdaptControls();
+        applyAdaptSelection(true, false);
+      });
+      langWrap.appendChild(btn);
+    });
+}
+
+async function applyAdaptSelection(autoPlay = false, preserveRatio = false) {
+  const mel = getActiveBaseMelody();
+  if (!mel) return;
+  const adapt = mel.adaptations?.[selectedAdaptLang];
+  if (!adapt) return;
+
+  const badge = document.getElementById("adaptLangBadge");
+  badge.textContent = selectedAdaptLang.toUpperCase();
+  badge.style.background = colorForLang(selectedAdaptLang);
+
+  const lName = adapt.lang_name || LANG_NAMES[selectedAdaptLang] || selectedAdaptLang.toUpperCase();
+  document.getElementById("adaptActiveTitle").textContent = `${mel.title} × ${lName} Adaptation`;
+  document.getElementById("adaptMelodyDesc").textContent = mel.description || "";
+  document.getElementById("adaptAudioModeBadge").textContent =
+    adaptAudioMode === "neutral" ? "Neutral Reference Score" : `${lName} Adapted`;
+  document.getElementById("adaptAudioModeBadge").style.background =
+    adaptAudioMode === "neutral" ? "#475569" : colorForLang(selectedAdaptLang);
+
+  document.getElementById("adaptSideTitle").textContent = `${lName} Perturbation Profile`;
+  document.getElementById("adaptSideIso").textContent = `${mel.title}`;
+  document.getElementById("adaptPitchRms").textContent = `${Number(adapt.pitch_deviation_rms_cents || 0).toFixed(1)} ct`;
+  document.getElementById("adaptWarpNpvi").textContent = Number(adapt.rhythm_warp_npvi || 0).toFixed(1);
+
+  const syls = adapt.syllables || [];
+  const nM = syls.filter(s => s.is_marker).length;
+  document.getElementById("adaptMarkerCount").textContent = `${nM} / ${syls.length}`;
+  document.getElementById("adaptOrnamentSummary").textContent =
+    adapt.ornament_summary || ORNAMENT_SUMMARIES[selectedAdaptLang] || "";
+
+  const chipsEl = document.getElementById("adaptSyllableChips");
+  chipsEl.innerHTML = syls
+    .map(s => {
+      const df0 = Number(s.delta_f0_cents || 0);
+      const sign = df0 >= 0 ? `+${Math.round(df0)}` : `${Math.round(df0)}`;
+      const dr = Number(s.dur_ratio || 1.0).toFixed(2);
+      const ph = String(s.phonemes || "la").replace(/^\/|\/$/g, "");
+      return `
+        <div class="adapt-syl-chip ${s.is_marker ? "is-marker" : ""}">
+          <span class="adapt-syl-ipa">/${ph}/</span>
+          <span class="adapt-syl-meta">${sign}ct · ${dr}&times;</span>
+        </div>
+      `;
+    })
+    .join("");
+
+  const audioRel =
+    adaptAudioMode === "neutral"
+      ? pickAudioCandidate(mel.neutral_audio, mel.neutral_wav)
+      : pickAudioCandidate(adapt.audio_mp3, adapt.audio_wav);
+
+  const prevDur = Number.isFinite(adaptAudioPlayer.duration) && adaptAudioPlayer.duration > 0.2
+    ? adaptAudioPlayer.duration
+    : (adapt.duration_sec || mel.duration_sec || 5.0);
+  const ratio = preserveRatio ? Math.max(0, Math.min(0.98, (adaptAudioPlayer.currentTime || 0) / prevDur)) : 0;
+  const newDur = adaptAudioMode === "neutral" ? (mel.duration_sec || 5.0) : (adapt.duration_sec || mel.duration_sec || 5.0);
+
+  if (audioRel) {
+    setAudioSourceWithFallback(adaptAudioPlayer, audioRel, {
+      preserveTime: false,
+      seekTime: preserveRatio ? ratio * newDur : 0,
+      autoPlay
+    });
+  } else if (autoPlay && psolaEngine && window.G2PClient) {
+    // Instant in-browser TD-PSOLA synthesis fallback if pre-rendered adaptation MP3s are still generating!
+    const synthSyls = syls.map(s => ({
+      surface: s.phonemes,
+      phonemes: s.phonemes,
+      vowel_class: window.G2PClient.toVowelClass(s.phonemes),
+      onset_class: "stop",
+      coda_class: "open",
+      is_marker: Boolean(s.is_marker),
+      marker_type: s.marker_type || "none",
+      dur_mult: Number(s.dur_ratio) || 1.0,
+      tone_f0_st: adaptAudioMode === "neutral" ? 0 : Number(s.delta_f0_cents || 0) / 100.0,
+      tone_slope_st: 0
+    }));
+    const res = await psolaEngine.synthesize({
+      lang: selectedAdaptLang,
+      syllables: synthSyls,
+      melodyId: mel.melody_id.includes("folk") ? "folk" : mel.melody_id.includes("hook") ? "hook" : "ballad",
+      h1IntensityPct: adaptAudioMode === "neutral" ? 0 : 100
+    });
+    const blob = new Blob([res.wavBytes], { type: "audio/wav" });
+    adaptAudioPlayer.src = URL.createObjectURL(blob);
+    adaptAudioPlayer.play().catch(() => {});
+  }
+
+  drawAdaptCanvas();
+}
+
+function getActiveAdaptDuration() {
+  const mel = getActiveBaseMelody();
+  const adapt = mel?.adaptations?.[selectedAdaptLang];
+  if (Number.isFinite(adaptAudioPlayer.duration) && adaptAudioPlayer.duration > 0.2) {
+    return adaptAudioPlayer.duration;
+  }
+  return adaptAudioMode === "neutral"
+    ? (mel?.duration_sec || 5.0)
+    : (adapt?.duration_sec || mel?.duration_sec || 5.0);
+}
+
+function updateAdaptTimeReadout() {
+  const el = document.getElementById("adaptTimeReadout");
+  if (!el) return;
+  const dur = getActiveAdaptDuration();
+  const cur = Math.min(dur, adaptAudioPlayer.currentTime || 0);
+  el.textContent = `${cur.toFixed(2)}s / ${dur.toFixed(2)}s`;
+}
+
+function drawAdaptCanvas() {
+  if (!adaptCtx) return;
+  const { w: W, h: H } = canvasSizes.adapt;
+  adaptCtx.clearRect(0, 0, W, H);
+
+  const mel = getActiveBaseMelody();
+  const adapt = mel?.adaptations?.[selectedAdaptLang];
+  if (!mel || !adapt) return;
+
+  const baseDur = Math.max(0.5, Number(mel.duration_sec) || 5.0);
+  const adaptDur = Math.max(0.5, Number(adapt.duration_sec) || baseDur);
+  const maxDur = Math.max(baseDur, adaptDur);
+
+  const padL = 54, padR = 42;
+  const plotW = W - padL - padR;
+  const t1Top = 24, t1Bot = 166; // Track 1: Pitch & Ornamentation Bending
+  const t2Top = 192, t2Bot = 304; // Track 2: Base Notes vs Warped Language Syllables
+
+  const xOfT = (t, refSpan = maxDur) => padL + Math.max(0, Math.min(1, t / refSpan)) * plotW;
+  const langColor = colorForLang(selectedAdaptLang);
+
+  // Track Wells
+  [[t1Top, t1Bot], [t2Top, t2Bot]].forEach(([y0, y1]) => {
+    adaptCtx.fillStyle = "#f8fafc";
+    adaptCtx.strokeStyle = "#e2e8f0";
+    adaptCtx.lineWidth = 1;
+    adaptCtx.beginPath();
+    adaptCtx.roundRect(padL, y0, plotW, y1 - y0, 6);
+    adaptCtx.fill();
+    adaptCtx.stroke();
+  });
+
+  adaptCtx.fillStyle = "#475569";
+  adaptCtx.font = "700 10px -apple-system, BlinkMacSystemFont, sans-serif";
+  adaptCtx.textAlign = "left";
+  adaptCtx.fillText("TRACK 1 · MICRO-MELODY & ORNAMENTATION BENDING (DASHED BASE SCORE vs. ADAPTED F0)", padL, t1Top - 7);
+  adaptCtx.fillText("TRACK 2 · RHYTHMIC & PHONEMIC QUANTITY WARPING (TOP: UNIFORM NOTES → BOTTOM: LANGUAGE SYLLABLES)", padL, t2Top - 7);
+
+  // Track 1 Pitch bounds
+  const refF0 = Number(adaptManifest?.reference_f0_hz) || 220.0;
+  const allVoiced = [...(mel.base_f0_hz || []), ...(adapt.adapted_f0_hz || [])].filter(v => v > 55);
+  let minSt = -3, maxSt = 12;
+  if (allVoiced.length) {
+    const sts = allVoiced.map(v => 12 * Math.log2(v / refF0));
+    minSt = Math.min(-2, Math.floor(Math.min(...sts)) - 1.3);
+    maxSt = Math.max(6, Math.ceil(Math.max(...sts)) + 1.5);
+  }
+  const yOfHz = hz => {
+    const st = 12 * Math.log2(Math.max(55, hz) / refF0);
+    const norm = (st - minSt) / Math.max(1, maxSt - minSt);
+    return t1Bot - Math.max(0.05, Math.min(0.95, norm)) * (t1Bot - t1Top);
+  };
+
+  [0, 5, 10].forEach(st => {
+    if (st < minSt || st > maxSt) return;
+    const hz = refF0 * Math.pow(2, st / 12);
+    const y = yOfHz(hz);
+    adaptCtx.strokeStyle = st === 0 ? "#cbd5e1" : "#e2e8f0";
+    adaptCtx.setLineDash(st === 0 ? [4, 3] : []);
+    adaptCtx.beginPath();
+    adaptCtx.moveTo(padL, y);
+    adaptCtx.lineTo(padL + plotW, y);
+    adaptCtx.stroke();
+    adaptCtx.setLineDash([]);
+
+    adaptCtx.fillStyle = "#64748b";
+    adaptCtx.font = "600 10px ui-monospace, monospace";
+    adaptCtx.textAlign = "right";
+    adaptCtx.fillText(`${Math.round(hz)}Hz`, padL - 6, y + 3);
+    adaptCtx.textAlign = "left";
+    adaptCtx.fillText(st === 0 ? "A3" : `+${st}st`, padL + plotW + 5, y + 3);
+  });
+
+  // Base Score F0 Curve (dashed slate)
+  const bTs = mel.timeline_sec || [];
+  const bF0 = mel.base_f0_hz || [];
+  adaptCtx.strokeStyle = adaptAudioMode === "neutral" ? "#0f172a" : "#64748b";
+  adaptCtx.lineWidth = adaptAudioMode === "neutral" ? 2.5 : 1.7;
+  adaptCtx.setLineDash([6, 4]);
+  let drawing = false;
+  adaptCtx.beginPath();
+  for (let i = 0; i < bF0.length; i++) {
+    if (bF0[i] <= 55) { drawing = false; continue; }
+    const x = xOfT(bTs[i] ?? (i / Math.max(1, bF0.length - 1)) * baseDur, maxDur);
+    const y = yOfHz(bF0[i]);
+    if (!drawing) { adaptCtx.moveTo(x, y); drawing = true; }
+    else adaptCtx.lineTo(x, y);
+  }
+  adaptCtx.stroke();
+  adaptCtx.setLineDash([]);
+
+  // Adapted F0 Curve (vibrant language color)
+  const aTs = adapt.timeline_sec || [];
+  const aF0 = adapt.adapted_f0_hz || [];
+  adaptCtx.strokeStyle = langColor;
+  adaptCtx.globalAlpha = adaptAudioMode === "neutral" ? 0.42 : 1.0;
+  adaptCtx.lineWidth = adaptAudioMode === "neutral" ? 1.6 : 2.6;
+  drawing = false;
+  adaptCtx.beginPath();
+  for (let i = 0; i < aF0.length; i++) {
+    if (aF0[i] <= 55) { drawing = false; continue; }
+    const x = xOfT(aTs[i] ?? (i / Math.max(1, aF0.length - 1)) * adaptDur, maxDur);
+    const y = yOfHz(aF0[i]);
+    if (!drawing) { adaptCtx.moveTo(x, y); drawing = true; }
+    else adaptCtx.lineTo(x, y);
+  }
+  adaptCtx.stroke();
+  adaptCtx.globalAlpha = 1.0;
+
+  // Track 2: Top strip = Uniform Base Notes | Bottom strip = Warped Language Syllables
+  const baseNotes = mel.base_notes || [];
+  const syls = adapt.syllables || [];
+  const topY = t2Top + 8, topH = 30;
+  const botY = t2Top + 62, botH = 42;
+
+  // Connecting rhythmic warp guide lines
+  const pairCount = Math.min(baseNotes.length, syls.length);
+  for (let i = 0; i < pairCount; i++) {
+    const bn = baseNotes[i];
+    const sy = syls[i];
+    const bxMid = 0.5 * (xOfT(bn.start, maxDur) + xOfT(bn.end, maxDur));
+    const sxMid = 0.5 * (xOfT(sy.start, maxDur) + xOfT(sy.end, maxDur));
+    adaptCtx.strokeStyle = sy.is_marker ? "rgba(234, 88, 12, 0.45)" : "#cbd5e1";
+    adaptCtx.lineWidth = sy.is_marker ? 1.5 : 1.0;
+    adaptCtx.beginPath();
+    adaptCtx.moveTo(bxMid, topY + topH);
+    adaptCtx.lineTo(sxMid, botY);
+    adaptCtx.stroke();
+  }
+
+  // Draw Base Score Notes
+  baseNotes.forEach((bn, idx) => {
+    const x0 = xOfT(bn.start, maxDur);
+    const bw = Math.max(3, xOfT(bn.end, maxDur) - x0 - 1.5);
+    adaptCtx.fillStyle = "#cbd5e1";
+    adaptCtx.beginPath();
+    adaptCtx.roundRect(x0 + 0.75, topY, bw, topH, 4);
+    adaptCtx.fill();
+    if (bw >= 22) {
+      adaptCtx.fillStyle = "#334155";
+      adaptCtx.font = "600 9.5px ui-monospace, monospace";
+      adaptCtx.textAlign = "center";
+      const stStr = bn.pitch_st >= 0 ? `+${bn.pitch_st}` : `${bn.pitch_st}`;
+      adaptCtx.fillText(`N${idx + 1}(${stStr})`, x0 + 0.75 + bw * 0.5, topY + 19);
+    }
+  });
+
+  // Draw Warped Language Syllables
+  const curT = adaptAudioPlayer.currentTime || 0;
+  syls.forEach(s => {
+    const x0 = xOfT(s.start, maxDur);
+    const bw = Math.max(3, xOfT(s.end, maxDur) - x0 - 1.5);
+    const isM = Boolean(s.is_marker);
+    const isAct = curT >= s.start && curT <= s.end && !adaptAudioPlayer.paused;
+
+    adaptCtx.fillStyle = isM ? "#ea580c" : "#059669";
+    adaptCtx.globalAlpha = 0.92;
+    adaptCtx.beginPath();
+    adaptCtx.roundRect(x0 + 0.75, botY, bw, botH, 4);
+    adaptCtx.fill();
+    adaptCtx.globalAlpha = 1.0;
+
+    if (isAct) {
+      adaptCtx.strokeStyle = "#0f172a";
+      adaptCtx.lineWidth = 2.2;
+      adaptCtx.stroke();
+    }
+
+    if (bw >= 18) {
+      adaptCtx.fillStyle = "#ffffff";
+      adaptCtx.font = "700 10px -apple-system, BlinkMacSystemFont, sans-serif";
+      adaptCtx.textAlign = "center";
+      const ph = String(s.phonemes || "la").replace(/^\/|\/$/g, "");
+      const lbl = ph.length > 6 ? ph.slice(0, 5) + "…" : ph;
+      adaptCtx.fillText(lbl, x0 + 0.75 + bw * 0.5, botY + 18);
+
+      if (bw >= 28) {
+        const dr = Number(s.dur_ratio || 1.0);
+        const arrow = dr >= 1.10 ? `↔${dr.toFixed(2)}×` : dr <= 0.90 ? `→←${dr.toFixed(2)}×` : isM ? "H1" : "1.0×";
+        adaptCtx.font = "600 8.5px ui-monospace, monospace";
+        adaptCtx.fillStyle = "rgba(255,255,255,0.90)";
+        adaptCtx.fillText(arrow, x0 + 0.75 + bw * 0.5, botY + 33);
+      }
+    }
+  });
+
+  // Time Ticks & Playhead
+  adaptCtx.fillStyle = "#64748b";
+  adaptCtx.font = "600 10px ui-monospace, monospace";
+  adaptCtx.textAlign = "center";
+  for (let t = 0; t <= maxDur + 0.01; t += 1.0) {
+    adaptCtx.fillText(`${t.toFixed(1)}s`, xOfT(t, maxDur), H - 8);
+  }
+
+  const activeDur = adaptAudioMode === "neutral" ? baseDur : adaptDur;
+  const px = xOfT(Math.min(activeDur, Math.max(0, curT)), maxDur);
+  adaptCtx.strokeStyle = "#e11d48";
+  adaptCtx.lineWidth = 2;
+  adaptCtx.beginPath();
+  adaptCtx.moveTo(px, t1Top - 2);
+  adaptCtx.lineTo(px, t2Bot + 4);
+  adaptCtx.stroke();
+}
+
+if (adaptCanvas) {
+  adaptCanvas.addEventListener("click", ev => {
+    const rect = adaptCanvas.getBoundingClientRect();
+    const padL = 54, padR = 42;
+    const plotW = Math.max(10, rect.width - padL - padR);
+    const relX = (ev.clientX - rect.left - padL) / plotW;
+    if (relX < -0.02 || relX > 1.02) return;
+    const dur = getActiveAdaptDuration();
+    adaptAudioPlayer.currentTime = Math.max(0, Math.min(dur - 0.02, relX * dur));
+    updateAdaptTimeReadout();
+    drawAdaptCanvas();
+  });
+}
+
+if (adaptAudioPlayer) {
+  adaptAudioPlayer.addEventListener("timeupdate", () => {
+    updateAdaptTimeReadout();
+    drawAdaptCanvas();
+  });
+}
+
+document.getElementById("btnAdaptPlayNeutral")?.addEventListener("click", () => {
+  adaptAudioMode = "neutral";
+  applyAdaptSelection(true, false);
+});
+
+document.getElementById("btnAdaptQuickFlip")?.addEventListener("click", () => {
+  adaptAudioMode = adaptAudioMode === "adapted" ? "neutral" : "adapted";
+  applyAdaptSelection(true, true);
+});
+
+/* ---------------- TAB 3: LIVE LYRIC-TO-SINGING TD-PSOLA LAB ---------------- */
+
+function updateLiveButtonsState() {
+  const stopBtn = document.getElementById("btnLiveStop");
+  const dlBtn = document.getElementById("btnLiveDownloadWav");
+  if (stopBtn) stopBtn.disabled = !(psolaEngine && psolaEngine.isPlaying);
+  if (dlBtn) dlBtn.disabled = !(psolaEngine && psolaEngine.lastResult);
+}
+
+if (psolaEngine) {
+  psolaEngine.onEnded = () => {
+    updateLiveButtonsState();
+    drawLiveSynthCanvas();
+  };
+}
+
+function renderLiveLanguageSelectors() {
+  const sel = document.getElementById("liveLangSelect");
+  const pills = document.getElementById("liveLangPills");
+  if (!sel || !pills) return;
+
+  sel.innerHTML = "";
+  pills.innerHTML = "";
+  Object.keys(LANG_NAMES)
+    .sort()
+    .forEach(lg => {
+      const opt = document.createElement("option");
+      opt.value = lg;
+      opt.selected = lg === liveLang;
+      opt.textContent = `${LANG_NAMES[lg]} [${lg.toUpperCase()}]`;
+      sel.appendChild(opt);
+
+      const pill = document.createElement("button");
+      pill.type = "button";
+      pill.className = "lang-pill" + (lg === liveLang ? " active" : "");
+      pill.dataset.lang = lg;
+      pill.style.borderLeft = `3px solid ${colorForLang(lg)}`;
+      pill.textContent = lg.toUpperCase();
+      pill.title = LANG_NAMES[lg];
+      pill.addEventListener("click", () => setLiveLanguage(lg, true));
+      pills.appendChild(pill);
+    });
+}
+
+function renderLivePresetsForLang(lg) {
+  const wrap = document.getElementById("livePresetBtns");
+  if (!wrap || !window.G2PClient) return;
+  const presets = window.G2PClient.PRESET_LYRICS[lg] || [];
+  wrap.innerHTML = "";
+  presets.forEach((txt, idx) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "preset-lyric-btn";
+    b.innerHTML = `<span class="preset-tag">Preset ${idx + 1}</span><span>${txt}</span>`;
+    b.addEventListener("click", () => {
+      const inp = document.getElementById("liveLyricInput");
+      if (inp) inp.value = txt;
+      refreshLiveG2PPreview();
+      runLiveSynthesis(true);
+    });
+    wrap.appendChild(b);
+  });
+}
+
+function setLiveLanguage(lg, loadFirstPreset = true) {
+  liveLang = lg;
+  const sel = document.getElementById("liveLangSelect");
+  if (sel) sel.value = lg;
+  document.querySelectorAll("#liveLangPills .lang-pill").forEach(p => {
+    p.classList.toggle("active", p.dataset.lang === lg);
+  });
+
+  const badge = document.getElementById("liveCanvasBadge");
+  if (badge) {
+    badge.textContent = lg.toUpperCase();
+    badge.style.background = colorForLang(lg);
+  }
+  const titleEl = document.getElementById("liveCanvasTitle");
+  if (titleEl) {
+    titleEl.textContent = `${LANG_NAMES[lg]} — Live G2P & TD-PSOLA Vocal Score`;
+  }
+
+  renderLivePresetsForLang(lg);
+  if (loadFirstPreset && window.G2PClient?.PRESET_LYRICS?.[lg]) {
+    const inp = document.getElementById("liveLyricInput");
+    if (inp) inp.value = window.G2PClient.PRESET_LYRICS[lg][0];
+  }
+  refreshLiveG2PPreview();
+  runLiveSynthesis(false);
+}
+
+function refreshLiveG2PPreview() {
+  if (!window.G2PClient) return;
+  const inp = document.getElementById("liveLyricInput");
+  const text = inp ? inp.value : "";
+  liveParsedSyllables = window.G2PClient.parseLyrics(liveLang, text);
+
+  const nM = liveParsedSyllables.filter(s => s.is_marker).length;
+  const mTypes = [...new Set(liveParsedSyllables.filter(s => s.is_marker).map(s => s.marker_type.replace(/_/g, " ")))];
+  const summaryEl = document.getElementById("liveParsedSummary");
+  if (summaryEl) {
+    summaryEl.innerHTML = `
+      <span class="subtle-pill">${liveParsedSyllables.length} Syllables</span>
+      <span class="subtle-pill">${nM} H1 Markers (${((100 * nM) / Math.max(1, liveParsedSyllables.length)).toFixed(0)}%)</span>
+      ${mTypes.length ? `<span class="subtle-pill">${mTypes.slice(0, 2).join(" · ")}</span>` : ""}
+    `;
+  }
+
+  const strip = document.getElementById("liveTokenStrip");
+  if (strip) {
+    strip.innerHTML = liveParsedSyllables
+      .map(s => {
+        const cls = s.is_marker ? "is-marker" : s.dist_to_marker === 1 ? "is-neighbor" : "";
+        return `
+          <span class="g2p-token-pill ${cls}" title="${s.is_marker ? "H1 Marker: " + s.marker_type : "Dist to marker: " + s.dist_to_marker}">
+            <strong>${s.surface}</strong>
+            <span class="g2p-token-ipa">/${s.phonemes}/</span>
+          </span>
+        `;
+      })
+      .join("");
+  }
+}
+
+async function runLiveSynthesis(autoPlay = true) {
+  if (!psolaEngine || !window.G2PClient) return;
+  refreshLiveG2PPreview();
+
+  if (autoPlay) {
+    coordinateExclusivePlayback(psolaEngine);
+  }
+
+  const res = await psolaEngine.synthesize({
+    lang: liveLang,
+    syllables: liveParsedSyllables,
+    melodyId: liveMelodyId,
+    h1IntensityPct: liveH1Intensity
+  });
+
+  const latBadge = document.getElementById("liveLatencyBadge");
+  if (latBadge) {
+    latBadge.textContent = `Synthesized in ${res.synthElapsedMs} ms`;
+  }
+  const srcNote = document.getElementById("liveUnitSourceNote");
+  if (srcNote) {
+    srcNote.textContent = res.usedRealUnits
+      ? "Real Human Unit-Bank Sprite · Hann TD-PSOLA"
+      : "Multi-Harmonic LF-Glottal + 5-Biquad TD-PSOLA";
+  }
+
+  if (autoPlay) {
+    await psolaEngine.playResult(res, 0);
+  }
+  updateLiveButtonsState();
+  updateLiveTimeReadout();
+  drawLiveSynthCanvas();
+}
+
+function updateLiveTimeReadout() {
+  const el = document.getElementById("liveTimeReadout");
+  if (!el || !psolaEngine?.lastResult) return;
+  const dur = psolaEngine.lastResult.durationSec || 1.0;
+  const cur = psolaEngine.getCurrentPlayheadSec();
+  el.textContent = `${cur.toFixed(2)}s / ${dur.toFixed(2)}s`;
+}
+
+function drawLiveSynthCanvas() {
+  if (!liveCtx) return;
+  const { w: W, h: H } = canvasSizes.live;
+  liveCtx.clearRect(0, 0, W, H);
+
+  const res = psolaEngine?.lastResult;
+  if (!res) return;
+
+  const dur = Math.max(0.4, res.durationSec || 3.0);
+  const padL = 52, padR = 38;
+  const plotW = W - padL - padR;
+  const t1Top = 22, t1Bot = 166;
+  const t2Top = 190, t2Bot = 266;
+
+  const xOfT = t => padL + Math.max(0, Math.min(1, t / dur)) * plotW;
+  const lColor = colorForLang(res.lang);
+
+  // Track Wells
+  [[t1Top, t1Bot], [t2Top, t2Bot]].forEach(([y0, y1]) => {
+    liveCtx.fillStyle = "#f8fafc";
+    liveCtx.strokeStyle = "#e2e8f0";
+    liveCtx.lineWidth = 1;
+    liveCtx.beginPath();
+    liveCtx.roundRect(padL, y0, plotW, y1 - y0, 6);
+    liveCtx.fill();
+    liveCtx.stroke();
+  });
+
+  liveCtx.fillStyle = "#475569";
+  liveCtx.font = "700 10px -apple-system, BlinkMacSystemFont, sans-serif";
+  liveCtx.textAlign = "left";
+  liveCtx.fillText(`TRACK 1 · SYNTHESIZED TD-PSOLA PITCH F0(t) (H1 INTENSITY = ${liveH1Intensity}% vs. 0% BASELINE)`, padL, t1Top - 6);
+  liveCtx.fillText("TRACK 2 · PARSED SURFACE LYRICS, IPA PHONEMES & H1 MARKER ARCHITECTURE", padL, t2Top - 6);
+
+  const refF0 = 220.0;
+  const voiced = [...(res.f0TargetHz || []), ...(res.f0NeutralHz || [])].filter(v => v > 55);
+  let minSt = -3, maxSt = 12;
+  if (voiced.length) {
+    const sts = voiced.map(v => 12 * Math.log2(v / refF0));
+    minSt = Math.min(-2, Math.floor(Math.min(...sts)) - 1.3);
+    maxSt = Math.max(6, Math.ceil(Math.max(...sts)) + 1.5);
+  }
+  const yOfHz = hz => {
+    const st = 12 * Math.log2(Math.max(55, hz) / refF0);
+    const norm = (st - minSt) / Math.max(1, maxSt - minSt);
+    return t1Bot - Math.max(0.05, Math.min(0.95, norm)) * (t1Bot - t1Top);
+  };
+
+  [0, 5, 10].forEach(st => {
+    if (st < minSt || st > maxSt) return;
+    const hz = refF0 * Math.pow(2, st / 12);
+    const y = yOfHz(hz);
+    liveCtx.strokeStyle = st === 0 ? "#cbd5e1" : "#e2e8f0";
+    liveCtx.setLineDash(st === 0 ? [4, 3] : []);
+    liveCtx.beginPath();
+    liveCtx.moveTo(padL, y);
+    liveCtx.lineTo(padL + plotW, y);
+    liveCtx.stroke();
+    liveCtx.setLineDash([]);
+
+    liveCtx.fillStyle = "#64748b";
+    liveCtx.font = "600 10px ui-monospace, monospace";
+    liveCtx.textAlign = "right";
+    liveCtx.fillText(`${Math.round(hz)}Hz`, padL - 5, y + 3);
+    liveCtx.textAlign = "left";
+    liveCtx.fillText(st === 0 ? "A3" : `+${st}st`, padL + plotW + 4, y + 3);
+  });
+
+  // 0% H1-Neutralized reference curve
+  const ts = res.timelineSec || [];
+  const fNeut = res.f0NeutralHz || [];
+  const fTarg = res.f0TargetHz || [];
+  liveCtx.strokeStyle = "#64748b";
+  liveCtx.lineWidth = 1.6;
+  liveCtx.setLineDash([5, 4]);
+  let drawing = false;
+  liveCtx.beginPath();
+  for (let i = 0; i < fNeut.length; i++) {
+    if (fNeut[i] <= 55) { drawing = false; continue; }
+    const x = xOfT(ts[i]);
+    const y = yOfHz(fNeut[i]);
+    if (!drawing) { liveCtx.moveTo(x, y); drawing = true; }
+    else liveCtx.lineTo(x, y);
+  }
+  liveCtx.stroke();
+  liveCtx.setLineDash([]);
+
+  // Active H1-modulated F0(t) curve
+  liveCtx.strokeStyle = lColor;
+  liveCtx.lineWidth = 2.5;
+  drawing = false;
+  liveCtx.beginPath();
+  for (let i = 0; i < fTarg.length; i++) {
+    if (fTarg[i] <= 55) { drawing = false; continue; }
+    const x = xOfT(ts[i]);
+    const y = yOfHz(fTarg[i]);
+    if (!drawing) { liveCtx.moveTo(x, y); drawing = true; }
+    else liveCtx.lineTo(x, y);
+  }
+  liveCtx.stroke();
+
+  // Track 2: Parsed Syllable Blocks
+  const curT = psolaEngine.getCurrentPlayheadSec();
+  (res.syllables || []).forEach(s => {
+    const x0 = xOfT(s.start);
+    const bw = Math.max(3, xOfT(s.end) - x0 - 1.5);
+    const by = t2Top + 6;
+    const bh = t2Bot - t2Top - 12;
+    const isAct = psolaEngine.isPlaying && curT >= s.start && curT <= s.end;
+
+    let fill = "#059669";
+    if (s.is_marker) fill = liveH1Intensity === 0 ? "#9a3412" : "#ea580c";
+    else if (s.dist_to_marker === 1) fill = "#64748b";
+
+    liveCtx.fillStyle = fill;
+    liveCtx.globalAlpha = s.is_marker && liveH1Intensity === 0 ? 0.50 : 0.92;
+    liveCtx.beginPath();
+    liveCtx.roundRect(x0 + 0.75, by, bw, bh, 4);
+    liveCtx.fill();
+    liveCtx.globalAlpha = 1.0;
+
+    if (isAct) {
+      liveCtx.strokeStyle = "#0f172a";
+      liveCtx.lineWidth = 2.2;
+      liveCtx.stroke();
+    }
+
+    if (bw >= 18) {
+      liveCtx.fillStyle = "#ffffff";
+      liveCtx.font = "700 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
+      liveCtx.textAlign = "center";
+      const surf = String(s.surface || s.phonemes || "");
+      const topTxt = surf.length > 6 ? surf.slice(0, 5) + "…" : surf;
+      liveCtx.fillText(topTxt, x0 + 0.75 + bw * 0.5, by + 23);
+
+      if (bw >= 28) {
+        liveCtx.font = "600 8.5px ui-monospace, monospace";
+        liveCtx.fillStyle = "rgba(255,255,255,0.90)";
+        const ph = `/${String(s.phonemes || "").slice(0, 5)}/`;
+        liveCtx.fillText(ph, x0 + 0.75 + bw * 0.5, by + 42);
+      }
+    }
+  });
+
+  // Time Ticks & Playhead
+  liveCtx.fillStyle = "#64748b";
+  liveCtx.font = "600 10px ui-monospace, monospace";
+  liveCtx.textAlign = "center";
+  const stepSec = dur <= 4.0 ? 0.5 : 1.0;
+  for (let t = 0; t <= dur + 0.01; t += stepSec) {
+    liveCtx.fillText(`${t.toFixed(1)}s`, xOfT(t), H - 8);
+  }
+
+  const px = xOfT(curT);
+  liveCtx.strokeStyle = "#e11d48";
+  liveCtx.lineWidth = 2;
+  liveCtx.beginPath();
+  liveCtx.moveTo(px, t1Top - 2);
+  liveCtx.lineTo(px, t2Bot + 4);
+  liveCtx.stroke();
+}
+
+document.getElementById("liveLangSelect")?.addEventListener("change", ev => {
+  setLiveLanguage(ev.target.value, true);
+});
+
+document.getElementById("liveLyricInput")?.addEventListener("input", () => {
+  refreshLiveG2PPreview();
+});
+
+document.getElementById("liveMelodySelect")?.addEventListener("change", ev => {
+  liveMelodyId = ev.target.value;
+  runLiveSynthesis(Boolean(psolaEngine?.isPlaying));
+});
+
+function updateH1SliderLabel(val) {
+  liveH1Intensity = Number(val);
+  const lbl = document.getElementById("liveH1Readout");
+  if (!lbl) return;
+  const tag =
+    liveH1Intensity === 0
+      ? "0% Neutralized"
+      : liveH1Intensity === 100
+        ? "100% Empirical"
+        : `${liveH1Intensity}% Scaled`;
+  lbl.textContent = tag;
+}
+
+document.getElementById("liveH1Slider")?.addEventListener("input", ev => {
+  updateH1SliderLabel(ev.target.value);
+  runLiveSynthesis(false);
+});
+
+document.querySelectorAll(".mini-tick-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const v = Number(btn.dataset.h1Val || 100);
+    const slider = document.getElementById("liveH1Slider");
+    if (slider) slider.value = String(v);
+    updateH1SliderLabel(v);
+    runLiveSynthesis(Boolean(psolaEngine?.isPlaying));
+  });
+});
+
+document.getElementById("btnLiveSynthPlay")?.addEventListener("click", () => {
+  runLiveSynthesis(true);
+});
+
+document.getElementById("btnLiveStop")?.addEventListener("click", () => {
+  if (psolaEngine) {
+    psolaEngine.stopPlayback();
+    updateLiveButtonsState();
+    drawLiveSynthCanvas();
+  }
+});
+
+document.getElementById("btnLiveDownloadWav")?.addEventListener("click", () => {
+  const res = psolaEngine?.lastResult;
+  if (!res || !res.wavBytes) return;
+  const blob = new Blob([res.wavBytes], { type: "audio/wav" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `taslpro_singing_${res.lang}_${liveMelodyId}_h1_${liveH1Intensity}.wav`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+});
+
+if (liveCanvas) {
+  liveCanvas.addEventListener("click", ev => {
+    const res = psolaEngine?.lastResult;
+    if (!res) return;
+    const rect = liveCanvas.getBoundingClientRect();
+    const padL = 52, padR = 38;
+    const plotW = Math.max(10, rect.width - padL - padR);
+    const relX = (ev.clientX - rect.left - padL) / plotW;
+    if (relX < -0.02 || relX > 1.02) return;
+    const seekSec = Math.max(0, Math.min(res.durationSec - 0.03, relX * res.durationSec));
+    coordinateExclusivePlayback(psolaEngine);
+    psolaEngine.playResult(res, seekSec).then(() => {
+      updateLiveButtonsState();
+      drawLiveSynthCanvas();
+    });
+  });
+}
 
 /* ==========================================================================
    3. 2D Vocal Embedding Explorer & SLERP Geodesic Player
@@ -2590,6 +3653,14 @@ function animationTick() {
     updateAvgTimeReadout();
     drawAvgSongCanvas();
   }
+  if (adaptAudioPlayer && !adaptAudioPlayer.paused) {
+    updateAdaptTimeReadout();
+    drawAdaptCanvas();
+  }
+  if (psolaEngine && psolaEngine.isPlaying) {
+    updateLiveTimeReadout();
+    drawLiveSynthCanvas();
+  }
   if (!audioPlayer.paused) {
     updateSegTimeReadout();
     drawTimeline();
@@ -2610,19 +3681,28 @@ async function fetchJsonSafe(relUrl) {
 async function boot() {
   initScrollSpy();
 
-  // Load all three manifests concurrently using 100% relative `assets/...` URLs
-  const [bundleData, avgData, abxData] = await Promise.all([
+  // Load all manifests concurrently using 100% relative `assets/...` URLs
+  const [bundleData, avgData, adaptData, unitBankData, abxData] = await Promise.all([
     fetchJsonSafe("assets/demo_bundle.json"),
     fetchJsonSafe("assets/average_songs_manifest.json"),
+    fetchJsonSafe("assets/melody_adaptation_manifest.json"),
+    fetchJsonSafe("assets/unit_bank_manifest.json"),
     fetchJsonSafe("assets/perceptual_abx_manifest.json")
   ]);
 
   demoBundle = bundleData;
   avgManifest = avgData;
+  adaptManifest = adaptData;
+  unitBankManifest = unitBankData;
   abxManifest = abxData;
   avgManifestLoaded = Boolean(avgManifest && extractRawEntriesFromManifest(avgManifest).length > 0);
 
+  if (psolaEngine && unitBankManifest) {
+    psolaEngine.setManifest(unitBankManifest);
+  }
+
   hydrateAverageSongsDictionary();
+  hydrateMelodyAdaptationData();
   updateDynamicCorpusMetrics();
 
   // Banner notice if `assets/average_songs_manifest.json` is not yet built
@@ -2635,7 +3715,20 @@ async function boot() {
     notice.classList.add("hidden");
   }
 
+  const adaptNotice = document.getElementById("adaptManifestNotice");
+  if (adaptNotice) {
+    if (!adaptManifestLoaded) {
+      adaptNotice.innerHTML =
+        "<strong>Live Preview Mode:</strong> Pre-rendered cross-lingual score manifest (<code>assets/melody_adaptation_manifest.json</code>) is building — rendering empirical pitch/rhythm warps with on-demand browser TD-PSOLA playback.";
+      adaptNotice.classList.remove("hidden");
+    } else {
+      adaptNotice.classList.add("hidden");
+    }
+  }
+
   renderAvgLanguageGrid();
+  renderAdaptControls();
+  renderLiveLanguageSelectors();
 
   // Populate 2D Explorer controls
   if (demoBundle) {
@@ -2659,8 +3752,10 @@ async function boot() {
     resizeTimer = setTimeout(refreshAllCanvases, 60);
   });
 
-  // Initialize default selections
+  // Initialize default selections across all 3 Generative Studio tabs + Explorer + ABX
   selectAverageLanguage("ara", false);
+  applyAdaptSelection(false, false);
+  setLiveLanguage("ara", true);
 
   if (demoBundle && Array.isArray(demoBundle.prototypes) && demoBundle.prototypes.length > 0) {
     const initProto = findRank1Medoid("ara") || demoBundle.prototypes[0];
