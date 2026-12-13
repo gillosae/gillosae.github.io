@@ -29,7 +29,7 @@
     <div class="container">
       <div class="hero-kicker-row">
         <span class="kicker-pill">IEEE TASLPRO Journal Extension</span>
-        <span class="kicker-meta" id="heroCorpusTag">15 Languages · 8 Language Families · 100% Real Human Vocal Corpus + Generative WORLD Twins</span>
+        <span class="kicker-meta" id="heroCorpusTag">15 Languages · 8 Language Families · 100% Real Human Vocal Corpus + Neural Studio Vocalise</span>
       </div>
 
       <h1 class="hero-title">Vocal Music under Phoneme-Conditional Analysis</h1>
@@ -91,9 +91,9 @@
           <span class="metric-sub" id="metricSegsSub">127 Delexicalized Prototypes · 10 SLERP Geodesics</span>
         </div>
         <div class="metric-item">
-          <span class="metric-label">Matched Speech Baseline &amp; WORLD</span>
+          <span class="metric-label">Matched Speech &amp; Vocalise</span>
           <strong class="metric-value" id="metricSpeechVal">5,250 Speech Utterances</strong>
-          <span class="metric-sub" id="metricSpeechSub">225,780 Spoken Syllables · Mean WORLD F0 r = 0.941</span>
+          <span class="metric-sub" id="metricSpeechSub">225,780 Spoken Syllables · Mean Vocalise F0 r = 0.992</span>
         </div>
       </div>
     </div>
@@ -184,8 +184,8 @@
               </button>
               <button type="button" class="avg-mode-btn" data-avg-mode="medoid_delex" role="tab" aria-selected="false">
                 <span class="mode-index">4 · Delexicalized Medoid</span>
-                <strong class="mode-name">Real Medoid (/&#601;/&ndash;/a/ WORLD)</strong>
-                <span class="mode-caption">Lyrics stripped; real prosody &amp; tilt preserved</span>
+                <strong class="mode-name">Studio Vocalise (/la/ Neural)</strong>
+                <span class="mode-caption">Lyrics stripped via 44.1 kHz PC-NSF-HiFiGAN /la/</span>
               </button>
             </div>
 
@@ -518,7 +518,7 @@
             <h2 class="section-title">2D Vocal Embedding Space &amp; SLERP Geodesics</h2>
           </div>
           <p class="section-desc">
-            Explore artist-balanced language centroids, Top-<em>K</em> breath-bounded medoid archetypes, and modern-pop boundary outliers. Traverse spherical linear interpolation (SLERP) geodesics between language pairs and toggle seamlessly between <strong>original vocals</strong> and <strong>WORLD neutral-vowel (/&#601;/&ndash;/a/) resynthesis</strong>.
+            Explore artist-balanced language centroids, Top-<em>K</em> breath-bounded medoid archetypes, and modern-pop boundary outliers. Traverse spherical linear interpolation (SLERP) geodesics between language pairs and toggle seamlessly between <strong>original vocals</strong> and <strong>44.1&nbsp;kHz neural studio vocalise (/la/) delexicalization</strong>.
           </p>
         </div>
 
@@ -596,7 +596,7 @@
             <div class="pill-row" id="segMetaPills">
               <span id="segRolePill" class="meta-tag tag-role">Archetype</span>
               <span id="segGenrePill" class="meta-tag tag-genre">Traditional</span>
-              <span id="segF0Pill" class="meta-tag tag-f0">WORLD F0 r = --</span>
+              <span id="segF0Pill" class="meta-tag tag-f0">Vocalise F0 r = --</span>
               <span id="segSylPill" class="meta-tag tag-syl">-- Syllables</span>
             </div>
 
@@ -604,7 +604,7 @@
             <div class="inspector-audio-box">
               <div class="segmented-control full-width" role="group" aria-label="Segment Audio Resynthesis Mode">
                 <button id="btnModeOrig" class="seg-btn active" type="button">Original Human Vocal</button>
-                <button id="btnModeDelex" class="seg-btn" type="button">Delexicalized (/&#601;/&ndash;/a/ WORLD)</button>
+                <button id="btnModeDelex" class="seg-btn" type="button">Delexicalized (/la/ Studio Vocalise)</button>
               </div>
               <div class="audio-bar-wrap compact">
                 <audio id="audioPlayer" controls preload="metadata"></audio>
@@ -629,7 +629,7 @@
             </div>
 
             <div class="inspector-note">
-              <strong>Perceptual Grounding:</strong> WORLD neutral-vowel resynthesis replaces time-varying vocal-tract formants with a fixed /&#601;/&ndash;/a/ tube (600, 1400, 2500, 3500&nbsp;Hz) while retaining exact continuous <em>F</em><sub>0</sub>(<em>t</em>), syllable amplitude rhythm, and low-order glottal spectral tilt.
+              <strong>Perceptual Grounding:</strong> 44.1&nbsp;kHz <code>PC-NSF-HiFiGAN</code> neural studio vocalise replaces all lexical lyrics, consonants, and source microphone cues with a single non-target anechoic studio vocalist singing <code>/la/</code> at aligned syllable onsets (legato <code>/a&#9472;/</code> across melismas), while locking continuous <em>F</em><sub>0</sub>(<em>t</em>) within ~3&nbsp;cents.
             </div>
           </div>
         </div>
@@ -645,7 +645,7 @@
             <h2 class="section-title">Blind Perceptual ABX Listening Lab</h2>
           </div>
           <p class="section-desc">
-            Test whether macro-prosodic singing style remains human-discriminable after 100% of lexical lyrics and segmental vowel contrasts are neutralized via WORLD /&#601;/&ndash;/a/ resynthesis. Audition stimuli <strong>A</strong>, <strong>B</strong>, and reference <strong>X</strong> (different soloists), then decide whether <strong>X</strong> shares its language with <strong>A</strong> or <strong>B</strong>.
+            Test whether macro-prosodic singing style remains human-discriminable after 100% of lexical lyrics, consonants, and singer/channel cues are replaced by a single neural studio vocalist singing <code>/la/</code> (44.1&nbsp;kHz <code>PC-NSF-HiFiGAN</code>). Audition stimuli <strong>A</strong>, <strong>B</strong>, and reference <strong>X</strong> (different soloists), then decide whether <strong>X</strong> shares its language with <strong>A</strong> or <strong>B</strong>.
           </p>
         </div>
 
@@ -659,7 +659,7 @@
                 <span id="abxPoolInfo" class="subtle-pill">Delexicalized Only · Artist-Disjoint</span>
               </div>
               <p id="abxPrompt" class="abx-instruction">
-                All three clips are WORLD-delexicalized (/&#601;/&ndash;/a/). Listen to <strong>A</strong>, <strong>B</strong>, and <strong>X</strong>, then judge which clip matches the language of <strong>X</strong>.
+                All three clips are neural studio-vocalise delexicalized (<code>/la/</code>). Listen to <strong>A</strong>, <strong>B</strong>, and <strong>X</strong>, then judge which clip matches the language of <strong>X</strong>.
               </p>
             </div>
 
@@ -825,7 +825,7 @@
         <p>IEEE/ACM Transactions on Audio, Speech, and Language Processing (TASLPRO) · Interactive Research Companion</p>
       </div>
       <div class="footer-meta">
-        <span>Artist-Disjoint 5-Fold CV · 0% Synthetic Corpus · WORLD Neutral-Vowel &amp; Generative Synthesis</span>
+        <span>Artist-Disjoint 5-Fold CV · 0% Synthetic Corpus · PC-NSF-HiFiGAN Neural Vocalise &amp; Real-Voice Synthesis</span>
       </div>
     </div>
   </footer>

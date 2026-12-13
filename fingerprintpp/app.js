@@ -681,9 +681,9 @@ function updateDynamicCorpusMetrics() {
   document.getElementById("metricSegsVal").textContent = `${fmtInt(nSegs)} Vocal Segments`;
   document.getElementById("metricSegsSub").textContent = `${fmtInt(nProtos)} Delexicalized Prototypes · ${fmtInt(nSlerp)} SLERP Geodesics`;
   document.getElementById("metricSpeechVal").textContent = `${fmtInt(speechUtts)} Speech Utterances`;
-  document.getElementById("metricSpeechSub").textContent = `${fmtInt(speechSyls)} Spoken Syllables · Mean WORLD F0 r = ${meanF0Corr.toFixed(3)}`;
+  document.getElementById("metricSpeechSub").textContent = `${fmtInt(speechSyls)} Spoken Syllables · Mean Vocalise F0 r = ${meanF0Corr.toFixed(3)}`;
   document.getElementById("heroCorpusTag").textContent =
-    `${fmtInt(nLangs)} Languages · ${fmtInt(nSongs)} Real Vocal Tracks · ${fmtInt(nSegs)} Breath-Bounded Segments + Generative WORLD Twins`;
+    `${fmtInt(nLangs)} Languages · ${fmtInt(nSongs)} Real Vocal Tracks · ${fmtInt(nSegs)} Breath-Bounded Segments + Neural Studio Vocalise`;
 }
 
 /* ==========================================================================
@@ -1343,7 +1343,7 @@ function drawAvgSongCanvas() {
   );
   avgCtx.fillText(
     avgAudioMode === "medoid_delex"
-      ? "TRACK 2 · FIXED WORLD NEUTRAL-VOWEL FORMANTS (/ə/–/a/: F1 = 600 Hz, F2 = 1400 Hz)"
+      ? "TRACK 2 · STUDIO VOCALISE (/la/ NEURAL RESYNTHESIS: F1 = 620 Hz, F2 = 1340 Hz)"
       : "TRACK 2 · VOCAL-TRACT FORMANT TRAJECTORIES F1(t) & F2(t) (H1 MARKER EXCURSIONS)",
     padL,
     t2Top - 7
@@ -3080,7 +3080,7 @@ function selectSegment(seg, autoPlay = false, preservePlayhead = false) {
         : "SLERP Waypoint";
   document.getElementById("segRolePill").textContent = roleText;
   document.getElementById("segGenrePill").textContent = String(seg.genre_tier || "").replace("_", " ");
-  document.getElementById("segF0Pill").textContent = `WORLD F0 r = ${Number(seg.f0_pitch_corr || 0).toFixed(3)}`;
+  document.getElementById("segF0Pill").textContent = `Vocalise F0 r = ${Number(seg.f0_pitch_corr || 0).toFixed(3)}`;
 
   const syls = seg.syllables || [];
   const nMarkers = syls.filter(s => s.is_marker).length;
@@ -3543,7 +3543,7 @@ function submitAbxGuess(choice) {
       <strong>Stimulus ${foilLetter}</strong> was <strong>${fName} [${fCode.toUpperCase()}]</strong> (<em>${fFam}</em>).
       ${sameFam
         ? "Even within the same phylogenetic family and with all phonemes neutralized to /ə/–/a/, macro-prosodic phrasing and voice-quality tilt remain audible."
-        : "With lexical lyrics stripped via WORLD /ə/–/a/ resynthesis, discrimination relies purely on macro-prosodic pitch contours, rhythmic nPVI, and spectral tilt."}
+        : "With lexical lyrics replaced by neural studio /la/ vocalise, discrimination relies purely on macro-prosodic pitch contours, vibrato/ornamentation, and syllable rhythm (nPVI)."}
     </div>
   `;
 }
