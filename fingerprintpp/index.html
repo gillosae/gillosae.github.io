@@ -3,136 +3,598 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Phoneme-Conditional Singing Analysis — IEEE TASLPRO Interactive Explorer</title>
+  <title>Vocal Music under Phoneme-Conditional Analysis — IEEE TASLPRO Research Companion</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div>
-      <h1>Phoneme-Conditional Singing Analysis <span class="badge">IEEE TASLPRO</span></h1>
-      <p class="subtitle">15-Language Real Vocal Space (295 Songs, 258 Artists), SLERP Geodesics &amp; WORLD Neutral-Vowel Delexicalization</p>
+  <!-- Sticky Editorial Top Navigation -->
+  <nav class="sticky-nav" id="topNav" aria-label="Primary Section Navigation">
+    <div class="nav-inner">
+      <a href="#overview" class="nav-brand">
+        <span class="nav-journal-tag">IEEE TASLPRO</span>
+        <span class="nav-brand-title">Phoneme-Conditional Vocal Music</span>
+      </a>
+      <div class="nav-links" role="navigation">
+        <a href="#overview" class="nav-link active" data-section="overview">Overview</a>
+        <a href="#average-songs" class="nav-link" data-section="average-songs">Average Songs (15 Langs)</a>
+        <a href="#latent-space" class="nav-link" data-section="latent-space">2D Latent Space &amp; SLERP</a>
+        <a href="#abx-lab" class="nav-link" data-section="abx-lab">Blind ABX Lab</a>
+        <a href="#findings" class="nav-link" data-section="findings">H1–H3 Findings</a>
+      </div>
     </div>
-    <div class="header-controls">
-      <label>Projection:
-        <select id="projSelect">
-          <option value="umap" selected>UMAP (Cosine)</option>
-          <option value="pca">PCA (Linear)</option>
-        </select>
-      </label>
-      <label>SLERP Path:
-        <select id="slerpSelect">
-          <option value="">-- None --</option>
-        </select>
-      </label>
+  </nav>
+
+  <!-- Hero & Conceptual Overview Section -->
+  <header id="overview" class="hero-section">
+    <div class="container">
+      <div class="hero-kicker-row">
+        <span class="kicker-pill">IEEE TASLPRO Journal Extension</span>
+        <span class="kicker-meta" id="heroCorpusTag">15 Languages · 8 Language Families · 100% Real Human Vocal Corpus + Generative WORLD Twins</span>
+      </div>
+
+      <h1 class="hero-title">Vocal Music under Phoneme-Conditional Analysis</h1>
+      <p class="hero-lead">
+        How much of a culture&rsquo;s singing sound derives from the articulatory physics of its spoken phoneme inventory versus autonomous musical convention? We decompose solo vocal music across three causal scales—<strong>micro-articulatory retention (H1)</strong>, <strong>meso-level counterfactual marker neutralization (H2)</strong>, and <strong>coarticulatory-buffered macro-areal prosody (H3)</strong>.
+      </p>
+
+      <!-- Concise 3-Card Conceptual Pipeline -->
+      <div class="pipeline-grid" aria-label="H1 to H3 Three-Level Analytical Pipeline">
+        <article class="pipeline-card">
+          <div class="pipeline-step-head">
+            <span class="step-tag step-h1">H1 Micro</span>
+            <span class="step-arrow" aria-hidden="true">&rarr;</span>
+          </div>
+          <h2>Articulatory Realization</h2>
+          <p>
+            4-level hierarchical LMMs and matched speech-to-singing retention ratios (<em>R<sub>c</sub> = d<sub>sing</sub> / d<sub>speech</sub></em>) show vocal-tract formants survive musical pitch (F1 <em>R</em> = 1.11; 61/285 BH-FDR cells), whereas meter compresses duration (<em>R</em> = 0.24) and melody overrides pitch slope (<em>R</em> = &minus;0.81).
+          </p>
+        </article>
+
+        <article class="pipeline-card">
+          <div class="pipeline-step-head">
+            <span class="step-tag step-h2">H2 Meso</span>
+            <span class="step-arrow" aria-hidden="true">&rarr;</span>
+          </div>
+          <h2>Cumulative Counterfactual Profile</h2>
+          <p>
+            Within-song CMN-debiased marker neutralization replaces typological markers (rate <em>p<sub>i</sub></em>) with matched neutral baselines, dropping cross-linguistic identification from <strong>34.6% &rarr; 25.6%</strong> (<em>p</em> = 0.0466) and shrinking pairwise RBF MMD&sup2; <strong>10.2&times;</strong> more than random syllable ablation.
+          </p>
+        </article>
+
+        <article class="pipeline-card">
+          <div class="pipeline-step-head">
+            <span class="step-tag step-h3">H3 Macro</span>
+            <span class="step-check" aria-hidden="true">&#10003;</span>
+          </div>
+          <h2>Areal Autonomy Beyond Spillover</h2>
+          <p>
+            Restricting strictly to coarticulatory-buffered non-marker syllables (<code>dist &ge; 2</code>) still preserves <strong>27.6%</strong> separability (4.13&times; chance). Multiple Regression on Distance Matrices decouples language-family phylogeny (<em>p</em> = 0.29) while retaining geographic contact (&beta; = 0.31, <em>p</em> = 0.0022).
+          </p>
+        </article>
+      </div>
+
+      <!-- Dynamic Corpus & Metrics Strip -->
+      <div class="metrics-strip" id="corpusMetricsStrip" aria-label="Dynamic Corpus and Empirical Metrics">
+        <div class="metric-item">
+          <span class="metric-label">Typological Coverage</span>
+          <strong class="metric-value" id="metricLangsVal">15 Languages · 8 Families</strong>
+          <span class="metric-sub" id="metricLangsSub">Balanced Traditional &amp; Modern Pop Strata</span>
+        </div>
+        <div class="metric-item">
+          <span class="metric-label">Real Singing Corpus</span>
+          <strong class="metric-value" id="metricSongsVal">295 Solo Songs · 258 Artists</strong>
+          <span class="metric-sub" id="metricSongsSub">16,393 Aligned Sung Syllables (0% Synthetic)</span>
+        </div>
+        <div class="metric-item">
+          <span class="metric-label">Latent Space &amp; Prototypes</span>
+          <strong class="metric-value" id="metricSegsVal">1,031 Vocal Segments</strong>
+          <span class="metric-sub" id="metricSegsSub">127 Delexicalized Prototypes · 10 SLERP Geodesics</span>
+        </div>
+        <div class="metric-item">
+          <span class="metric-label">Matched Speech Baseline &amp; WORLD</span>
+          <strong class="metric-value" id="metricSpeechVal">5,250 Speech Utterances</strong>
+          <span class="metric-sub" id="metricSpeechSub">225,780 Spoken Syllables · Mean WORLD F0 r = 0.941</span>
+        </div>
+      </div>
     </div>
   </header>
 
-  <section class="kpi-strip">
-    <div class="kpi-card">
-      <span class="kpi-label">Real Singing + Speech Corpus</span>
-      <strong class="kpi-val">15 Langs · 295 Songs · 5,250 Speech Utts</strong>
-      <span class="kpi-sub">258 Soloists · 16,393 Sung &amp; 225,780 Spoken Syllables (0% Synthetic)</span>
-    </div>
-    <div class="kpi-card">
-      <span class="kpi-label">H1 Micro · Retention Law</span>
-      <strong class="kpi-val">6/19 Global · 61/285 Lang Cells (FDR)</strong>
-      <span class="kpi-sub">10 Preserved (F1 R=1.11) · 7 Attenuated (Dur R=0.24) · 2 Reversed (Slope R=-0.81)</span>
-    </div>
-    <div class="kpi-card">
-      <span class="kpi-label">H2 Meso · Marker Neutralization</span>
-      <strong class="kpi-val">34.6% Full &rarr; 25.6% Neut (p = 0.0466)</strong>
-      <span class="kpi-sub">10,000-Perm Excess +4.06% vs Random (29.7%); MMD&sup2; Drop 10.2&times; Larger</span>
-    </div>
-    <div class="kpi-card">
-      <span class="kpi-label">H3 Macro · Areal Autonomy</span>
-      <strong class="kpi-val">27.6% Non-Marker (4.13&times; Chance)</strong>
-      <span class="kpi-sub">MRM Decouples Phylogeny (p=0.29) while Preserving Geography (&beta;=0.31, p=0.0022)</span>
-    </div>
-  </section>
-
-  <main class="grid-layout">
-    <section class="panel map-panel">
-      <div class="panel-header">
-        <h2>2D Vocal Embedding Map</h2>
-        <div class="legend-inline">
-          <span><i class="dot dot-centroid"></i> Language Centroid</span>
-          <span><i class="dot dot-archetype"></i> Medoid Archetype</span>
-          <span><i class="dot dot-outlier"></i> Boundary / Modern Pop</span>
+  <main class="main-content">
+    <!-- SECTION 2: Canonical Average Song of Each Language -->
+    <section id="average-songs" class="section-block">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow">Section 01 · Generative &amp; Real Counterfactual Synthesis</span>
+            <h2 class="section-title">Canonical Average Song of Each Language</h2>
+          </div>
+          <p class="section-desc">
+            Select any of the 15 languages to audition its <strong>generative WORLD canonical average song</strong> (synthesized over a 14-syllable breath-arch around 220&nbsp;Hz A3 from empirical H3 macro baselines + H1 typological marker excursions at rate <em>p<sub>i</sub></em>), flip instantaneously to its <strong>H1-neutralized counterfactual twin</strong> (<em>&beta;&#770;</em><sup>H1</sup> = 0), or compare directly against the language&rsquo;s <strong>real human centroid medoid</strong>.
+          </p>
         </div>
-      </div>
-      <div id="langPills" class="lang-pills" aria-label="Jump to Language Archetype"></div>
-      <canvas id="mapCanvas" width="680" height="470"></canvas>
-      <div id="slerpBar" class="slerp-bar hidden">
-        <span id="slerpLabel">SLERP Geodesic Step:</span>
-        <input type="range" id="slerpSlider" min="0" max="6" value="0" step="1" />
-        <span id="slerpStepInfo">t = 0.00</span>
+
+        <div id="avgManifestNotice" class="info-banner hidden" role="status"></div>
+
+        <!-- 15-Language Selector Grid -->
+        <div id="avgLangGrid" class="avg-lang-grid" role="listbox" aria-label="Select Language for Canonical Average Song"></div>
+
+        <!-- 2-Column Showcase: Left Studio & Multi-Track Canvas | Right Acoustic Fingerprint -->
+        <div class="avg-showcase-grid">
+          <!-- Left: 4-Mode Comparative Audio Studio & Real-Time HiDPI Multi-Track Canvas -->
+          <div class="card studio-card">
+            <div class="studio-top">
+              <div>
+                <div class="studio-title-row">
+                  <span id="avgLangBadge" class="iso-badge">ARA</span>
+                  <h3 id="avgActiveTitle" class="studio-title">Arabic — Canonical Vocal Profile</h3>
+                </div>
+                <div id="avgActiveBadges" class="pill-row">
+                  <span class="subtle-pill">Afroasiatic</span>
+                  <span class="subtle-pill">Marker Rate p&#7522; = 16.8%</span>
+                </div>
+              </div>
+              <button id="btnAvgQuickFlip" class="ab-flip-btn" type="button" title="Toggle instantly between Full (H1+H2+H3) and H1-Neutralized (H3 Only) while preserving playhead">
+                &#8644; Flip Full &harr; H3-Only
+              </button>
+            </div>
+
+            <!-- 4-Mode Segmented Audio Switcher -->
+            <div class="avg-mode-grid" id="avgModeGroup" role="tablist" aria-label="Comparative Audio Synthesis Modes">
+              <button type="button" class="avg-mode-btn active" data-avg-mode="full" role="tab" aria-selected="true">
+                <span class="mode-index">1 · Generative Full</span>
+                <strong class="mode-name">Canonical Average Song (H1 + H2 + H3)</strong>
+                <span class="mode-caption">H3 baseline + H1 marker excursions at rate p&#7522;</span>
+              </button>
+              <button type="button" class="avg-mode-btn" data-avg-mode="h3_only" role="tab" aria-selected="false">
+                <span class="mode-index">2 · Counterfactual Twin</span>
+                <strong class="mode-name">H1-Neutralized Twin (H3 Macro Only)</strong>
+                <span class="mode-caption">H1 marker shifts turned off (&beta;&#770;<sup>H1</sup> = 0)</span>
+              </button>
+              <button type="button" class="avg-mode-btn" data-avg-mode="medoid_orig" role="tab" aria-selected="false">
+                <span class="mode-index">3 · Real Human Medoid</span>
+                <strong class="mode-name">Centroid Medoid (Original Vocal)</strong>
+                <span class="mode-caption">Closest real soloist to language centroid</span>
+              </button>
+              <button type="button" class="avg-mode-btn" data-avg-mode="medoid_delex" role="tab" aria-selected="false">
+                <span class="mode-index">4 · Delexicalized Medoid</span>
+                <strong class="mode-name">Real Medoid (/&#601;/&ndash;/a/ WORLD)</strong>
+                <span class="mode-caption">Lyrics stripped; real prosody &amp; tilt preserved</span>
+              </button>
+            </div>
+
+            <div class="audio-bar-wrap">
+              <audio id="avgAudioPlayer" controls preload="metadata"></audio>
+              <div class="time-pill-group">
+                <span id="avgModeTag" class="mode-status-tag">Full H1+H2+H3</span>
+                <span id="avgTimeReadout" class="mono-readout">0.00s / 0.00s</span>
+              </div>
+            </div>
+
+            <!-- Multi-Track Legend & HiDPI Canvas -->
+            <div class="canvas-panel">
+              <div class="canvas-legend-bar">
+                <div class="legend-items">
+                  <span><i class="line-swatch sw-line-full"></i> Full F0(t) Contour</span>
+                  <span><i class="line-swatch sw-line-h3"></i> H3-Only Baseline F0</span>
+                  <span><i class="swatch sw-f1"></i> F1 / F2 Formant Excursions</span>
+                  <span><i class="swatch sw-h1"></i> H1 Marker [dist=0]</span>
+                  <span><i class="swatch sw-adj"></i> Neighbor [dist=1]</span>
+                  <span><i class="swatch sw-h3"></i> H3 Non-Marker [dist&ge;2]</span>
+                </div>
+                <span class="canvas-hint">Click track to seek playhead</span>
+              </div>
+              <div class="canvas-stage">
+                <canvas id="avgSongCanvas" width="760" height="370" aria-label="Synchronized F0, Formant F1/F2, and 14-Syllable Marker Architecture Canvas"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Language Acoustic Fingerprint Card -->
+          <aside class="card fingerprint-card" aria-label="Language Acoustic Fingerprint Parameters">
+            <div class="fp-header">
+              <div>
+                <span class="fp-eyebrow">Empirical Parameter Card</span>
+                <h3 id="fpTitle">Language Acoustic Fingerprint</h3>
+              </div>
+              <span id="fpSampleBadge" class="subtle-pill">Empirical LMM + H3</span>
+            </div>
+
+            <!-- Primary Typological Marker Box -->
+            <div class="fp-marker-box">
+              <div class="fp-marker-top">
+                <span class="fp-box-label">Primary Typological Marker</span>
+                <span id="fpMarkerTypeBadge" class="marker-regime-pill">Type A · Articulatory</span>
+              </div>
+              <strong id="fpPrimaryMarker" class="fp-marker-title">Pharyngeals &amp; Pharyngealized Emphatics</strong>
+              <p id="fpMarkerDesc" class="fp-marker-ipa">/&#661; &#295; t&#740; d&#740; s&#740; z&#740;/</p>
+            </div>
+
+            <!-- Key Prosodic & Marker Rates -->
+            <div class="fp-kpi-row">
+              <div class="fp-kpi">
+                <span class="fp-kpi-label">Marker Rate (<em>p<sub>i</sub></em>)</span>
+                <strong id="fpMarkerRate" class="fp-kpi-val">16.8%</strong>
+                <div class="mini-progress"><div id="fpMarkerBar" class="mini-progress-fill" style="width: 16.8%"></div></div>
+              </div>
+              <div class="fp-kpi">
+                <span class="fp-kpi-label">Rhythmic nPVI</span>
+                <strong id="fpNpvi" class="fp-kpi-val">48.2</strong>
+                <span class="fp-kpi-sub">Duration contrast index</span>
+              </div>
+              <div class="fp-kpi">
+                <span class="fp-kpi-label">Melisma Rate</span>
+                <strong id="fpMelismaRate" class="fp-kpi-val">14.5%</strong>
+                <span class="fp-kpi-sub">&gt;1 pitch note / syllable</span>
+              </div>
+            </div>
+
+            <!-- H3 Macro Acoustic Baseline Grid -->
+            <div class="fp-section">
+              <div class="fp-section-head">
+                <h4>H3 Buffered Acoustic Baseline (<code>dist &ge; 2</code>)</h4>
+                <span class="fp-unit-note">Non-marker vocal setting</span>
+              </div>
+              <div id="fpBaselineGrid" class="baseline-metrics-grid">
+                <!-- Populated dynamically by app.js -->
+              </div>
+            </div>
+
+            <!-- Horizontal Diverging Bar Chart of Top H1 Effects -->
+            <div class="fp-section">
+              <div class="fp-section-head">
+                <h4>Top H1 Marker Effects (<em>&beta;&#770;</em><sup>H1</sup><sub>std</sub>)</h4>
+                <span class="fp-unit-note">BH-FDR: * &lt;.05 &nbsp;** &lt;.01 &nbsp;*** &lt;.001</span>
+              </div>
+              <div id="fpH1EffectsChart" class="diverging-chart" aria-label="Standardized H1 LMM Marker Effects">
+                <!-- Populated dynamically by app.js -->
+              </div>
+            </div>
+          </aside>
+        </div>
       </div>
     </section>
 
-    <section class="panel detail-panel">
-      <div class="panel-header">
-        <h2 id="segTitle">Select a Vocal Prototype</h2>
-        <span id="segMetaBadge" class="meta-pill">--</span>
-      </div>
+    <!-- SECTION 3: 2D Vocal Embedding Explorer & SLERP Geodesic Player -->
+    <section id="latent-space" class="section-block">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow">Section 02 · Spherical Metric Geometry &amp; Delexicalization</span>
+            <h2 class="section-title">2D Vocal Embedding Space &amp; SLERP Geodesics</h2>
+          </div>
+          <p class="section-desc">
+            Explore artist-balanced language centroids, Top-<em>K</em> breath-bounded medoid archetypes, and modern-pop boundary outliers. Traverse spherical linear interpolation (SLERP) geodesics between language pairs and toggle seamlessly between <strong>original vocals</strong> and <strong>WORLD neutral-vowel (/&#601;/&ndash;/a/) resynthesis</strong>.
+          </p>
+        </div>
 
-      <div class="audio-controls">
-        <div class="mode-toggle" role="group" aria-label="Audio Mode">
-          <button id="btnModeOrig" class="mode-btn active" type="button">Original Vocal</button>
-          <button id="btnModeDelex" class="mode-btn" type="button">Delexicalized (/ə/-/a/ WORLD)</button>
-        </div>
-        <audio id="audioPlayer" controls preload="metadata"></audio>
-      </div>
+        <!-- Projection & SLERP Toolbar + Quick Language Filter Chips -->
+        <div class="explorer-toolbar card-subtle">
+          <div class="toolbar-controls">
+            <div class="control-group">
+              <span class="control-label">2D Projection</span>
+              <div class="segmented-control" role="group" aria-label="2D Embedding Projection">
+                <button type="button" id="btnProjUmap" class="seg-btn active" data-proj="umap">UMAP (Cosine)</button>
+                <button type="button" id="btnProjPca" class="seg-btn" data-proj="pca">PCA (Linear)</button>
+              </div>
+            </div>
 
-      <div class="timeline-card">
-        <div class="timeline-legend">
-          <span><i class="swatch sw-h1"></i> H1 Typological Marker (dist=0)</span>
-          <span><i class="swatch sw-adj"></i> Coarticulatory Neighbor (dist=1)</span>
-          <span><i class="swatch sw-h3"></i> H3 Buffered Non-Marker (dist&ge;2)</span>
-          <span><i class="swatch sw-f0"></i> F0 Contour (Hz)</span>
-        </div>
-        <canvas id="timelineCanvas" width="680" height="240"></canvas>
-      </div>
+            <div class="control-group">
+              <label class="control-label" for="slerpSelect">SLERP Geodesic Path</label>
+              <select id="slerpSelect" class="clean-select">
+                <option value="">— Select Language-Pair Geodesic —</option>
+              </select>
+            </div>
+          </div>
 
-      <div class="abx-card">
-        <div class="panel-header">
-          <h3>Blind Perceptual ABX Probe (Delexicalized Only)</h3>
-          <span id="abxScore" class="meta-pill">Score: 0 / 0</span>
-          <button id="btnNextAbx" class="secondary-btn" type="button">New ABX Trial</button>
+          <div class="filter-row">
+            <span class="control-label">Language Filter / Archetype Jump:</span>
+            <div id="langPills" class="lang-pills" aria-label="Filter or Jump to Language Archetype"></div>
+          </div>
         </div>
-        <p id="abxPrompt" class="abx-prompt">Listen to A, B, and X (all lyrics removed via WORLD neutral-vowel resynthesis, mean F0 r = 0.941). Is X from the same language as A or B?</p>
-        <div class="abx-buttons">
-          <button id="btnPlayA" type="button">&#9654; Play A</button>
-          <button id="btnPlayB" type="button">&#9654; Play B</button>
-          <button id="btnPlayX" type="button">&#9654; Play X</button>
-          <button id="btnGuessA" class="guess-btn" type="button">X matches A</button>
-          <button id="btnGuessB" class="guess-btn" type="button">X matches B</button>
+
+        <div class="explorer-grid">
+          <!-- Left: HiDPI 2D Scatter Canvas + Floating Tooltip + SLERP Stepper -->
+          <div class="card map-card">
+            <div class="card-head-inline">
+              <div>
+                <h3 class="card-title">Breath-Bounded Vocal Manifold</h3>
+                <p class="card-subtitle" id="mapStatusSub">Hover any node to inspect · Click prototype or centroid to audition</p>
+              </div>
+              <div class="legend-inline">
+                <span><i class="dot dot-centroid"></i> Centroid</span>
+                <span><i class="dot dot-archetype"></i> Medoid Archetype</span>
+                <span><i class="dot dot-outlier"></i> Boundary / Pop</span>
+              </div>
+            </div>
+
+            <div class="canvas-stage map-stage">
+              <canvas id="mapCanvas" width="680" height="470" aria-label="2D Vocal Embedding Scatter Plot"></canvas>
+              <div id="mapTooltip" class="floating-tooltip hidden" role="tooltip"></div>
+            </div>
+
+            <!-- SLERP Geodesic Stepper Bar -->
+            <div id="slerpBar" class="slerp-bar hidden">
+              <div class="slerp-bar-top">
+                <span class="slerp-title" id="slerpLabel">SLERP Geodesic Trajectory</span>
+                <span id="slerpStepInfo" class="mono-pill">t = 0.00</span>
+              </div>
+              <div class="slerp-slider-row">
+                <button type="button" id="btnSlerpPrev" class="icon-step-btn" aria-label="Previous SLERP waypoint">&larr;</button>
+                <input type="range" id="slerpSlider" min="0" max="6" value="0" step="1" aria-label="SLERP Interpolation Parameter t" />
+                <button type="button" id="btnSlerpNext" class="icon-step-btn" aria-label="Next SLERP waypoint">&rarr;</button>
+              </div>
+              <div id="slerpPips" class="slerp-pips"></div>
+            </div>
+          </div>
+
+          <!-- Right: Vocal Segment Inspector + Synchronized F0 & IPA Timeline -->
+          <div class="card inspector-card">
+            <div class="inspector-header">
+              <div>
+                <span class="fp-eyebrow">Selected Vocal Prototype</span>
+                <h3 id="segTitle" class="card-title">Select a Vocal Prototype</h3>
+              </div>
+              <span id="segIdBadge" class="mono-pill">--</span>
+            </div>
+
+            <!-- Metadata Pills -->
+            <div class="pill-row" id="segMetaPills">
+              <span id="segRolePill" class="meta-tag tag-role">Archetype</span>
+              <span id="segGenrePill" class="meta-tag tag-genre">Traditional</span>
+              <span id="segF0Pill" class="meta-tag tag-f0">WORLD F0 r = --</span>
+              <span id="segSylPill" class="meta-tag tag-syl">-- Syllables</span>
+            </div>
+
+            <!-- Original vs Delexicalized Audio Mode Toggle -->
+            <div class="inspector-audio-box">
+              <div class="segmented-control full-width" role="group" aria-label="Segment Audio Resynthesis Mode">
+                <button id="btnModeOrig" class="seg-btn active" type="button">Original Human Vocal</button>
+                <button id="btnModeDelex" class="seg-btn" type="button">Delexicalized (/&#601;/&ndash;/a/ WORLD)</button>
+              </div>
+              <div class="audio-bar-wrap compact">
+                <audio id="audioPlayer" controls preload="metadata"></audio>
+                <span id="segTimeReadout" class="mono-readout">0.00s / 0.00s</span>
+              </div>
+            </div>
+
+            <!-- Synchronized HiDPI F0 + IPA Phoneme/Marker Timeline -->
+            <div class="canvas-panel">
+              <div class="canvas-legend-bar">
+                <div class="legend-items">
+                  <span><i class="swatch sw-h1"></i> H1 Marker (dist=0)</span>
+                  <span><i class="swatch sw-adj"></i> Neighbor (dist=1)</span>
+                  <span><i class="swatch sw-h3"></i> H3 Non-Marker (dist&ge;2)</span>
+                  <span><i class="line-swatch sw-line-full"></i> F0 Pitch (Hz)</span>
+                </div>
+                <span class="canvas-hint">Click timeline to scrub</span>
+              </div>
+              <div class="canvas-stage">
+                <canvas id="timelineCanvas" width="680" height="265" aria-label="Synchronized F0 Contour and Aligned IPA Syllables"></canvas>
+              </div>
+            </div>
+
+            <div class="inspector-note">
+              <strong>Perceptual Grounding:</strong> WORLD neutral-vowel resynthesis replaces time-varying vocal-tract formants with a fixed /&#601;/&ndash;/a/ tube (600, 1400, 2500, 3500&nbsp;Hz) while retaining exact continuous <em>F</em><sub>0</sub>(<em>t</em>), syllable amplitude rhythm, and low-order glottal spectral tilt.
+            </div>
+          </div>
         </div>
-        <div id="abxFeedback" class="abx-feedback"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: Blind Perceptual ABX Listening Lab -->
+    <section id="abx-lab" class="section-block">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow">Section 03 · Psychoacoustic Discrimination Experiment</span>
+            <h2 class="section-title">Blind Perceptual ABX Listening Lab</h2>
+          </div>
+          <p class="section-desc">
+            Test whether macro-prosodic singing style remains human-discriminable after 100% of lexical lyrics and segmental vowel contrasts are neutralized via WORLD /&#601;/&ndash;/a/ resynthesis. Audition stimuli <strong>A</strong>, <strong>B</strong>, and reference <strong>X</strong> (different soloists), then decide whether <strong>X</strong> shares its language with <strong>A</strong> or <strong>B</strong>.
+          </p>
+        </div>
+
+        <div class="card abx-lab-card">
+          <!-- Top Bar: Trial Counter, Filter, & Accuracy vs 50% Chance Meter -->
+          <div class="abx-top-grid">
+            <div class="abx-trial-meta">
+              <div class="abx-badge-row">
+                <span id="abxTrialBadge" class="iso-badge">Trial #1</span>
+                <span id="abxTrialId" class="mono-pill">ABX_001</span>
+                <span id="abxPoolInfo" class="subtle-pill">Delexicalized Only · Artist-Disjoint</span>
+              </div>
+              <p id="abxPrompt" class="abx-instruction">
+                All three clips are WORLD-delexicalized (/&#601;/&ndash;/a/). Listen to <strong>A</strong>, <strong>B</strong>, and <strong>X</strong>, then judge which clip matches the language of <strong>X</strong>.
+              </p>
+            </div>
+
+            <!-- Live Session Score & 50% Chance Reference Bar -->
+            <div class="abx-score-panel">
+              <div class="score-top-row">
+                <span class="score-label">Live Session Score</span>
+                <strong id="abxScore" class="score-readout">0 / 0 (—%)</strong>
+              </div>
+              <div class="chance-bar-track" title="Session accuracy relative to 50% random guessing baseline">
+                <div id="abxAccuracyFill" class="chance-bar-fill" style="width: 0%"></div>
+                <div class="chance-marker" style="left: 50%">
+                  <span class="chance-label">50% Chance</span>
+                </div>
+              </div>
+              <div class="score-actions-row">
+                <span id="abxChanceDelta" class="chance-delta">Complete a trial to measure vs. 50% chance</span>
+                <div class="abx-filter-wrap">
+                  <select id="abxFilterSelect" class="clean-select compact-select" aria-label="Filter ABX trial contrast type">
+                    <option value="all">All Contrasts</option>
+                    <option value="within">Same Family Only</option>
+                    <option value="cross">Cross-Family Only</option>
+                  </select>
+                  <button id="btnNextAbx" class="secondary-btn" type="button">New Trial &rarr;</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Large Clear Stimulus Audition Buttons -->
+          <div class="abx-stimuli-grid" role="group" aria-label="ABX Audio Stimuli">
+            <button id="btnPlayA" class="stimulus-card" type="button" data-stim="A">
+              <div class="stim-header">
+                <span class="stim-letter">A</span>
+                <span class="stim-heard-tag" id="heardTagA">Unplayed</span>
+              </div>
+              <div class="stim-play-row">
+                <span class="stim-icon" id="stimIconA">&#9654;</span>
+                <strong class="stim-action" id="stimTextA">Play Stimulus A</strong>
+              </div>
+              <span class="stim-sub">Candidate Language 1 (Delexicalized)</span>
+            </button>
+
+            <button id="btnPlayB" class="stimulus-card" type="button" data-stim="B">
+              <div class="stim-header">
+                <span class="stim-letter">B</span>
+                <span class="stim-heard-tag" id="heardTagB">Unplayed</span>
+              </div>
+              <div class="stim-play-row">
+                <span class="stim-icon" id="stimIconB">&#9654;</span>
+                <strong class="stim-action" id="stimTextB">Play Stimulus B</strong>
+              </div>
+              <span class="stim-sub">Candidate Language 2 (Delexicalized)</span>
+            </button>
+
+            <button id="btnPlayX" class="stimulus-card stimulus-probe" type="button" data-stim="X">
+              <div class="stim-header">
+                <span class="stim-letter letter-x">X</span>
+                <span class="stim-heard-tag" id="heardTagX">Unplayed</span>
+              </div>
+              <div class="stim-play-row">
+                <span class="stim-icon" id="stimIconX">&#9654;</span>
+                <strong class="stim-action" id="stimTextX">Play Probe X</strong>
+              </div>
+              <span class="stim-sub">Target Reference (Different Soloist)</span>
+            </button>
+          </div>
+
+          <!-- Decision Row -->
+          <div class="abx-decision-row">
+            <button id="btnGuessA" class="decision-btn" type="button">
+              <span class="decision-main">Probe X matches Stimulus A</span>
+              <span class="decision-sub">Same language as A</span>
+            </button>
+            <button id="btnGuessB" class="decision-btn" type="button">
+              <span class="decision-main">Probe X matches Stimulus B</span>
+              <span class="decision-sub">Same language as B</span>
+            </button>
+          </div>
+
+          <!-- Rich Post-Answer Reveal & Explanation -->
+          <div id="abxFeedback" class="abx-feedback-box" aria-live="polite">
+            <span class="feedback-placeholder">Audition A, B, and X above, then lock in your decision to reveal the hidden languages and phylogenetic relationship.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: Empirical Findings & Publication Figures Gallery -->
+    <section id="findings" class="section-block">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow">Section 04 · Statistical Proofs &amp; Publication Figures</span>
+            <h2 class="section-title">Three-Level Hypothesis (H1 &rarr; H2 &rarr; H3) Empirical Findings</h2>
+          </div>
+          <p class="section-desc">
+            Click any publication figure to open a high-resolution inspection view with detailed statistical methodology and takeaways.
+          </p>
+        </div>
+
+        <div class="figures-grid">
+          <figure class="card fig-card" data-fig-idx="0" tabindex="0" role="button" aria-label="Zoom Figure 1: H1 Speech-to-Singing Retention Hierarchy">
+            <div class="fig-head">
+              <span class="step-tag step-h1">H1 Micro · Retention Law</span>
+              <span class="zoom-pill">&#10530; Click to Zoom</span>
+            </div>
+            <div class="fig-img-wrap">
+              <img src="assets/figures/h1_retention_forest.png" alt="H1 Speech-to-Singing Retention Ratio Forest Plot" loading="lazy" />
+            </div>
+            <figcaption>
+              <strong>Three-Tier Speech-to-Singing Retention Hierarchy:</strong> Comparing within-song singing contrasts against matched FLEURS speech utterances reveals 10 preserved vocal-tract channels (vowel height <em>F</em><sub>1</sub> <em>R</em> = 1.11), 7 rhythm-attenuated channels (syllable duration <em>R</em> = 0.24), and 2 melody-reversed channels (directed pitch slope <em>R</em> = &minus;0.81).
+            </figcaption>
+          </figure>
+
+          <figure class="card fig-card" data-fig-idx="1" tabindex="0" role="button" aria-label="Zoom Figure 2: H1 Cross-Linguistic LMM Articulatory Realizations">
+            <div class="fig-head">
+              <span class="step-tag step-h1">H1 Micro · 61/285 FDR Cells</span>
+              <span class="zoom-pill">&#10530; Click to Zoom</span>
+            </div>
+            <div class="fig-img-wrap">
+              <img src="assets/figures/h1_lmm_heatmap.png" alt="H1 Per-Language Standardized LMM Marker Effects Heatmap" loading="lazy" />
+            </div>
+            <figcaption>
+              <strong>Language-Specific Articulatory Signatures in Song:</strong> Hierarchical LMMs controlling for pitch, tempo, phrase position, gender, and recording era confirm canonical acoustic-phonetic shifts: Arabic pharyngeals (+<em>F</em><sub>1</sub> / &minus;<em>F</em><sub>2</sub>), Turkish &amp; Vietnamese back unrounded vowels (&minus;<em>F</em><sub>1</sub>), French uvulars/nasals (&minus;<em>F</em><sub>2</sub>), and Finnish phonemic quantity (+duration).
+            </figcaption>
+          </figure>
+
+          <figure class="card fig-card" data-fig-idx="2" tabindex="0" role="button" aria-label="Zoom Figure 3: H2 Counterfactual Marker Neutralization">
+            <div class="fig-head">
+              <span class="step-tag step-h2">H2 Meso · Causal Attribution</span>
+              <span class="zoom-pill">&#10530; Click to Zoom</span>
+            </div>
+            <div class="fig-img-wrap">
+              <img src="assets/figures/h2_counterfactual_ablation.png" alt="H2 Four-Condition Counterfactual Marker Neutralization" loading="lazy" />
+            </div>
+            <figcaption>
+              <strong>Counterfactual Marker Neutralization:</strong> Under within-song CMN debiasing and artist-disjoint 5-fold CV, neutralizing true H1 markers reduces cross-linguistic accuracy from 34.57% to 25.61% (10,000-permutation excess attribution +4.06% over matched random syllable ablation, <em>p</em> = 0.0466) and yields a 10.2&times; larger RBF MMD&sup2; drop (&minus;20.4% vs. &minus;2.0%).
+            </figcaption>
+          </figure>
+
+          <figure class="card fig-card" data-fig-idx="3" tabindex="0" role="button" aria-label="Zoom Figure 4: H3 Phylogenetic vs Geographic Areal MRM">
+            <div class="fig-head">
+              <span class="step-tag step-h3">H3 Macro · Areal Autonomy</span>
+              <span class="zoom-pill">&#10530; Click to Zoom</span>
+            </div>
+            <div class="fig-img-wrap">
+              <img src="assets/figures/h3_phylo_areal_mrm.png" alt="H3 Phylogenetic vs Geographic Distance MRM" loading="lazy" />
+            </div>
+            <figcaption>
+              <strong>Phylogenetic Decoupling &amp; Geographic Contact:</strong> Restricting strictly to coarticulatory-buffered non-marker syllables (<code>dist &ge; 2</code>) retains 27.6% language separability (4.13&times; chance). Multiple Regression on Distance Matrices shows vocal style decouples from language-family phylogeny (<em>p</em> = 0.29) while tracking geographic proximity (&beta; = 0.31, <em>p</em> = 0.0022).
+            </figcaption>
+          </figure>
+        </div>
       </div>
     </section>
   </main>
 
-  <section class="results-section">
-    <h2>Three-Level Hypothesis (H1 &rarr; H2 &rarr; H3) Empirical Results</h2>
-    <div class="figures-grid">
-      <figure class="fig-card">
-        <img src="assets/figures/h1_retention_forest.png" alt="H1 Speech-to-Singing Retention Ratio Forest Plot" loading="lazy" />
-        <figcaption><strong>H1 Retention Hierarchy:</strong> Vocal-tract formants &amp; spectral envelope are preserved (F1 R = 1.11), rhythm-constrained duration is attenuated (R = 0.24), and melody reverses directed pitch slope (R = -0.81).</figcaption>
-      </figure>
-      <figure class="fig-card">
-        <img src="assets/figures/h1_lmm_heatmap.png" alt="H1 Per-Language Standardized LMM Marker Effects" loading="lazy" />
-        <figcaption><strong>H1 Typological Realizations (61/285 FDR Cells):</strong> Arabic pharyngeals (+F1/-F2), Turkish/Vietnamese back unrounded (-F1), French uvular/nasals (-F2), Finnish vowel/geminate length (+duration).</figcaption>
-      </figure>
-      <figure class="fig-card">
-        <img src="assets/figures/h2_counterfactual_ablation.png" alt="H2 4-Condition Counterfactual Marker Neutralization" loading="lazy" />
-        <figcaption><strong>H2 Counterfactual Neutralization:</strong> Neutralizing H1 markers drops language separability significantly beyond matched random non-marker ablation (p = 0.0466; 10.2&times; larger RBF MMD&sup2; reduction).</figcaption>
-      </figure>
-      <figure class="fig-card">
-        <img src="assets/figures/h3_phylo_areal_mrm.png" alt="H3 Phylogenetic vs Geographic Distance MRM" loading="lazy" />
-        <figcaption><strong>H3 Areal Conventionalization:</strong> Removing markers (dist &ge; 2) decouples singing style from language-family phylogeny (p = 0.29) while retaining strong geographic/cultural contact (&beta; = 0.31, p = 0.0022).</figcaption>
-      </figure>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Vocal Music under Phoneme-Conditional Analysis</strong>
+        <p>IEEE/ACM Transactions on Audio, Speech, and Language Processing (TASLPRO) · Interactive Research Companion</p>
+      </div>
+      <div class="footer-meta">
+        <span>Artist-Disjoint 5-Fold CV · 0% Synthetic Corpus · WORLD Neutral-Vowel &amp; Generative Synthesis</span>
+      </div>
     </div>
-  </section>
+  </footer>
+
+  <!-- Click-to-Zoom Lightbox Modal for Publication Figures -->
+  <div id="figureModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalFigTitle">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div>
+          <span id="modalFigTag" class="step-tag step-h1">H1 Micro</span>
+          <h3 id="modalFigTitle" class="modal-title">Publication Figure</h3>
+        </div>
+        <div class="modal-controls">
+          <button type="button" id="btnModalPrev" class="icon-step-btn" aria-label="Previous Figure">&larr;</button>
+          <button type="button" id="btnModalNext" class="icon-step-btn" aria-label="Next Figure">&rarr;</button>
+          <button type="button" id="btnModalClose" class="modal-close-btn" aria-label="Close Lightbox">&times;</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <img id="modalFigImg" src="" alt="" />
+      </div>
+      <p id="modalFigCaption" class="modal-caption"></p>
+    </div>
+  </div>
 
   <script src="app.js"></script>
 </body>

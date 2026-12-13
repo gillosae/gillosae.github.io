@@ -1,38 +1,1725 @@
-/* Interactive 2D Vocal Explorer + Synchronized Phoneme/Marker/F0 Canvas + Blind ABX Probe */
+/* ==========================================================================
+   IEEE TASLPRO Research Companion — Interactive Audio & HiDPI Visualization
+   Modules:
+     1. Dynamic Corpus Metrics & Sticky Nav Observer
+     2. Canonical Average Song Studio (15 Langs, 4-Mode Audio, 3-Track HiDPI Canvas,
+        Acoustic Fingerprint & Diverging H1 Effects Chart)
+     3. 2D Vocal Embedding Explorer (UMAP/PCA, Hover Tooltip, SLERP Geodesics)
+        + Synchronized HiDPI F0 & IPA Phoneme/Marker Timeline
+     4. Blind Perceptual ABX Listening Lab (Live Accuracy vs 50% Chance)
+     5. Publication Figures Lightbox Modal
+   ========================================================================== */
 
+"use strict";
+
+/* High-contrast editorial palette for 15 languages (legible on light & dark) */
 const LANG_COLORS = {
-  ara: "#f59e0b", eng: "#3b82f6", swe: "#60a5fa", fra: "#ec4899", spa: "#f43f5e",
-  hin: "#a855f7", cmn: "#ef4444", yue: "#fb7185", vie: "#14b8a6", jpn: "#eab308",
-  kor: "#22c55e", tur: "#f97316", aze: "#fb923c", fin: "#38bdf8", hun: "#818cf8"
+  ara: "#d97706",
+  aze: "#ea580c",
+  cmn: "#dc2626",
+  eng: "#2563eb",
+  fin: "#0284c7",
+  fra: "#db2777",
+  hin: "#7c3aed",
+  hun: "#4f46e5",
+  jpn: "#b45309",
+  kor: "#16a34a",
+  spa: "#e11d48",
+  swe: "#0369a1",
+  tur: "#c2410c",
+  vie: "#0d9488",
+  yue: "#be123c"
 };
 
 const LANG_NAMES = {
-  ara: "Arabic", aze: "Azerbaijani", cmn: "Mandarin", eng: "English", fin: "Finnish",
-  fra: "French", hin: "Hindi", hun: "Hungarian", jpn: "Japanese", kor: "Korean",
-  spa: "Spanish", swe: "Swedish", tur: "Turkish", vie: "Vietnamese", yue: "Cantonese"
+  ara: "Arabic",
+  aze: "Azerbaijani",
+  cmn: "Mandarin",
+  eng: "English",
+  fin: "Finnish",
+  fra: "French",
+  hin: "Hindi",
+  hun: "Hungarian",
+  jpn: "Japanese",
+  kor: "Korean",
+  spa: "Spanish",
+  swe: "Swedish",
+  tur: "Turkish",
+  vie: "Vietnamese",
+  yue: "Cantonese"
 };
 
+/* Empirical fallback reference table (used if average_songs_manifest.json is still building
+   or to enrich display labels/IPA descriptions) */
+const EMPIRICAL_LANG_REF = {
+  ara: {
+    lang_family: "Afroasiatic",
+    regime: "Type A · Articulatory",
+    primary_marker_type: "Pharyngeals & Emphatics",
+    marker_ipa: "/ʕ ħ tˤ dˤ sˤ zˤ/",
+    marker_rate: 0.168,
+    npvi: 47.8,
+    melisma_rate: 0.184,
+    n_songs: 23,
+    baseline: { f1: 545, f2: 1490, f3: 2560, spectral_tilt: -11.4, h1_h2: 4.2, hnr: 17.8, duration_sec: 0.295 },
+    top_h1_effects: [
+      { feature: "feat_mfcc_5", beta: 0.490, q_fdr: 0.0001 },
+      { feature: "feat_f1", beta: 0.477, q_fdr: 2.94e-12 },
+      { feature: "feat_f2", beta: -0.326, q_fdr: 4.55e-5 },
+      { feature: "feat_mfcc_3", beta: -0.310, q_fdr: 0.0012 }
+    ]
+  },
+  aze: {
+    lang_family: "Turkic",
+    regime: "Type A · Articulatory",
+    primary_marker_type: "Back Unrounded & Uvulars",
+    marker_ipa: "/ɯ æ q ɣ χ/",
+    marker_rate: 0.153,
+    npvi: 44.1,
+    melisma_rate: 0.192,
+    n_songs: 21,
+    baseline: { f1: 510, f2: 1540, f3: 2580, spectral_tilt: -11.8, h1_h2: 3.9, hnr: 18.1, duration_sec: 0.285 },
+    top_h1_effects: [
+      { feature: "feat_cpp", beta: -0.189, q_fdr: 0.082 },
+      { feature: "feat_mfcc_4", beta: 0.187, q_fdr: 0.018 },
+      { feature: "feat_duration", beta: -0.180, q_fdr: 0.095 },
+      { feature: "feat_mfcc_6", beta: -0.172, q_fdr: 0.110 }
+    ]
+  },
+  cmn: {
+    lang_family: "Sino-Tibetan",
+    regime: "Type A+T · Retroflex + 4 Tones",
+    primary_marker_type: "Retroflex Sibilants & Lexical Tones",
+    marker_ipa: "/ʈʂ ʈʂʰ ʂ ɻ/ + T1–T4",
+    marker_rate: 0.343,
+    npvi: 42.6,
+    melisma_rate: 0.148,
+    n_songs: 17,
+    baseline: { f1: 525, f2: 1590, f3: 2630, spectral_tilt: -12.1, h1_h2: 4.6, hnr: 18.9, duration_sec: 0.315 },
+    top_h1_effects: [
+      { feature: "feat_hnr", beta: -0.290, q_fdr: 0.004 },
+      { feature: "feat_f0_slope", beta: -0.261, q_fdr: 0.009 },
+      { feature: "feat_cpp", beta: -0.236, q_fdr: 0.019 },
+      { feature: "feat_spectral_centroid", beta: 0.188, q_fdr: 0.075 }
+    ]
+  },
+  eng: {
+    lang_family: "IE (Germanic)",
+    regime: "Type A · Articulatory",
+    primary_marker_type: "Reduced Schwa & Rhotics",
+    marker_ipa: "/ə ɹ ɚ ɝ/",
+    marker_rate: 0.271,
+    npvi: 53.4,
+    melisma_rate: 0.156,
+    n_songs: 21,
+    baseline: { f1: 520, f2: 1550, f3: 2510, spectral_tilt: -11.9, h1_h2: 4.5, hnr: 18.4, duration_sec: 0.290 },
+    top_h1_effects: [
+      { feature: "feat_f1", beta: -0.185, q_fdr: 0.014 },
+      { feature: "feat_spectral_tilt", beta: -0.156, q_fdr: 0.032 },
+      { feature: "feat_mfcc_1", beta: 0.147, q_fdr: 0.041 },
+      { feature: "feat_spectral_centroid", beta: -0.142, q_fdr: 0.068 }
+    ]
+  },
+  fin: {
+    lang_family: "Uralic",
+    regime: "Type A · Quantity & Rounded",
+    primary_marker_type: "Phonemic Quantity & Front Rounded",
+    marker_ipa: "/Vː Cː y ø/",
+    marker_rate: 0.240,
+    npvi: 49.5,
+    melisma_rate: 0.128,
+    n_songs: 21,
+    baseline: { f1: 500, f2: 1520, f3: 2540, spectral_tilt: -12.4, h1_h2: 4.8, hnr: 19.1, duration_sec: 0.275 },
+    top_h1_effects: [
+      { feature: "feat_duration", beta: 0.254, q_fdr: 2.90e-5 },
+      { feature: "feat_spectral_tilt", beta: 0.177, q_fdr: 0.012 },
+      { feature: "feat_mfcc_1", beta: -0.163, q_fdr: 0.021 },
+      { feature: "feat_melisma_count", beta: 0.160, q_fdr: 0.027 }
+    ]
+  },
+  fra: {
+    lang_family: "IE (Romance)",
+    regime: "Type A · Articulatory",
+    primary_marker_type: "Nasal Vowels & Uvular Rhotic",
+    marker_ipa: "/ɛ̃ ɔ̃ ɑ̃ œ̃ ʁ/",
+    marker_rate: 0.327,
+    npvi: 43.8,
+    melisma_rate: 0.135,
+    n_songs: 22,
+    baseline: { f1: 515, f2: 1560, f3: 2575, spectral_tilt: -12.0, h1_h2: 4.4, hnr: 18.6, duration_sec: 0.280 },
+    top_h1_effects: [
+      { feature: "feat_f2", beta: -0.412, q_fdr: 4.60e-12 },
+      { feature: "feat_mfcc_3", beta: -0.290, q_fdr: 0.0002 },
+      { feature: "feat_mfcc_4", beta: -0.273, q_fdr: 0.0004 },
+      { feature: "feat_spectral_tilt", beta: -0.218, q_fdr: 8.89e-5 }
+    ]
+  },
+  hin: {
+    lang_family: "IE (Indo-Aryan)",
+    regime: "Type A · Retroflex & Breathy",
+    primary_marker_type: "Retroflex & Murmured Stops",
+    marker_ipa: "/ʈ ɖ ɽ bʱ dʱ ɡʱ/",
+    marker_rate: 0.023,
+    npvi: 45.2,
+    melisma_rate: 0.210,
+    n_songs: 13,
+    baseline: { f1: 530, f2: 1570, f3: 2590, spectral_tilt: -11.6, h1_h2: 5.1, hnr: 18.7, duration_sec: 0.300 },
+    top_h1_effects: [
+      { feature: "feat_f0_slope", beta: -0.384, q_fdr: 0.091 },
+      { feature: "feat_f1", beta: -0.329, q_fdr: 0.115 },
+      { feature: "feat_mfcc_2", beta: -0.273, q_fdr: 0.140 },
+      { feature: "feat_mfcc_5", beta: 0.234, q_fdr: 0.180 }
+    ]
+  },
+  hun: {
+    lang_family: "Uralic",
+    regime: "Type A · Palatal & Quantity",
+    primary_marker_type: "Palatal Stops, Length & Front Rounded",
+    marker_ipa: "/c ɟ ɲ Vː y ø/",
+    marker_rate: 0.315,
+    npvi: 48.9,
+    melisma_rate: 0.141,
+    n_songs: 15,
+    baseline: { f1: 508, f2: 1545, f3: 2565, spectral_tilt: -12.2, h1_h2: 4.3, hnr: 18.5, duration_sec: 0.282 },
+    top_h1_effects: [
+      { feature: "feat_mfcc_3", beta: 0.394, q_fdr: 0.0003 },
+      { feature: "feat_f2", beta: 0.371, q_fdr: 0.0006 },
+      { feature: "feat_melisma_count", beta: 0.299, q_fdr: 0.0045 },
+      { feature: "feat_mfcc_4", beta: 0.270, q_fdr: 0.0088 }
+    ]
+  },
+  jpn: {
+    lang_family: "Japonic",
+    regime: "Type A · Moraic Nasal & Geminate",
+    primary_marker_type: "Moraic Nasal, Geminates & /ɸ/",
+    marker_ipa: "/ɴ Cː ɸ ɯ/",
+    marker_rate: 0.049,
+    npvi: 39.4,
+    melisma_rate: 0.132,
+    n_songs: 14,
+    baseline: { f1: 512, f2: 1580, f3: 2620, spectral_tilt: -12.3, h1_h2: 4.7, hnr: 19.0, duration_sec: 0.270 },
+    top_h1_effects: [
+      { feature: "feat_duration", beta: 0.482, q_fdr: 0.0024 },
+      { feature: "feat_melisma_count", beta: 0.246, q_fdr: 0.088 },
+      { feature: "feat_f1", beta: -0.217, q_fdr: 0.112 },
+      { feature: "feat_hnr", beta: 0.189, q_fdr: 0.145 }
+    ]
+  },
+  kor: {
+    lang_family: "Koreanic",
+    regime: "Type A · Tripartite Laryngeal",
+    primary_marker_type: "Fortis & Aspirated Obstruents",
+    marker_ipa: "/k͈ t͈ p͈ s͈ kʰ tʰ pʰ/",
+    marker_rate: 0.135,
+    npvi: 43.1,
+    melisma_rate: 0.149,
+    n_songs: 12,
+    baseline: { f1: 518, f2: 1565, f3: 2605, spectral_tilt: -11.9, h1_h2: 4.9, hnr: 18.3, duration_sec: 0.288 },
+    top_h1_effects: [
+      { feature: "feat_spectral_centroid", beta: 0.224, q_fdr: 0.064 },
+      { feature: "feat_cpp", beta: -0.151, q_fdr: 0.120 },
+      { feature: "feat_f3", beta: -0.116, q_fdr: 0.195 },
+      { feature: "feat_delta_f0", beta: -0.113, q_fdr: 0.210 }
+    ]
+  },
+  spa: {
+    lang_family: "IE (Romance)",
+    regime: "Type A · Trill & Spirants",
+    primary_marker_type: "Alveolar Trill, /ɲ/ & Spirants",
+    marker_ipa: "/r ɲ β ð ɣ/",
+    marker_rate: 0.173,
+    npvi: 41.2,
+    melisma_rate: 0.152,
+    n_songs: 22,
+    baseline: { f1: 528, f2: 1575, f3: 2585, spectral_tilt: -11.5, h1_h2: 4.1, hnr: 18.8, duration_sec: 0.276 },
+    top_h1_effects: [
+      { feature: "feat_f0_slope", beta: 0.232, q_fdr: 0.016 },
+      { feature: "feat_f0_range", beta: 0.175, q_fdr: 0.069 },
+      { feature: "feat_melisma_count", beta: 0.145, q_fdr: 0.105 },
+      { feature: "feat_f1", beta: -0.130, q_fdr: 0.130 }
+    ]
+  },
+  swe: {
+    lang_family: "IE (Germanic)",
+    regime: "Type A · Sje-Fricative & Length",
+    primary_marker_type: "Sje-Sound /ɧ/ & Long Vowels",
+    marker_ipa: "/ɧ ʂ Vː/",
+    marker_rate: 0.328,
+    npvi: 50.8,
+    melisma_rate: 0.138,
+    n_songs: 21,
+    baseline: { f1: 504, f2: 1535, f3: 2555, spectral_tilt: -12.1, h1_h2: 4.6, hnr: 18.9, duration_sec: 0.292 },
+    top_h1_effects: [
+      { feature: "feat_mfcc_6", beta: 0.218, q_fdr: 0.008 },
+      { feature: "feat_mfcc_2", beta: 0.216, q_fdr: 0.009 },
+      { feature: "feat_f3", beta: 0.189, q_fdr: 0.022 },
+      { feature: "feat_mfcc_4", beta: -0.167, q_fdr: 0.038 }
+    ]
+  },
+  tur: {
+    lang_family: "Turkic",
+    regime: "Type A · Vowel Harmony",
+    primary_marker_type: "Back Unrounded & Front Rounded",
+    marker_ipa: "/ɯ y ø/",
+    marker_rate: 0.178,
+    npvi: 44.6,
+    melisma_rate: 0.176,
+    n_songs: 22,
+    baseline: { f1: 506, f2: 1530, f3: 2570, spectral_tilt: -11.7, h1_h2: 4.0, hnr: 18.2, duration_sec: 0.284 },
+    top_h1_effects: [
+      { feature: "feat_mfcc_4", beta: 0.645, q_fdr: 5.78e-22 },
+      { feature: "feat_f1", beta: -0.572, q_fdr: 3.62e-12 },
+      { feature: "feat_mfcc_6", beta: -0.330, q_fdr: 0.0001 },
+      { feature: "feat_f3", beta: -0.324, q_fdr: 2.90e-5 }
+    ]
+  },
+  vie: {
+    lang_family: "Austroasiatic",
+    regime: "Type A+T · Implosives + 6 Tones",
+    primary_marker_type: "Implosives, /ɯ ɤ/ & 6 Lexical Tones",
+    marker_ipa: "/ɓ ɗ ɯ ɤ/ + 6 Tones",
+    marker_rate: 0.462,
+    npvi: 43.5,
+    melisma_rate: 0.164,
+    n_songs: 40,
+    baseline: { f1: 516, f2: 1570, f3: 2615, spectral_tilt: -12.0, h1_h2: 4.5, hnr: 18.5, duration_sec: 0.304 },
+    top_h1_effects: [
+      { feature: "feat_f1", beta: -0.192, q_fdr: 1.90e-5 },
+      { feature: "feat_f0_range", beta: 0.171, q_fdr: 0.0018 },
+      { feature: "feat_mfcc_6", beta: -0.130, q_fdr: 0.019 },
+      { feature: "feat_cpp", beta: -0.110, q_fdr: 0.042 }
+    ]
+  },
+  yue: {
+    lang_family: "Sino-Tibetan",
+    regime: "Type A+T · Checked Codas + 6 Tones",
+    primary_marker_type: "Checked Codas /p̚ t̚ k̚/ & 6 Tones",
+    marker_ipa: "/p̚ t̚ k̚ kʷ/ + T1–T6",
+    marker_rate: 0.527,
+    npvi: 44.8,
+    melisma_rate: 0.142,
+    n_songs: 11,
+    baseline: { f1: 524, f2: 1585, f3: 2625, spectral_tilt: -12.2, h1_h2: 4.4, hnr: 18.6, duration_sec: 0.308 },
+    top_h1_effects: [
+      { feature: "feat_spectral_tilt", beta: -0.337, q_fdr: 8.89e-5 },
+      { feature: "feat_spectral_centroid", beta: -0.313, q_fdr: 0.0004 },
+      { feature: "feat_mfcc_1", beta: 0.293, q_fdr: 0.0011 },
+      { feature: "feat_f2", beta: -0.167, q_fdr: 0.084 }
+    ]
+  }
+};
+
+const FEATURE_LABELS = {
+  feat_f1: "F1 Vowel Height",
+  f1: "F1 Vowel Height",
+  feat_f2: "F2 Tongue Back",
+  f2: "F2 Tongue Back",
+  feat_f3: "F3 Cavity/Lip",
+  f3: "F3 Cavity/Lip",
+  feat_duration: "Syllable Duration",
+  duration: "Syllable Duration",
+  feat_f0_range: "F0 Excursion",
+  f0_range: "F0 Excursion",
+  feat_f0_slope: "F0 Pitch Slope",
+  f0_slope: "F0 Pitch Slope",
+  feat_delta_f0: "ΔF0 Pitch Step",
+  delta_f0: "ΔF0 Pitch Step",
+  feat_melisma_count: "Melisma Count",
+  melisma_count: "Melisma Count",
+  feat_spectral_tilt: "Spectral Tilt",
+  spectral_tilt: "Spectral Tilt",
+  feat_spectral_centroid: "Spectral Centroid",
+  spectral_centroid: "Spectral Centroid",
+  feat_h1_h2: "H1*−H2* Tilt",
+  h1_h2: "H1*−H2* Tilt",
+  feat_hnr: "HNR Periodicity",
+  hnr: "HNR Periodicity",
+  feat_cpp: "CPPS Prominence",
+  cpp: "CPPS Prominence",
+  feat_mfcc_1: "MFCC 1",
+  feat_mfcc_2: "MFCC 2",
+  feat_mfcc_3: "MFCC 3",
+  feat_mfcc_4: "MFCC 4",
+  feat_mfcc_5: "MFCC 5",
+  feat_mfcc_6: "MFCC 6"
+};
+
+/* ==========================================================================
+   Global State
+   ========================================================================== */
+
 let demoBundle = null;
+let avgManifest = null;
+let avgEntriesByLang = {};
+let avgManifestLoaded = false;
 let abxManifest = null;
+
+/* Section 1 — Canonical Average Song state */
+let selectedAvgLang = "ara";
+let avgAudioMode = "full"; // "full" | "h3_only" | "medoid_orig" | "medoid_delex"
+const avgAudioPlayer = document.getElementById("avgAudioPlayer");
+
+/* Section 2 — 2D Explorer & Segment Inspector state */
 let currentProj = "umap";
+let activeLangFilter = ""; // "" means All 15 Languages
 let activeSlerpPath = null;
+let activeSlerpStepIdx = 0;
 let selectedSeg = null;
-let audioMode = "orig"; // "orig" | "delex"
+let hoveredMapItem = null;
+let segAudioMode = "orig"; // "orig" | "delex"
+const audioPlayer = document.getElementById("audioPlayer");
+
+/* Section 3 — Blind Perceptual ABX Lab state */
 let abxTrial = null;
+let abxTrialSerial = 0;
+let abxFilterMode = "all"; // "all" | "within" | "cross"
 let abxCorrectCount = 0;
 let abxTotalCount = 0;
 let abxAnswered = false;
+let abxPlayingStim = null; // "A" | "B" | "X" | null
+let abxHeardSet = new Set();
 const abxAudio = new Audio();
 
+/* Canvas elements */
+const avgCanvas = document.getElementById("avgSongCanvas");
+const avgCtx = avgCanvas.getContext("2d");
 const mapCanvas = document.getElementById("mapCanvas");
 const mapCtx = mapCanvas.getContext("2d");
 const tlCanvas = document.getElementById("timelineCanvas");
 const tlCtx = tlCanvas.getContext("2d");
-const audioPlayer = document.getElementById("audioPlayer");
+
+/* Logical CSS dimensions maintained by HiDPI resizer */
+const canvasSizes = {
+  avg: { w: 760, h: 370 },
+  map: { w: 680, h: 460 },
+  tl: { w: 680, h: 265 }
+};
+
+/* ==========================================================================
+   Asset URL & Resilient Dual-Extension (.mp3 <-> .wav) Audio Engine
+   ========================================================================== */
 
 function colorForLang(lg) {
-  return LANG_COLORS[lg] || "#38bdf8";
+  return LANG_COLORS[lg] || "#2563eb";
 }
+
+/**
+ * Strictly normalize any asset path to a 100% relative `assets/...` path
+ * (never root-anchored, never double-prefixed).
+ */
+function toAssetUrl(rawPath) {
+  if (!rawPath) return "";
+  let cleaned = String(rawPath).trim().replace(/^\/+/, "");
+  if (cleaned.startsWith("assets/")) {
+    return cleaned;
+  }
+  return `assets/${cleaned}`;
+}
+
+function swapAudioExtension(url) {
+  if (!url) return "";
+  if (/\.mp3(\?.*)?$/i.test(url)) {
+    return url.replace(/\.mp3(\?.*)?$/i, ".wav$1");
+  }
+  if (/\.wav(\?.*)?$/i.test(url)) {
+    return url.replace(/\.wav(\?.*)?$/i, ".mp3$1");
+  }
+  return "";
+}
+
+/**
+ * Pick the best relative path among manifest candidates (preferring mp3 when
+ * explicit mp3 fields are present, with automatic onerror .mp3 <-> .wav swap).
+ */
+function pickAudioCandidate(mp3Field, defaultField, fallbackField) {
+  return mp3Field || defaultField || fallbackField || "";
+}
+
+/**
+ * Attach automatic `.mp3` <-> `.wav` error-recovery & playhead restoration to an audio element.
+ */
+function attachResilientAudioHandlers(player, onUpdateCallback) {
+  player._pendingSeek = null;
+  player._pendingPlay = false;
+  player._fallbackAttempted = false;
+
+  player.addEventListener("loadedmetadata", () => {
+    if (typeof player._pendingSeek === "number" && player._pendingSeek > 0) {
+      const maxT = Number.isFinite(player.duration) ? Math.max(0, player.duration - 0.05) : player._pendingSeek;
+      player.currentTime = Math.min(player._pendingSeek, maxT);
+      player._pendingSeek = null;
+    }
+    if (player._pendingPlay) {
+      player._pendingPlay = false;
+      player.play().catch(() => {});
+    }
+    if (onUpdateCallback) onUpdateCallback();
+  });
+
+  player.addEventListener("error", () => {
+    if (player._fallbackAttempted) return;
+    const currentAttr = player.getAttribute("src") || "";
+    const altUrl = swapAudioExtension(currentAttr);
+    if (!altUrl || altUrl === currentAttr) return;
+    player._fallbackAttempted = true;
+    player.setAttribute("src", altUrl);
+    player.load();
+  });
+}
+
+function setAudioSourceWithFallback(player, rawRelPath, { preserveTime = false, seekTime = 0, autoPlay = false } = {}) {
+  if (!rawRelPath) return;
+  const targetUrl = toAssetUrl(rawRelPath);
+  const desiredTime = preserveTime ? (player.currentTime || 0) : seekTime;
+
+  player._fallbackAttempted = false;
+  player._pendingSeek = desiredTime > 0.01 ? desiredTime : null;
+  player._pendingPlay = Boolean(autoPlay);
+
+  player.setAttribute("src", targetUrl);
+  player.load();
+}
+
+/* Pause other players when any one starts playing */
+function coordinateExclusivePlayback(activePlayer) {
+  [avgAudioPlayer, audioPlayer, abxAudio].forEach(p => {
+    if (p !== activePlayer && !p.paused) {
+      p.pause();
+    }
+  });
+}
+
+avgAudioPlayer.addEventListener("play", () => coordinateExclusivePlayback(avgAudioPlayer));
+audioPlayer.addEventListener("play", () => coordinateExclusivePlayback(audioPlayer));
+abxAudio.addEventListener("play", () => coordinateExclusivePlayback(abxAudio));
+
+attachResilientAudioHandlers(avgAudioPlayer, () => {
+  updateAvgTimeReadout();
+  drawAvgSongCanvas();
+});
+attachResilientAudioHandlers(audioPlayer, () => {
+  updateSegTimeReadout();
+  drawTimeline();
+});
+attachResilientAudioHandlers(abxAudio, null);
+
+/* ==========================================================================
+   Retina HiDPI Canvas Sizing
+   ========================================================================== */
+
+function resizeHiDPICanvas(canvas, ctx, aspect, minH, maxH) {
+  const parent = canvas.parentElement;
+  const cssW = Math.max(300, Math.floor(parent ? parent.clientWidth : canvas.width));
+  const cssH = Math.round(Math.min(maxH, Math.max(minH, cssW * aspect)));
+  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+
+  const targetW = Math.round(cssW * dpr);
+  const targetH = Math.round(cssH * dpr);
+  if (canvas.width !== targetW || canvas.height !== targetH) {
+    canvas.width = targetW;
+    canvas.height = targetH;
+    canvas.style.height = `${cssH}px`;
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { w: cssW, h: cssH };
+}
+
+function refreshAllCanvases() {
+  canvasSizes.avg = resizeHiDPICanvas(avgCanvas, avgCtx, 0.50, 325, 405);
+  canvasSizes.map = resizeHiDPICanvas(mapCanvas, mapCtx, 0.68, 360, 500);
+  canvasSizes.tl = resizeHiDPICanvas(tlCanvas, tlCtx, 0.40, 235, 290);
+  drawAvgSongCanvas();
+  drawMap();
+  drawTimeline();
+}
+
+/* ==========================================================================
+   1. Dynamic Corpus & Metrics Strip
+   ========================================================================== */
+
+function fmtInt(n) {
+  return Number(n).toLocaleString("en-US");
+}
+
+function updateDynamicCorpusMetrics() {
+  let nLangs = 15;
+  let nFamilies = 8;
+  let nSongs = 295;
+  let nArtists = 258;
+  let nSyllables = 16393;
+  let nSegs = 1031;
+  let nProtos = 127;
+  let nSlerp = 10;
+  let meanF0Corr = 0.941;
+
+  const famSet = new Set();
+
+  if (demoBundle) {
+    if (Array.isArray(demoBundle.centroids) && demoBundle.centroids.length) {
+      nLangs = demoBundle.centroids.length;
+      demoBundle.centroids.forEach(c => {
+        if (c.lang_family) famSet.add(c.lang_family);
+      });
+    }
+    if (demoBundle.n_total_segments) nSegs = demoBundle.n_total_segments;
+    if (demoBundle.n_prototypes) nProtos = demoBundle.n_prototypes;
+    else if (Array.isArray(demoBundle.prototypes)) nProtos = demoBundle.prototypes.length;
+    if (Array.isArray(demoBundle.slerp_paths)) nSlerp = demoBundle.slerp_paths.length;
+
+    // Infer unique songs dynamically from background_points segment IDs (`{song_id}__seg{nn}`)
+    if (demoBundle.n_songs) {
+      nSongs = demoBundle.n_songs;
+    } else if (Array.isArray(demoBundle.background_points) && demoBundle.background_points.length) {
+      const songIds = new Set(
+        demoBundle.background_points.map(p => String(p.segment_id || "").split("__seg")[0]).filter(Boolean)
+      );
+      if (songIds.size > 0) nSongs = songIds.size;
+    }
+
+    if (demoBundle.n_artists) nArtists = demoBundle.n_artists;
+
+    const corrs = (demoBundle.prototypes || [])
+      .map(p => Number(p.f0_pitch_corr))
+      .filter(v => Number.isFinite(v) && v > 0);
+    if (corrs.length) {
+      meanF0Corr = corrs.reduce((a, b) => a + b, 0) / corrs.length;
+    }
+  }
+
+  if (avgManifest) {
+    const list = Object.values(avgEntriesByLang);
+    if (list.length) nLangs = list.length;
+    list.forEach(it => {
+      if (it.lang_family) famSet.add(it.lang_family);
+    });
+
+    const manifestSongs =
+      avgManifest.n_songs_source ||
+      avgManifest.n_songs ||
+      avgManifest.total_songs ||
+      list.reduce((acc, it) => acc + (Number(it.raw_n_songs) || 0), 0);
+    if (manifestSongs > nSongs) nSongs = manifestSongs;
+
+    const manifestArtists =
+      avgManifest.n_artists ||
+      avgManifest.total_artists ||
+      list.reduce((acc, it) => acc + (Number(it.n_artists) || 0), 0);
+    if (manifestArtists > 0 && (manifestSongs >= nSongs || !demoBundle?.n_artists)) {
+      nArtists = manifestArtists;
+    }
+
+    const manifestSyl =
+      avgManifest.n_syllables ||
+      avgManifest.total_syllables ||
+      list.reduce((acc, it) => acc + (Number(it.n_syllables) || 0), 0);
+    if (manifestSyl > 0) nSyllables = manifestSyl;
+  }
+
+  if (famSet.size > 0) nFamilies = famSet.size;
+
+  const speechUtts = avgManifest?.n_speech_utterances || demoBundle?.n_speech_utterances || 5250;
+  const speechSyls = avgManifest?.n_speech_syllables || demoBundle?.n_speech_syllables || 225780;
+
+  document.getElementById("metricLangsVal").textContent = `${fmtInt(nLangs)} Languages · ${fmtInt(nFamilies)} Families`;
+  document.getElementById("metricSongsVal").textContent =
+    nArtists > 0 && nSongs <= 600
+      ? `${fmtInt(nSongs)} Solo Songs · ${fmtInt(nArtists)} Artists`
+      : `${fmtInt(nSongs)} Real Vocal Songs`;
+  document.getElementById("metricSongsSub").textContent = `${fmtInt(nSyllables)} Aligned Sung Syllables (0% Synthetic)`;
+  document.getElementById("metricSegsVal").textContent = `${fmtInt(nSegs)} Vocal Segments`;
+  document.getElementById("metricSegsSub").textContent = `${fmtInt(nProtos)} Delexicalized Prototypes · ${fmtInt(nSlerp)} SLERP Geodesics`;
+  document.getElementById("metricSpeechVal").textContent = `${fmtInt(speechUtts)} Speech Utterances`;
+  document.getElementById("metricSpeechSub").textContent = `${fmtInt(speechSyls)} Spoken Syllables · Mean WORLD F0 r = ${meanF0Corr.toFixed(3)}`;
+  document.getElementById("heroCorpusTag").textContent =
+    `${fmtInt(nLangs)} Languages · ${fmtInt(nSongs)} Real Vocal Tracks · ${fmtInt(nSegs)} Breath-Bounded Segments + Generative WORLD Twins`;
+}
+
+/* ==========================================================================
+   2. Flagship Module — Canonical Average Song Normalization & Studio
+   ========================================================================== */
+
+function normalizeRate01(val, fallback) {
+  const num = Number(val);
+  if (!Number.isFinite(num)) return fallback;
+  return num > 1.0 ? num / 100.0 : num;
+}
+
+function starsFromQ(qVal, explicitStars, sigFlag) {
+  if (typeof explicitStars === "string" && explicitStars.trim()) return explicitStars.trim();
+  const q = Number(qVal);
+  if (Number.isFinite(q)) {
+    if (q < 0.001) return "***";
+    if (q < 0.01) return "**";
+    if (q < 0.05) return "*";
+    return "";
+  }
+  if (sigFlag === true) return "*";
+  return "";
+}
+
+function prettyMarkerType(rawType, fallbackTitle) {
+  if (!rawType) return fallbackTitle || "Typological Phoneme Marker";
+  const str = String(rawType).trim();
+  if (str.length <= 3 || str === "type_a" || str === "A" || str === "A+T") {
+    return fallbackTitle || str;
+  }
+  if (str.includes("_") && !str.includes(" ")) {
+    return str
+      .split("_")
+      .map(w => (w ? w[0].toUpperCase() + w.slice(1) : ""))
+      .join(" ");
+  }
+  return str;
+}
+
+/**
+ * Build a deterministic 14-syllable canonical breath-arch + smooth F0/F1/F2 contours
+ * whenever any contour or syllable sub-array is not explicitly serialized in the manifest.
+ */
+function buildAnalyticCanonicalCurves(entry) {
+  const dur = Number(entry.duration_sec) > 1.0 ? Number(entry.duration_sec) : 4.8;
+  const baseF0 = Number(entry.base_f0_hz) > 60 ? Number(entry.base_f0_hz) : 220.0;
+  const baseF1 = Number(entry.baseline.f1) || 520;
+  const baseF2 = Number(entry.baseline.f2) || 1550;
+  const pRate = Math.max(0.02, Math.min(0.75, entry.marker_rate));
+  const npvi = Number(entry.npvi) || 45.0;
+
+  // Extract standardized H1 shifts on F1, F2, F0
+  const findBeta = keys => {
+    for (const eff of entry.top_h1_effects || []) {
+      if (keys.includes(eff.feature)) return Number(eff.beta) || 0;
+    }
+    return 0;
+  };
+  const betaF1 = findBeta(["feat_f1", "f1"]);
+  const betaF2 = findBeta(["feat_f2", "f2"]);
+  const betaF0 = findBeta(["feat_f0_range", "feat_f0_slope", "feat_delta_f0"]);
+
+  // Build 14 syllables across two 7-syllable sub-phrases separated by a 0.26s breath pause
+  let syllables = Array.isArray(entry.syllables) && entry.syllables.length ? entry.syllables : null;
+  if (!syllables) {
+    const nSyl = 14;
+    const nMarkers = Math.max(1, Math.min(8, Math.round(nSyl * pRate)));
+    const markerIndices = new Set();
+    const stride = nSyl / nMarkers;
+    for (let m = 0; m < nMarkers; m++) {
+      markerIndices.add(Math.min(nSyl - 1, Math.floor((m + 0.5) * stride)));
+    }
+
+    const contrast = Math.min(0.36, Math.max(0.06, (npvi - 30) / 110));
+    const rawWeights = [];
+    for (let i = 0; i < nSyl; i++) {
+      const alt = i % 2 === 0 ? 1 + contrast : 1 - contrast * 0.75;
+      const phraseFinal = i === 6 || i === 13 ? 1.24 : 1.0;
+      rawWeights.push(alt * phraseFinal);
+    }
+    const breathDur = 0.26;
+    const leadPad = 0.10;
+    const tailPad = 0.14;
+    const activeSpan = Math.max(2.0, dur - breathDur - leadPad - tailPad);
+    const wSum = rawWeights.reduce((a, b) => a + b, 0);
+
+    syllables = [];
+    let cursor = leadPad;
+    for (let i = 0; i < nSyl; i++) {
+      if (i === 7) cursor += breathDur;
+      const sDur = (rawWeights[i] / wSum) * activeSpan;
+      const isM = markerIndices.has(i);
+      let minDist = 99;
+      markerIndices.forEach(mi => {
+        minDist = Math.min(minDist, Math.abs(i - mi));
+      });
+      syllables.push({
+        idx: i,
+        start: Number(cursor.toFixed(3)),
+        end: Number((cursor + sDur).toFixed(3)),
+        is_marker: isM,
+        dist_to_marker: isM ? 0 : minDist,
+        label: isM ? "H1" : minDist === 1 ? "d=1" : "H3"
+      });
+      cursor += sDur;
+    }
+  } else {
+    syllables = syllables.map((s, idx) => {
+      const start = Number(s.start_sec ?? s.start ?? 0);
+      const end = Number(s.end_sec ?? s.end ?? start + 0.25);
+      const isM = Boolean(s.is_marker ?? s.dist_to_marker === 0 ?? s.role === "h1_marker");
+      const dist = Number.isFinite(Number(s.dist_to_marker))
+        ? Number(s.dist_to_marker)
+        : isM
+          ? 0
+          : s.role === "neighbor"
+            ? 1
+            : 2;
+      return {
+        idx,
+        start,
+        end,
+        is_marker: isM,
+        dist_to_marker: dist,
+        label: s.phonemes || s.ipa || s.label || (isM ? "H1" : dist === 1 ? "d=1" : "H3"),
+        f0_hz: s.f0_hz,
+        f1_hz: s.f1_hz,
+        f2_hz: s.f2_hz
+      };
+    });
+  }
+
+  // Build dense 20ms frame grid if contours are missing or mismatched
+  const nFrames = Math.max(120, Math.round(dur / 0.02));
+  const tGrid = Array.from({ length: nFrames }, (_, i) => (i / (nFrames - 1)) * dur);
+
+  // Check breath windows (gaps >= 0.11s between consecutive syllables)
+  const findActiveSyl = t => {
+    for (const s of syllables) {
+      if (t >= s.start && t <= s.end) return s;
+    }
+    return null;
+  };
+
+  const f0H3 = [];
+  const f0Full = [];
+  const f1H3 = [];
+  const f1Full = [];
+  const f2H3 = [];
+  const f2Full = [];
+
+  for (let i = 0; i < tGrid.length; i++) {
+    const t = tGrid[i];
+    const syl = findActiveSyl(t);
+    if (!syl) {
+      f0H3.push(0);
+      f0Full.push(0);
+      f1H3.push(baseF1);
+      f1Full.push(baseF1);
+      f2H3.push(baseF2);
+      f2Full.push(baseF2);
+      continue;
+    }
+    const u = t / dur;
+    // Two balanced musical phrase arches around 220 Hz A3 (+3.2 st peak, gentle final cadence -1.5 st)
+    const subU = syl.idx < 7 ? syl.idx / 6 : (syl.idx - 7) / 6;
+    const archSt = 2.8 * Math.sin(Math.PI * subU) - 1.1 * u + 0.18 * Math.sin(2 * Math.PI * 5.2 * t);
+    const h3Pitch = baseF0 * Math.pow(2, archSt / 12);
+
+    const localPhase = (t - syl.start) / Math.max(0.04, syl.end - syl.start);
+    const bell = Math.sin(Math.PI * Math.min(1, Math.max(0, localPhase)));
+
+    const markerStShift = syl.is_marker ? (betaF0 !== 0 ? betaF0 * 2.4 : 1.15) * bell : 0;
+    const fullPitch = h3Pitch * Math.pow(2, markerStShift / 12);
+
+    const dF1 = syl.is_marker
+      ? (betaF1 !== 0 ? betaF1 * 175 : 95) * bell
+      : syl.dist_to_marker === 1
+        ? (betaF1 * 32) * bell
+        : 0;
+    const dF2 = syl.is_marker
+      ? (betaF2 !== 0 ? betaF2 * 340 : -180) * bell
+      : syl.dist_to_marker === 1
+        ? (betaF2 * 65) * bell
+        : 0;
+
+    f0H3.push(h3Pitch);
+    f0Full.push(fullPitch);
+    f1H3.push(baseF1);
+    f1Full.push(Math.max(240, Math.min(980, baseF1 + dF1)));
+    f2H3.push(baseF2);
+    f2Full.push(Math.max(820, Math.min(2480, baseF2 + dF2)));
+  }
+
+  return {
+    duration_sec: dur,
+    syllables,
+    t_sec: entry.t_sec && entry.t_sec.length > 10 ? entry.t_sec : tGrid,
+    f0_full_hz: entry.f0_full_hz && entry.f0_full_hz.length > 10 ? entry.f0_full_hz : f0Full,
+    f0_h3_hz: entry.f0_h3_hz && entry.f0_h3_hz.length > 10 ? entry.f0_h3_hz : f0H3,
+    f1_full_hz: entry.f1_full_hz && entry.f1_full_hz.length > 10 ? entry.f1_full_hz : f1Full,
+    f1_h3_hz: entry.f1_h3_hz && entry.f1_h3_hz.length > 10 ? entry.f1_h3_hz : f1H3,
+    f2_full_hz: entry.f2_full_hz && entry.f2_full_hz.length > 10 ? entry.f2_full_hz : f2Full,
+    f2_h3_hz: entry.f2_h3_hz && entry.f2_h3_hz.length > 10 ? entry.f2_h3_hz : f2H3
+  };
+}
+
+function extractRawEntriesFromManifest(manifest) {
+  if (!manifest) return [];
+  if (Array.isArray(manifest)) return manifest;
+  const container =
+    manifest.languages ||
+    manifest.average_songs ||
+    manifest.songs ||
+    manifest.items ||
+    manifest.entries ||
+    null;
+  if (Array.isArray(container)) return container;
+  if (container && typeof container === "object") {
+    return Object.entries(container).map(([k, val]) => ({ lang: k, ...val }));
+  }
+  return [];
+}
+
+function findRank1Medoid(lg) {
+  if (!demoBundle || !Array.isArray(demoBundle.prototypes)) return null;
+  const protos = demoBundle.prototypes.filter(p => p.lang === lg);
+  if (!protos.length) return null;
+  return (
+    protos.find(p => p.prototype_role === "archetype" && p.rank_in_lang === 1) ||
+    protos.find(p => p.prototype_role === "archetype") ||
+    protos[0]
+  );
+}
+
+function normalizeAverageSongEntry(lg, rawItem) {
+  const ref = EMPIRICAL_LANG_REF[lg] || EMPIRICAL_LANG_REF.ara;
+  const item = rawItem || {};
+  const baseSrc =
+    item.acoustic_profile ||
+    item.acoustic_baseline ||
+    item.h3_baseline ||
+    item.baseline_acoustics ||
+    item.baseline ||
+    item.features ||
+    item;
+  const contours = item.contours || item.trajectories || item.timeline || item;
+  const medoid =
+    (item.medoid_segment_id &&
+      demoBundle?.prototypes?.find(p => p.segment_id === item.medoid_segment_id)) ||
+    findRank1Medoid(lg);
+
+  // Parse baseline acoustic channels
+  const pickNum = (obj, keys, fb) => {
+    for (const k of keys) {
+      const raw = obj?.[k] !== undefined && obj?.[k] !== null ? obj[k] : item?.[k];
+      if (raw !== undefined && raw !== null && raw !== "") {
+        const v = Number(raw);
+        if (Number.isFinite(v)) return v;
+      }
+    }
+    return fb;
+  };
+
+  const rawDurSyl = pickNum(
+    baseSrc,
+    ["syllable_dur_sec", "syllable_duration_sec", "syllable_duration", "feat_duration", "mean_syllable_dur_sec", "syllable_duration_ms"],
+    ref.baseline.duration_sec
+  );
+  const sylDurSec = rawDurSyl > 5 ? rawDurSyl / 1000.0 : rawDurSyl;
+
+  const baseline = {
+    f1: pickNum(baseSrc, ["f1_hz", "feat_f1", "f1", "F1"], ref.baseline.f1),
+    f2: pickNum(baseSrc, ["f2_hz", "feat_f2", "f2", "F2"], ref.baseline.f2),
+    f3: pickNum(baseSrc, ["f3_hz", "feat_f3", "f3", "F3"], ref.baseline.f3),
+    spectral_tilt: pickNum(baseSrc, ["spectral_tilt", "feat_spectral_tilt", "spectral_tilt_db", "tilt_db"], ref.baseline.spectral_tilt),
+    h1_h2: pickNum(baseSrc, ["h1_h2", "feat_h1_h2", "h1_minus_h2", "h1_h2_db"], ref.baseline.h1_h2),
+    hnr: pickNum(baseSrc, ["hnr", "feat_hnr", "hnr_db"], ref.baseline.hnr),
+    duration_sec: sylDurSec
+  };
+
+  // Parse top_h1_effects
+  let effects = [];
+  const rawEffects = item.top_h1_effects || item.h1_effects || item.lmm_effects;
+  if (Array.isArray(rawEffects) && rawEffects.length) {
+    effects = rawEffects.slice(0, 6).map(ef => {
+      const feat = String(ef.feature || ef.channel || ef.name || "");
+      const beta = Number(ef.beta_std ?? ef.beta ?? ef.effect ?? ef.value ?? 0);
+      const q = ef.q_fdr_bh ?? ef.q_fdr ?? ef.p_fdr ?? ef.q_value ?? ef.p_adj;
+      return {
+        feature: feat,
+        label: ef.label || FEATURE_LABELS[feat] || feat.replace(/^feat_/, ""),
+        beta,
+        stars: starsFromQ(q, ef.stars || ef.sig_stars || ef.significance, ef.significant_fdr ?? ef.significant)
+      };
+    });
+  } else if (rawEffects && typeof rawEffects === "object") {
+    effects = Object.entries(rawEffects)
+      .slice(0, 6)
+      .map(([feat, val]) => {
+        const beta = typeof val === "object" ? Number(val.beta_std ?? val.beta ?? 0) : Number(val);
+        const q = typeof val === "object" ? (val.q_fdr_bh ?? val.q_fdr ?? val.p_fdr) : undefined;
+        return {
+          feature: feat,
+          label: FEATURE_LABELS[feat] || feat.replace(/^feat_/, ""),
+          beta,
+          stars: starsFromQ(q, val?.stars, val?.significant_fdr)
+        };
+      });
+  } else {
+    effects = ref.top_h1_effects.map(ef => ({
+      feature: ef.feature,
+      label: FEATURE_LABELS[ef.feature] || ef.feature,
+      beta: ef.beta,
+      stars: starsFromQ(ef.q_fdr)
+    }));
+  }
+
+  // Audio paths with automatic mp3/wav preference & Rank-1 Medoid fallback
+  const synthFullPath = pickAudioCandidate(
+    item.synth_full_mp3 || item.full_mp3,
+    item.synth_full_audio || item.synth_full_wav || item.full_audio || item.audio_full
+  );
+  const synthH3Path = pickAudioCandidate(
+    item.synth_h3_only_mp3 || item.synth_h3_mp3 || item.h3_only_mp3,
+    item.synth_h3_only_audio || item.synth_h3_only_wav || item.synth_h3_audio || item.h3_only_audio || item.audio_h3_only
+  );
+  const medoidOrigPath = pickAudioCandidate(
+    item.medoid_orig_mp3,
+    item.medoid_orig_audio || item.medoid_orig_wav,
+    medoid ? medoid.orig_wav : ""
+  );
+  const medoidDelexPath = pickAudioCandidate(
+    item.medoid_delex_mp3,
+    item.medoid_delex_audio || item.medoid_delex_wav,
+    medoid ? medoid.delex_wav : ""
+  );
+
+  const normalized = {
+    lang: lg,
+    lang_name: item.lang_name || item.name || LANG_NAMES[lg] || lg.toUpperCase(),
+    lang_family: item.lang_family || item.family || medoid?.lang_family || ref.lang_family,
+    regime: item.marker_regime_label || item.marker_regime || ref.regime,
+    primary_marker_type: prettyMarkerType(item.primary_marker_type, ref.primary_marker_type),
+    marker_ipa: item.primary_marker_ipa || item.marker_ipa || item.marker_description || ref.marker_ipa,
+    marker_rate: normalizeRate01(item.marker_rate ?? item.p_i ?? item.marker_prob, ref.marker_rate),
+    npvi: pickNum(item, ["npvi", "nPVI", "rhythmic_npvi"], ref.npvi),
+    melisma_rate: normalizeRate01(item.melisma_rate ?? baseSrc?.melisma_rate, ref.melisma_rate),
+    raw_n_songs: Number(item.n_songs) || 0,
+    n_songs: Number(item.n_songs) || ref.n_songs,
+    n_artists: Number(item.n_artists) || 0,
+    n_syllables: Number(item.n_syllables) || 0,
+    duration_sec: Number(item.duration_sec || item.total_duration_sec) || 4.8,
+    base_f0_hz: Number(item.reference_f0_hz || item.base_f0_hz || avgManifest?.reference_f0_hz || avgManifest?.base_f0_hz) || 220.0,
+    baseline,
+    top_h1_effects: effects,
+    audio: {
+      full: synthFullPath,
+      h3_only: synthH3Path,
+      medoid_orig: medoidOrigPath,
+      medoid_delex: medoidDelexPath
+    },
+    medoid_proto: medoid,
+    syllables: item.syllables || item.canonical_syllables || item.phrase_syllables || item.syllable_schedule || null,
+    t_sec: contours.timeline_sec || contours.t_sec || contours.f0_timeline_sec || contours.frame_times_sec || null,
+    f0_full_hz: contours.f0_full_hz || contours.synth_full_f0_hz || contours.f0_contour_full_hz || contours.f0_contour_hz || null,
+    f0_h3_hz: contours.f0_h3_only_hz || contours.f0_h3_hz || contours.synth_h3_only_f0_hz || contours.f0_contour_h3_hz || null,
+    f1_full_hz: contours.f1_full_hz || contours.f1_contour_full_hz || contours.f1_contour_hz || null,
+    f1_h3_hz: contours.f1_h3_only_hz || contours.f1_h3_hz || null,
+    f2_full_hz: contours.f2_full_hz || contours.f2_contour_full_hz || contours.f2_contour_hz || null,
+    f2_h3_hz: contours.f2_h3_only_hz || contours.f2_h3_hz || null
+  };
+
+  const curves = buildAnalyticCanonicalCurves(normalized);
+  Object.assign(normalized, curves);
+  return normalized;
+}
+
+function hydrateAverageSongsDictionary() {
+  avgEntriesByLang = {};
+  const rawList = extractRawEntriesFromManifest(avgManifest);
+  const rawMap = {};
+  rawList.forEach(it => {
+    const code = String(it.lang || it.lang_code || it.iso || "").toLowerCase();
+    if (code) rawMap[code] = it;
+  });
+
+  const allCodes = Object.keys(LANG_NAMES).sort();
+  allCodes.forEach(code => {
+    avgEntriesByLang[code] = normalizeAverageSongEntry(code, rawMap[code]);
+  });
+}
+
+function renderAvgLanguageGrid() {
+  const grid = document.getElementById("avgLangGrid");
+  if (!grid) return;
+  grid.innerHTML = "";
+
+  Object.keys(avgEntriesByLang)
+    .sort()
+    .forEach(lg => {
+      const entry = avgEntriesByLang[lg];
+      const pct = (entry.marker_rate * 100).toFixed(1);
+      const tile = document.createElement("button");
+      tile.type = "button";
+      tile.className = "avg-lang-tile" + (lg === selectedAvgLang ? " active" : "");
+      tile.dataset.lang = lg;
+      tile.setAttribute("role", "option");
+      tile.setAttribute("aria-selected", lg === selectedAvgLang ? "true" : "false");
+      tile.style.borderTop = `3px solid ${colorForLang(lg)}`;
+
+      tile.innerHTML = `
+        <div class="tile-top">
+          <span class="tile-lang-name">${entry.lang_name}</span>
+          <span class="tile-iso">${lg.toUpperCase()}</span>
+        </div>
+        <span class="tile-family">${entry.lang_family}</span>
+        <div class="tile-rate-row">
+          <div class="tile-rate-bar">
+            <div class="tile-rate-fill" style="width: ${Math.min(100, entry.marker_rate * 165).toFixed(1)}%; background: ${colorForLang(lg)}"></div>
+          </div>
+          <span class="tile-rate-text">p&#7522;=${pct}%</span>
+        </div>
+      `;
+
+      tile.addEventListener("click", () => {
+        selectAverageLanguage(lg, !avgAudioPlayer.paused);
+      });
+      grid.appendChild(tile);
+    });
+}
+
+function renderFingerprintCard(entry) {
+  document.getElementById("fpTitle").textContent = `${entry.lang_name} Acoustic Fingerprint`;
+  document.getElementById("fpSampleBadge").textContent =
+    entry.n_songs ? `${fmtInt(entry.n_songs)} Songs · LMM + H3` : "Empirical LMM + H3";
+
+  document.getElementById("fpMarkerTypeBadge").textContent = entry.regime;
+  document.getElementById("fpPrimaryMarker").textContent = entry.primary_marker_type;
+  document.getElementById("fpMarkerDesc").textContent = entry.marker_ipa;
+
+  const pPct = (entry.marker_rate * 100).toFixed(1);
+  document.getElementById("fpMarkerRate").textContent = `${pPct}%`;
+  document.getElementById("fpMarkerBar").style.width = `${Math.min(100, Number(pPct))}%`;
+  document.getElementById("fpNpvi").textContent = Number(entry.npvi).toFixed(1);
+  document.getElementById("fpMelismaRate").textContent = `${(entry.melisma_rate * 100).toFixed(1)}%`;
+
+  // 7 H3 Acoustic Baseline Cells
+  const b = entry.baseline;
+  const durMs = Math.round(b.duration_sec * 1000);
+  const cells = [
+    { label: "F1 Height", val: `${Math.round(b.f1)} Hz` },
+    { label: "F2 Backness", val: `${Math.round(b.f2)} Hz` },
+    { label: "F3 Cavity", val: `${Math.round(b.f3)} Hz` },
+    { label: "Spectral Tilt", val: `${b.spectral_tilt.toFixed(1)} dB` },
+    { label: "H1*−H2*", val: `${b.h1_h2 >= 0 ? "+" : ""}${b.h1_h2.toFixed(1)} dB` },
+    { label: "HNR", val: `${b.hnr.toFixed(1)} dB` },
+    { label: "Syllable Dur", val: `${durMs} ms` },
+    { label: "Pitch Center", val: `${Math.round(entry.base_f0_hz)} Hz (A3)` }
+  ];
+  const baseGrid = document.getElementById("fpBaselineGrid");
+  baseGrid.innerHTML = cells
+    .map(
+      c => `
+      <div class="base-cell">
+        <span class="base-cell-label">${c.label}</span>
+        <strong class="base-cell-val">${c.val}</strong>
+      </div>`
+    )
+    .join("");
+
+  // Horizontal Diverging Bar Chart of top_h1_effects
+  const chart = document.getElementById("fpH1EffectsChart");
+  const effects = entry.top_h1_effects || [];
+  const maxAbs = Math.max(0.55, ...effects.map(e => Math.abs(Number(e.beta) || 0)));
+
+  chart.innerHTML = effects
+    .map(ef => {
+      const beta = Number(ef.beta) || 0;
+      const isPos = beta >= 0;
+      const halfWidthPct = Math.min(49, (Math.abs(beta) / maxAbs) * 48);
+      const leftPct = isPos ? 50 : 50 - halfWidthPct;
+      const signStr = isPos ? `+${beta.toFixed(2)}` : beta.toFixed(2);
+      const starsHtml = ef.stars ? `<span class="div-stars">${ef.stars}</span>` : "";
+      return `
+        <div class="div-row">
+          <span class="div-feat-name" title="${ef.label}">${ef.label}</span>
+          <div class="div-track">
+            <div class="div-zero-line"></div>
+            <div class="div-bar ${isPos ? "pos" : "neg"}" style="left: ${leftPct.toFixed(1)}%; width: ${halfWidthPct.toFixed(1)}%"></div>
+          </div>
+          <span class="div-val ${isPos ? "pos" : "neg"}">${signStr}${starsHtml}</span>
+        </div>
+      `;
+    })
+    .join("");
+}
+
+function updateAvgModeButtonsUI(entry) {
+  const hasSynth = Boolean(entry.audio.full && entry.audio.h3_only);
+  const flipBtn = document.getElementById("btnAvgQuickFlip");
+  flipBtn.disabled = !hasSynth;
+
+  document.querySelectorAll("#avgModeGroup .avg-mode-btn").forEach(btn => {
+    const m = btn.dataset.avgMode;
+    const available = Boolean(entry.audio[m]);
+    btn.disabled = !available;
+    const isAct = m === avgAudioMode;
+    btn.classList.toggle("active", isAct);
+    btn.setAttribute("aria-selected", isAct ? "true" : "false");
+  });
+
+  const tagMap = {
+    full: "Full H1+H2+H3",
+    h3_only: "H3-Only Twin (β=0)",
+    medoid_orig: "Real Medoid (Orig)",
+    medoid_delex: "Real Medoid (Delex)"
+  };
+  document.getElementById("avgModeTag").textContent = tagMap[avgAudioMode] || avgAudioMode;
+}
+
+function selectAverageLanguage(lg, autoPlay = false) {
+  const entry = avgEntriesByLang[lg];
+  if (!entry) return;
+  selectedAvgLang = lg;
+
+  document.querySelectorAll(".avg-lang-tile").forEach(btn => {
+    const act = btn.dataset.lang === lg;
+    btn.classList.toggle("active", act);
+    btn.setAttribute("aria-selected", act ? "true" : "false");
+  });
+
+  const badge = document.getElementById("avgLangBadge");
+  badge.textContent = lg.toUpperCase();
+  badge.style.background = colorForLang(lg);
+  document.getElementById("avgActiveTitle").textContent = `${entry.lang_name} — Canonical Vocal Profile`;
+
+  const medoidInfo = entry.medoid_proto
+    ? `<span class="subtle-pill">Medoid: ${entry.medoid_proto.genre_tier.replace("_", " ")}</span>`
+    : "";
+  document.getElementById("avgActiveBadges").innerHTML = `
+    <span class="subtle-pill">${entry.lang_family}</span>
+    <span class="subtle-pill">Marker Rate p&#7522; = ${(entry.marker_rate * 100).toFixed(1)}%</span>
+    ${medoidInfo}
+  `;
+
+  // Graceful fallback to Rank-1 Medoid if generative WAVs/MP3s are not yet available
+  if (!entry.audio[avgAudioMode]) {
+    if (entry.audio.full) avgAudioMode = "full";
+    else if (entry.audio.medoid_orig) avgAudioMode = "medoid_orig";
+    else if (entry.audio.medoid_delex) avgAudioMode = "medoid_delex";
+  }
+
+  updateAvgModeButtonsUI(entry);
+  renderFingerprintCard(entry);
+
+  const srcRel = entry.audio[avgAudioMode];
+  if (srcRel) {
+    setAudioSourceWithFallback(avgAudioPlayer, srcRel, { preserveTime: false, seekTime: 0, autoPlay });
+  }
+  drawAvgSongCanvas();
+}
+
+function switchAverageAudioMode(newMode) {
+  const entry = avgEntriesByLang[selectedAvgLang];
+  if (!entry || !entry.audio[newMode] || newMode === avgAudioMode) return;
+
+  const prevMode = avgAudioMode;
+  const isTwinPair =
+    (prevMode === "full" && newMode === "h3_only") ||
+    (prevMode === "h3_only" && newMode === "full") ||
+    (prevMode === "medoid_orig" && newMode === "medoid_delex") ||
+    (prevMode === "medoid_delex" && newMode === "medoid_orig");
+
+  const wasPlaying = !avgAudioPlayer.paused;
+  avgAudioMode = newMode;
+  updateAvgModeButtonsUI(entry);
+
+  setAudioSourceWithFallback(avgAudioPlayer, entry.audio[newMode], {
+    preserveTime: isTwinPair,
+    seekTime: 0,
+    autoPlay: wasPlaying || isTwinPair
+  });
+  drawAvgSongCanvas();
+}
+
+function getActiveAvgDuration(entry) {
+  const isMedoidMode = avgAudioMode === "medoid_orig" || avgAudioMode === "medoid_delex";
+  if (Number.isFinite(avgAudioPlayer.duration) && avgAudioPlayer.duration > 0.2) {
+    return avgAudioPlayer.duration;
+  }
+  if (isMedoidMode && entry.medoid_proto?.duration_sec) {
+    return entry.medoid_proto.duration_sec;
+  }
+  return entry.duration_sec || 4.8;
+}
+
+function updateAvgTimeReadout() {
+  const entry = avgEntriesByLang[selectedAvgLang];
+  if (!entry) return;
+  const dur = getActiveAvgDuration(entry);
+  const cur = Math.min(dur, avgAudioPlayer.currentTime || 0);
+  document.getElementById("avgTimeReadout").textContent = `${cur.toFixed(2)}s / ${dur.toFixed(2)}s`;
+}
+
+/* ==========================================================================
+   HiDPI Multi-Track Canvas Renderer (`#avgSongCanvas`)
+   ========================================================================== */
+
+function drawAvgSongCanvas() {
+  const { w: W, h: H } = canvasSizes.avg;
+  avgCtx.clearRect(0, 0, W, H);
+
+  const entry = avgEntriesByLang[selectedAvgLang];
+  if (!entry) return;
+
+  const isMedoidMode = (avgAudioMode === "medoid_orig" || avgAudioMode === "medoid_delex") && Boolean(entry.medoid_proto);
+  const dur = Math.max(0.2, isMedoidMode ? (entry.medoid_proto.duration_sec || getActiveAvgDuration(entry)) : entry.duration_sec);
+
+  const padL = 54;
+  const padR = 44;
+  const plotW = W - padL - padR;
+
+  const t1Top = 24, t1Bot = 128; // Track 1: Dual F0(t) Pitch Arch
+  const t2Top = 152, t2Bot = 250; // Track 2: Formants F1(t) & F2(t)
+  const t3Top = 276, t3Bot = 336; // Track 3: 14-Syllable Rhythm & Marker Architecture
+
+  const xOfT = t => padL + Math.max(0, Math.min(1, t / dur)) * plotW;
+
+  // Background Track Wells
+  [
+    [t1Top, t1Bot],
+    [t2Top, t2Bot],
+    [t3Top, t3Bot]
+  ].forEach(([y0, y1]) => {
+    avgCtx.fillStyle = "#f8fafc";
+    avgCtx.strokeStyle = "#e2e8f0";
+    avgCtx.lineWidth = 1;
+    avgCtx.beginPath();
+    avgCtx.roundRect(padL, y0, plotW, y1 - y0, 6);
+    avgCtx.fill();
+    avgCtx.stroke();
+  });
+
+  // Track Section Titles
+  avgCtx.fillStyle = "#475569";
+  avgCtx.font = "700 10px -apple-system, BlinkMacSystemFont, sans-serif";
+  avgCtx.textAlign = "left";
+  avgCtx.fillText(
+    isMedoidMode
+      ? "TRACK 1 · REAL SOLOIST F0(t) PITCH CONTOUR (Hz)"
+      : "TRACK 1 · DUAL F0(t) PITCH ARCH OVERLAY (FULL H1+H2+H3 vs. H3-ONLY AROUND 220 Hz A3)",
+    padL,
+    t1Top - 7
+  );
+  avgCtx.fillText(
+    avgAudioMode === "medoid_delex"
+      ? "TRACK 2 · FIXED WORLD NEUTRAL-VOWEL FORMANTS (/ə/–/a/: F1 = 600 Hz, F2 = 1400 Hz)"
+      : "TRACK 2 · VOCAL-TRACT FORMANT TRAJECTORIES F1(t) & F2(t) (H1 MARKER EXCURSIONS)",
+    padL,
+    t2Top - 7
+  );
+  avgCtx.fillText(
+    isMedoidMode
+      ? "TRACK 3 · FORCE-ALIGNED REAL IPA SYLLABLE & MARKER TIMELINE"
+      : "TRACK 3 · SEQUENTIAL 14-SYLLABLE RHYTHM, COARTICULATORY BUFFER & BREATH ARCHITECTURE",
+    padL,
+    t3Top - 7
+  );
+
+  /* ---------------- TRACK 1: F0(t) PITCH ARCH ---------------- */
+  if (!isMedoidMode) {
+    const baseF0 = entry.base_f0_hz || 220;
+    const voicedPitch = [
+      ...(entry.f0_full_hz || []),
+      ...(entry.f0_h3_hz || [])
+    ].filter(v => Number.isFinite(v) && v > 55);
+    let minSt = -3.5;
+    let maxSt = 6.5;
+    if (voicedPitch.length) {
+      const stVals = voicedPitch.map(v => 12 * Math.log2(v / baseF0));
+      minSt = Math.min(-2.5, Math.floor(Math.min(...stVals)) - 1.2);
+      maxSt = Math.max(4.5, Math.ceil(Math.max(...stVals)) + 1.4);
+    }
+    const yOfHz = hz => {
+      const st = 12 * Math.log2(Math.max(50, hz) / baseF0);
+      const norm = (st - minSt) / Math.max(1, maxSt - minSt);
+      return t1Bot - Math.max(0.05, Math.min(0.95, norm)) * (t1Bot - t1Top);
+    };
+
+    // Gridlines centered on 220 Hz A3 (0 st) + adaptive upper/lower semitone ticks
+    const tickSts = [0];
+    if (minSt <= -2.5) tickSts.unshift(-3);
+    if (maxSt >= 9.5) {
+      tickSts.push(6, 12);
+    } else {
+      tickSts.push(3, 6);
+    }
+    tickSts.forEach(st => {
+      if (st < minSt + 0.4 || st > maxSt - 0.4) return;
+      const hz = baseF0 * Math.pow(2, st / 12);
+      const y = yOfHz(hz);
+      avgCtx.strokeStyle = st === 0 ? "#cbd5e1" : "#e2e8f0";
+      avgCtx.lineWidth = 1;
+      avgCtx.setLineDash(st === 0 ? [4, 3] : []);
+      avgCtx.beginPath();
+      avgCtx.moveTo(padL, y);
+      avgCtx.lineTo(padL + plotW, y);
+      avgCtx.stroke();
+      avgCtx.setLineDash([]);
+
+      avgCtx.fillStyle = "#64748b";
+      avgCtx.font = "600 10px ui-monospace, monospace";
+      avgCtx.textAlign = "right";
+      avgCtx.fillText(`${Math.round(hz)}Hz`, padL - 6, y + 3);
+      avgCtx.textAlign = "left";
+      avgCtx.fillText(st === 0 ? "A3 (0st)" : `${st > 0 ? "+" : ""}${st}st`, padL + plotW + 5, y + 3);
+    });
+
+    const ts = entry.t_sec;
+    const fFull = entry.f0_full_hz;
+    const fH3 = entry.f0_h3_hz;
+    const n = Math.min(ts.length, fFull.length, fH3.length);
+
+    // Subtle shaded pitch difference ribbon on voiced segments
+    avgCtx.fillStyle = "rgba(29, 78, 216, 0.12)";
+    let segPts = [];
+    const flushF0Ribbon = () => {
+      if (segPts.length < 2) {
+        segPts = [];
+        return;
+      }
+      avgCtx.beginPath();
+      segPts.forEach((pt, idx) => (idx === 0 ? avgCtx.moveTo(pt.x, pt.yFull) : avgCtx.lineTo(pt.x, pt.yFull)));
+      for (let k = segPts.length - 1; k >= 0; k--) {
+        avgCtx.lineTo(segPts[k].x, segPts[k].yH3);
+      }
+      avgCtx.closePath();
+      avgCtx.fill();
+      segPts = [];
+    };
+    for (let i = 0; i < n; i++) {
+      if (fFull[i] > 55 && fH3[i] > 55) {
+        segPts.push({ x: xOfT(ts[i]), yFull: yOfHz(fFull[i]), yH3: yOfHz(fH3[i]) });
+      } else {
+        flushF0Ribbon();
+      }
+    }
+    flushF0Ribbon();
+
+    // Draw H3-Only dashed baseline F0
+    const h3Emphasis = avgAudioMode === "h3_only";
+    avgCtx.strokeStyle = h3Emphasis ? "#059669" : "#64748b";
+    avgCtx.lineWidth = h3Emphasis ? 2.5 : 1.7;
+    avgCtx.setLineDash([6, 4]);
+    let drawing = false;
+    avgCtx.beginPath();
+    for (let i = 0; i < n; i++) {
+      if (fH3[i] <= 55) {
+        drawing = false;
+        continue;
+      }
+      const x = xOfT(ts[i]);
+      const y = yOfHz(fH3[i]);
+      if (!drawing) {
+        avgCtx.moveTo(x, y);
+        drawing = true;
+      } else {
+        avgCtx.lineTo(x, y);
+      }
+    }
+    avgCtx.stroke();
+    avgCtx.setLineDash([]);
+
+    // Draw Full H1+H2+H3 solid F0 contour
+    avgCtx.strokeStyle = h3Emphasis ? "rgba(29, 78, 216, 0.35)" : "#1d4ed8";
+    avgCtx.lineWidth = h3Emphasis ? 1.5 : 2.6;
+    drawing = false;
+    avgCtx.beginPath();
+    for (let i = 0; i < n; i++) {
+      if (fFull[i] <= 55) {
+        drawing = false;
+        continue;
+      }
+      const x = xOfT(ts[i]);
+      const y = yOfHz(fFull[i]);
+      if (!drawing) {
+        avgCtx.moveTo(x, y);
+        drawing = true;
+      } else {
+        avgCtx.lineTo(x, y);
+      }
+    }
+    avgCtx.stroke();
+  } else {
+    // Real Medoid F0 contour
+    const proto = entry.medoid_proto;
+    const f0s = proto.f0_contour_hz || [];
+    const ts = proto.f0_timeline_sec || [];
+    const voiced = f0s.filter(v => v > 55);
+    const minF = voiced.length ? Math.max(55, Math.min(...voiced) * 0.88) : 95;
+    const maxF = voiced.length ? Math.max(minF + 40, Math.max(...voiced) * 1.12) : 360;
+    const midF = Math.sqrt(minF * maxF);
+
+    [minF, midF, maxF].forEach(fVal => {
+      const norm = (Math.log2(fVal) - Math.log2(minF)) / Math.max(0.1, Math.log2(maxF) - Math.log2(minF));
+      const y = t1Bot - (0.08 + norm * 0.84) * (t1Bot - t1Top);
+      avgCtx.strokeStyle = "#e2e8f0";
+      avgCtx.beginPath();
+      avgCtx.moveTo(padL, y);
+      avgCtx.lineTo(padL + plotW, y);
+      avgCtx.stroke();
+      avgCtx.fillStyle = "#64748b";
+      avgCtx.font = "600 10px ui-monospace, monospace";
+      avgCtx.textAlign = "right";
+      avgCtx.fillText(`${Math.round(fVal)}Hz`, padL - 6, y + 3);
+    });
+
+    avgCtx.strokeStyle = "#1d4ed8";
+    avgCtx.lineWidth = 2.4;
+    let drawing = false;
+    avgCtx.beginPath();
+    for (let i = 0; i < f0s.length; i++) {
+      if (f0s[i] <= 55) {
+        drawing = false;
+        continue;
+      }
+      const x = xOfT(ts[i]);
+      const norm = (Math.log2(f0s[i]) - Math.log2(minF)) / Math.max(0.1, Math.log2(maxF) - Math.log2(minF));
+      const y = t1Bot - (0.08 + norm * 0.84) * (t1Bot - t1Top);
+      if (!drawing) {
+        avgCtx.moveTo(x, y);
+        drawing = true;
+      } else {
+        avgCtx.lineTo(x, y);
+      }
+    }
+    avgCtx.stroke();
+  }
+
+  /* ---------------- TRACK 2: FORMANT F1(t) & F2(t) RIBBONS ---------------- */
+  // Dual sub-band scaling inside Track 2 so both F1 (~360-760 Hz) and F2 (~1350-2000 Hz)
+  // show crystal-clear local H1 articulatory excursions without squashing!
+  const t2Mid = t2Top + (t2Bot - t2Top) * 0.50;
+  const f1Vals = [...(entry.f1_full_hz || []), ...(entry.f1_h3_hz || [])].filter(Number.isFinite);
+  const f2Vals = [...(entry.f2_full_hz || []), ...(entry.f2_h3_hz || [])].filter(Number.isFinite);
+  const f1Min = Math.min(380, ...(f1Vals.length ? f1Vals : [420])) - 45;
+  const f1Max = Math.max(680, ...(f1Vals.length ? f1Vals : [650])) + 45;
+  const f2Min = Math.min(1400, ...(f2Vals.length ? f2Vals : [1450])) - 70;
+  const f2Max = Math.max(1850, ...(f2Vals.length ? f2Vals : [1800])) + 70;
+
+  const yOfF1 = hz => {
+    const norm = (Math.max(f1Min, Math.min(f1Max, hz)) - f1Min) / Math.max(1, f1Max - f1Min);
+    return t2Bot - (0.10 + norm * 0.78) * (t2Bot - t2Mid);
+  };
+  const yOfF2 = hz => {
+    const norm = (Math.max(f2Min, Math.min(f2Max, hz)) - f2Min) / Math.max(1, f2Max - f2Min);
+    return t2Mid - (0.10 + norm * 0.78) * (t2Mid - t2Top);
+  };
+
+  // Sub-band separator & baseline reference ticks
+  avgCtx.strokeStyle = "#e2e8f0";
+  avgCtx.lineWidth = 1;
+  avgCtx.beginPath();
+  avgCtx.moveTo(padL, t2Mid);
+  avgCtx.lineTo(padL + plotW, t2Mid);
+  avgCtx.stroke();
+
+  const refF1 = Math.round(entry.baseline.f1 || 530);
+  const refF2 = Math.round(entry.baseline.f2 || 1600);
+  avgCtx.fillStyle = "#64748b";
+  avgCtx.font = "600 10px ui-monospace, monospace";
+  avgCtx.textAlign = "right";
+  avgCtx.fillText(`${refF2}Hz`, padL - 6, yOfF2(refF2) + 3);
+  avgCtx.fillText(`${refF1}Hz`, padL - 6, yOfF1(refF1) + 3);
+
+  if (avgAudioMode === "medoid_delex") {
+    // Fixed neutral-vowel WORLD formants (600 Hz & 1400 Hz)
+    [
+      { y: yOfF1(600), color: "#ea580c", tag: "F1 600Hz" },
+      { y: yOfF2(1400), color: "#7c3aed", tag: "F2 1400Hz" }
+    ].forEach(fm => {
+      avgCtx.strokeStyle = fm.color;
+      avgCtx.lineWidth = 2.3;
+      avgCtx.setLineDash([5, 3]);
+      avgCtx.beginPath();
+      avgCtx.moveTo(padL, fm.y);
+      avgCtx.lineTo(padL + plotW, fm.y);
+      avgCtx.stroke();
+      avgCtx.setLineDash([]);
+      avgCtx.fillStyle = fm.color;
+      avgCtx.font = "700 10px ui-monospace, monospace";
+      avgCtx.textAlign = "left";
+      avgCtx.fillText(fm.tag, padL + plotW + 4, fm.y + 3);
+    });
+  } else {
+    const ts = entry.t_sec;
+    const n = ts.length;
+    const showNeutralized = avgAudioMode === "h3_only";
+
+    const drawFormantBand = (fullArr, h3Arr, mapY, strokeHex, fillRgba, rightLabel) => {
+      if (!fullArr || !h3Arr) return;
+      const len = Math.min(n, fullArr.length, h3Arr.length);
+      avgCtx.fillStyle = showNeutralized ? "rgba(148, 163, 184, 0.10)" : fillRgba;
+      avgCtx.beginPath();
+      for (let i = 0; i < len; i++) {
+        const x = padL + (i / Math.max(1, len - 1)) * plotW;
+        const y = mapY(fullArr[i]);
+        if (i === 0) avgCtx.moveTo(x, y);
+        else avgCtx.lineTo(x, y);
+      }
+      for (let i = len - 1; i >= 0; i--) {
+        const x = padL + (i / Math.max(1, len - 1)) * plotW;
+        avgCtx.lineTo(x, mapY(h3Arr[i]));
+      }
+      avgCtx.closePath();
+      avgCtx.fill();
+
+      avgCtx.strokeStyle = showNeutralized ? strokeHex : "#94a3b8";
+      avgCtx.lineWidth = showNeutralized ? 2.3 : 1.2;
+      avgCtx.setLineDash(showNeutralized ? [] : [4, 3]);
+      avgCtx.beginPath();
+      for (let i = 0; i < len; i++) {
+        const x = padL + (i / Math.max(1, len - 1)) * plotW;
+        const y = mapY(h3Arr[i]);
+        if (i === 0) avgCtx.moveTo(x, y);
+        else avgCtx.lineTo(x, y);
+      }
+      avgCtx.stroke();
+      avgCtx.setLineDash([]);
+
+      avgCtx.strokeStyle = showNeutralized ? "rgba(100, 116, 139, 0.32)" : strokeHex;
+      avgCtx.lineWidth = showNeutralized ? 1.2 : 2.2;
+      avgCtx.beginPath();
+      for (let i = 0; i < len; i++) {
+        const x = padL + (i / Math.max(1, len - 1)) * plotW;
+        const y = mapY(fullArr[i]);
+        if (i === 0) avgCtx.moveTo(x, y);
+        else avgCtx.lineTo(x, y);
+      }
+      avgCtx.stroke();
+
+      const yEnd = mapY(h3Arr[0]);
+      avgCtx.fillStyle = strokeHex;
+      avgCtx.font = "700 10px ui-monospace, monospace";
+      avgCtx.textAlign = "left";
+      avgCtx.fillText(rightLabel, padL + plotW + 5, yEnd + 3);
+    };
+
+    drawFormantBand(entry.f2_full_hz, entry.f2_h3_hz, yOfF2, "#7c3aed", "rgba(124, 58, 237, 0.20)", "F2");
+    drawFormantBand(entry.f1_full_hz, entry.f1_h3_hz, yOfF1, "#ea580c", "rgba(234, 88, 12, 0.24)", "F1");
+  }
+
+  /* ---------------- TRACK 3: SYLLABLE & BREATH ARCHITECTURE ---------------- */
+  const sylList = isMedoidMode ? (entry.medoid_proto.syllables || []) : (entry.syllables || []);
+  const curT = avgAudioPlayer.currentTime || 0;
+
+  // Render breath pauses between syllables (gaps >= 0.12s)
+  for (let i = 0; i < sylList.length - 1; i++) {
+    const gapStart = Number(sylList[i].end_sec ?? sylList[i].end ?? 0);
+    const gapEnd = Number(sylList[i + 1].start_sec ?? sylList[i + 1].start ?? 0);
+    if (gapEnd - gapStart >= 0.12) {
+      const gx0 = xOfT(gapStart);
+      const gx1 = xOfT(gapEnd);
+      if (gx1 - gx0 >= 12) {
+        avgCtx.fillStyle = "#f1f5f9";
+        avgCtx.strokeStyle = "#cbd5e1";
+        avgCtx.setLineDash([3, 2]);
+        avgCtx.strokeRect(gx0 + 1, t3Top + 10, gx1 - gx0 - 2, t3Bot - t3Top - 20);
+        avgCtx.setLineDash([]);
+        if (gx1 - gx0 >= 26) {
+          avgCtx.fillStyle = "#64748b";
+          avgCtx.font = "600 9px sans-serif";
+          avgCtx.textAlign = "center";
+          avgCtx.fillText("breath", 0.5 * (gx0 + gx1), 0.5 * (t3Top + t3Bot) + 3);
+        }
+      }
+    }
+  }
+
+  sylList.forEach((s, idx) => {
+    const sStart = Number(s.start_sec ?? s.start ?? 0);
+    const sEnd = Number(s.end_sec ?? s.end ?? sStart + 0.2);
+    const x0 = xOfT(sStart);
+    const x1 = Math.max(x0 + 4, xOfT(sEnd));
+    const bw = Math.max(3, x1 - x0 - 1.5);
+    const bh = t3Bot - t3Top - 12;
+    const by = t3Top + 6;
+
+    const isM = Boolean(s.is_marker);
+    const dist = Number.isFinite(Number(s.dist_to_marker)) ? Number(s.dist_to_marker) : isM ? 0 : 2;
+    const isUnderPlayhead = curT >= sStart && curT <= sEnd && !avgAudioPlayer.paused;
+
+    let fill = "#059669"; // H3 Buffered Non-Marker [dist >= 2]
+    if (isM) fill = avgAudioMode === "h3_only" ? "#9a3412" : "#ea580c";
+    else if (dist === 1) fill = "#64748b";
+
+    avgCtx.fillStyle = fill;
+    avgCtx.globalAlpha = isM && avgAudioMode === "h3_only" ? 0.45 : 0.90;
+    avgCtx.beginPath();
+    avgCtx.roundRect(x0 + 0.75, by, bw, bh, 4);
+    avgCtx.fill();
+    avgCtx.globalAlpha = 1.0;
+
+    if (isUnderPlayhead) {
+      avgCtx.strokeStyle = "#0f172a";
+      avgCtx.lineWidth = 2.2;
+      avgCtx.stroke();
+    }
+
+    if (bw >= 20) {
+      avgCtx.fillStyle = "#ffffff";
+      avgCtx.font = "700 10px -apple-system, BlinkMacSystemFont, sans-serif";
+      avgCtx.textAlign = "center";
+      const rawLbl = String(s.phonemes || s.label || `#${idx + 1}`);
+      const txt = rawLbl.length > 6 ? rawLbl.slice(0, 5) + "…" : rawLbl;
+      avgCtx.fillText(txt, x0 + 0.75 + bw * 0.5, by + bh * 0.48);
+
+      if (bw >= 28) {
+        avgCtx.font = "600 8.5px ui-monospace, monospace";
+        avgCtx.fillStyle = "rgba(255,255,255,0.88)";
+        const tag = isM ? (avgAudioMode === "h3_only" ? "β=0" : "d=0") : dist === 1 ? "d=1" : "d≥2";
+        avgCtx.fillText(tag, x0 + 0.75 + bw * 0.5, by + bh * 0.80);
+      }
+    }
+  });
+
+  // Bottom Time Axis Ticks
+  const stepSec = dur <= 4.0 ? 0.5 : 1.0;
+  avgCtx.fillStyle = "#64748b";
+  avgCtx.font = "600 10px ui-monospace, monospace";
+  avgCtx.textAlign = "center";
+  for (let t = 0; t <= dur + 0.01; t += stepSec) {
+    const x = xOfT(t);
+    avgCtx.fillText(`${t.toFixed(1)}s`, x, H - 10);
+  }
+
+  // Animated Synchronized Playhead Cursor
+  const px = xOfT(Math.min(dur, Math.max(0, curT)));
+  avgCtx.strokeStyle = "#e11d48";
+  avgCtx.lineWidth = 2;
+  avgCtx.beginPath();
+  avgCtx.moveTo(px, t1Top - 2);
+  avgCtx.lineTo(px, t3Bot + 4);
+  avgCtx.stroke();
+
+  avgCtx.fillStyle = "#e11d48";
+  avgCtx.beginPath();
+  avgCtx.moveTo(px - 5, t1Top - 4);
+  avgCtx.lineTo(px + 5, t1Top - 4);
+  avgCtx.lineTo(px, t1Top + 3);
+  avgCtx.closePath();
+  avgCtx.fill();
+}
+
+/* Click-to-seek scrubbing on `#avgSongCanvas` */
+avgCanvas.addEventListener("click", ev => {
+  const entry = avgEntriesByLang[selectedAvgLang];
+  if (!entry) return;
+  const rect = avgCanvas.getBoundingClientRect();
+  const padL = 54, padR = 44;
+  const plotW = Math.max(10, rect.width - padL - padR);
+  const relX = (ev.clientX - rect.left - padL) / plotW;
+  if (relX < -0.02 || relX > 1.02) return;
+  const dur = getActiveAvgDuration(entry);
+  avgAudioPlayer.currentTime = Math.max(0, Math.min(dur - 0.02, relX * dur));
+  updateAvgTimeReadout();
+  drawAvgSongCanvas();
+});
+
+document.querySelectorAll("#avgModeGroup .avg-mode-btn").forEach(btn => {
+  btn.addEventListener("click", () => switchAverageAudioMode(btn.dataset.avgMode));
+});
+
+document.getElementById("btnAvgQuickFlip").addEventListener("click", () => {
+  const target = avgAudioMode === "full" ? "h3_only" : "full";
+  switchAverageAudioMode(target);
+});
+
+avgAudioPlayer.addEventListener("timeupdate", () => {
+  updateAvgTimeReadout();
+  drawAvgSongCanvas();
+});
+
+/* ==========================================================================
+   3. 2D Vocal Embedding Explorer & SLERP Geodesic Player
+   ========================================================================== */
 
 function getCoord(item) {
   return currentProj === "umap" ? [item.umap_x, item.umap_y] : [item.pca_x, item.pca_y];
@@ -55,51 +1742,98 @@ function computeViewport() {
   return { minX: minX - padX, maxX: maxX + padX, minY: minY - padY, maxY: maxY + padY };
 }
 
-function toScreen(x, y, vp) {
-  const sx = ((x - vp.minX) / (vp.maxX - vp.minX)) * mapCanvas.width;
-  const sy = mapCanvas.height - ((y - vp.minY) / (vp.maxY - vp.minY)) * mapCanvas.height;
+function toMapScreen(x, y, vp) {
+  const { w: W, h: H } = canvasSizes.map;
+  const pad = 28;
+  const sx = pad + ((x - vp.minX) / (vp.maxX - vp.minX)) * (W - 2 * pad);
+  const sy = H - pad - ((y - vp.minY) / (vp.maxY - vp.minY)) * (H - 2 * pad);
   return [sx, sy];
 }
 
 function drawMap() {
+  const { w: W, h: H } = canvasSizes.map;
+  mapCtx.clearRect(0, 0, W, H);
   if (!demoBundle) return;
+
   const vp = computeViewport();
-  mapCtx.clearRect(0, 0, mapCanvas.width, mapCanvas.height);
+
+  // Subtle scientific gridlines
+  mapCtx.strokeStyle = "#f1f5f9";
+  mapCtx.lineWidth = 1;
+  for (let i = 1; i <= 5; i++) {
+    const gx = (W / 6) * i;
+    const gy = (H / 6) * i;
+    mapCtx.beginPath();
+    mapCtx.moveTo(gx, 0);
+    mapCtx.lineTo(gx, H);
+    mapCtx.moveTo(0, gy);
+    mapCtx.lineTo(W, gy);
+    mapCtx.stroke();
+  }
+
+  // Axis caption
+  mapCtx.fillStyle = "#94a3b8";
+  mapCtx.font = "600 10px -apple-system, BlinkMacSystemFont, sans-serif";
+  mapCtx.textAlign = "right";
+  mapCtx.fillText(
+    currentProj === "umap" ? "UMAP Cosine Manifold (Dim 1 × Dim 2)" : "PCA Linear Subspace (PC 1 × PC 2)",
+    W - 12,
+    H - 10
+  );
 
   // 1. Background segments
   (demoBundle.background_points || []).forEach(p => {
-    const [x, y] = toScreen(...getCoord(p), vp);
-    mapCtx.fillStyle = colorForLang(p.lang) + "44";
+    const [sx, sy] = toMapScreen(...getCoord(p), vp);
+    const dimmed = activeLangFilter && p.lang !== activeLangFilter;
+    mapCtx.fillStyle = colorForLang(p.lang);
+    mapCtx.globalAlpha = dimmed ? 0.08 : 0.28;
     mapCtx.beginPath();
-    mapCtx.arc(x, y, 3.2, 0, Math.PI * 2);
+    mapCtx.arc(sx, sy, 3.2, 0, Math.PI * 2);
     mapCtx.fill();
   });
+  mapCtx.globalAlpha = 1.0;
 
-  // 2. Active SLERP path trajectory
-  if (activeSlerpPath) {
-    mapCtx.strokeStyle = "#facc15";
-    mapCtx.lineWidth = 2.5;
-    mapCtx.setLineDash([6, 4]);
+  // 2. Active SLERP Geodesic Trajectory & Waypoint Nodes
+  if (activeSlerpPath && Array.isArray(activeSlerpPath.steps)) {
+    mapCtx.strokeStyle = "#1d4ed8";
+    mapCtx.lineWidth = 2.6;
+    mapCtx.setLineDash([7, 4]);
     mapCtx.beginPath();
     activeSlerpPath.steps.forEach((st, idx) => {
-      const [sx, sy] = toScreen(...getCoord(st), vp);
+      const [sx, sy] = toMapScreen(...getCoord(st), vp);
       if (idx === 0) mapCtx.moveTo(sx, sy);
       else mapCtx.lineTo(sx, sy);
     });
     mapCtx.stroke();
     mapCtx.setLineDash([]);
+
+    activeSlerpPath.steps.forEach((st, idx) => {
+      const [sx, sy] = toMapScreen(...getCoord(st), vp);
+      const isCur = idx === activeSlerpStepIdx;
+      mapCtx.fillStyle = isCur ? "#1d4ed8" : "#ffffff";
+      mapCtx.strokeStyle = "#1d4ed8";
+      mapCtx.lineWidth = 2;
+      mapCtx.beginPath();
+      mapCtx.arc(sx, sy, isCur ? 7.5 : 4.5, 0, Math.PI * 2);
+      mapCtx.fill();
+      mapCtx.stroke();
+    });
   }
 
-  // 3. Clickable Medoid Archetypes & Boundary Outliers
+  // 3. Prototypes (Medoid Archetypes & Modern Pop Boundary Outliers)
   (demoBundle.prototypes || []).forEach(p => {
-    const [sx, sy] = toScreen(...getCoord(p), vp);
+    const [sx, sy] = toMapScreen(...getCoord(p), vp);
     const isSel = selectedSeg && selectedSeg.segment_id === p.segment_id;
+    const isHov = hoveredMapItem && hoveredMapItem.item.segment_id === p.segment_id;
+    const dimmed = activeLangFilter && p.lang !== activeLangFilter && !isSel;
+
+    mapCtx.globalAlpha = dimmed ? 0.18 : 0.95;
     mapCtx.fillStyle = colorForLang(p.lang);
-    mapCtx.strokeStyle = isSel ? "#ffffff" : "#0f172a";
-    mapCtx.lineWidth = isSel ? 3 : 1.2;
+    mapCtx.strokeStyle = isSel ? "#0f172a" : "#ffffff";
+    mapCtx.lineWidth = isSel ? 2.6 : 1.3;
 
     if (p.prototype_role === "boundary_outlier") {
-      const r = isSel ? 8 : 5.5;
+      const r = isSel ? 8.5 : isHov ? 7.5 : 5.6;
       mapCtx.beginPath();
       mapCtx.moveTo(sx, sy - r);
       mapCtx.lineTo(sx + r, sy);
@@ -109,84 +1843,251 @@ function drawMap() {
       mapCtx.fill();
       mapCtx.stroke();
     } else {
+      const r = isSel ? 8.5 : isHov ? 7.5 : p.rank_in_lang === 1 ? 6.4 : 5.2;
       mapCtx.beginPath();
-      mapCtx.arc(sx, sy, isSel ? 8.5 : 6, 0, Math.PI * 2);
+      mapCtx.arc(sx, sy, r, 0, Math.PI * 2);
       mapCtx.fill();
       mapCtx.stroke();
     }
-  });
 
-  // 4. Language Centroids
+    if (isSel || isHov) {
+      mapCtx.globalAlpha = 1.0;
+      mapCtx.strokeStyle = isSel ? "#1d4ed8" : "#0f172a";
+      mapCtx.lineWidth = 1.8;
+      mapCtx.beginPath();
+      mapCtx.arc(sx, sy, 12, 0, Math.PI * 2);
+      mapCtx.stroke();
+    }
+  });
+  mapCtx.globalAlpha = 1.0;
+
+  // 4. Language Centroids with Crisp Editorial Pill Labels
   (demoBundle.centroids || []).forEach(c => {
-    const [sx, sy] = toScreen(...getCoord(c), vp);
+    const [sx, sy] = toMapScreen(...getCoord(c), vp);
+    const dimmed = activeLangFilter && c.lang !== activeLangFilter;
+    const isHov = hoveredMapItem && hoveredMapItem.kind === "centroid" && hoveredMapItem.item.lang === c.lang;
+
+    mapCtx.globalAlpha = dimmed ? 0.35 : 1.0;
     mapCtx.fillStyle = colorForLang(c.lang);
-    mapCtx.strokeStyle = "#ffffff";
-    mapCtx.lineWidth = 2.2;
+    mapCtx.strokeStyle = "#0f172a";
+    mapCtx.lineWidth = isHov ? 2.8 : 2.0;
     mapCtx.beginPath();
-    mapCtx.arc(sx, sy, 10, 0, Math.PI * 2);
+    mapCtx.arc(sx, sy, isHov ? 10.5 : 8.8, 0, Math.PI * 2);
     mapCtx.fill();
     mapCtx.stroke();
 
+    // Inner white dot for target-centroid appearance
     mapCtx.fillStyle = "#ffffff";
-    mapCtx.font = "bold 11px sans-serif";
+    mapCtx.beginPath();
+    mapCtx.arc(sx, sy, 2.6, 0, Math.PI * 2);
+    mapCtx.fill();
+
+    // Label pill above centroid
+    const lbl = c.lang.toUpperCase();
+    mapCtx.font = "700 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
+    const tw = mapCtx.measureText(lbl).width + 10;
+    const lx = sx - tw * 0.5;
+    const ly = sy - 25;
+    mapCtx.fillStyle = "rgba(255, 255, 255, 0.90)";
+    mapCtx.strokeStyle = "#cbd5e1";
+    mapCtx.lineWidth = 1;
+    mapCtx.beginPath();
+    mapCtx.roundRect(lx, ly, tw, 15, 4);
+    mapCtx.fill();
+    mapCtx.stroke();
+
+    mapCtx.fillStyle = "#0f172a";
     mapCtx.textAlign = "center";
-    mapCtx.fillText(c.lang.toUpperCase(), sx, sy - 14);
+    mapCtx.fillText(lbl, sx, ly + 11);
   });
+  mapCtx.globalAlpha = 1.0;
 }
 
-function updateLangPillHighlight(activeLang) {
-  document.querySelectorAll(".lang-pill").forEach(btn => {
-    btn.classList.toggle("active", btn.dataset.lang === activeLang);
+function hitTestMap(cssX, cssY) {
+  if (!demoBundle) return null;
+  const vp = computeViewport();
+
+  let bestProto = null;
+  let bestDist = 20;
+  (demoBundle.prototypes || []).forEach(p => {
+    const [sx, sy] = toMapScreen(...getCoord(p), vp);
+    const d = Math.hypot(sx - cssX, sy - cssY);
+    if (d < bestDist) {
+      bestDist = d;
+      bestProto = { kind: "prototype", item: p, sx, sy };
+    }
   });
+  if (bestProto) return bestProto;
+
+  let bestCentroid = null;
+  let bestCDist = 18;
+  (demoBundle.centroids || []).forEach(c => {
+    const [sx, sy] = toMapScreen(...getCoord(c), vp);
+    const d = Math.hypot(sx - cssX, sy - cssY);
+    if (d < bestCDist) {
+      bestCDist = d;
+      bestCentroid = { kind: "centroid", item: c, sx, sy };
+    }
+  });
+  return bestCentroid;
 }
 
-function selectSegment(seg, autoPlay = false) {
+/* Hover highlight + Floating Tooltip (`Language · Role · Genre · Segment ID`) */
+const mapTooltip = document.getElementById("mapTooltip");
+
+mapCanvas.addEventListener("mousemove", ev => {
+  if (!demoBundle) return;
+  const rect = mapCanvas.getBoundingClientRect();
+  const cx = ev.clientX - rect.left;
+  const cy = ev.clientY - rect.top;
+  const hit = hitTestMap(cx, cy);
+
+  const prevId = hoveredMapItem ? (hoveredMapItem.item.segment_id || hoveredMapItem.item.lang) : null;
+  const nextId = hit ? (hit.item.segment_id || hit.item.lang) : null;
+  hoveredMapItem = hit;
+  mapCanvas.style.cursor = hit ? "pointer" : "default";
+
+  if (hit) {
+    if (hit.kind === "prototype") {
+      const p = hit.item;
+      const lName = LANG_NAMES[p.lang] || p.lang.toUpperCase();
+      const rolePretty =
+        p.prototype_role === "archetype"
+          ? `Rank #${p.rank_in_lang || 1} Medoid Archetype`
+          : p.prototype_role === "boundary_outlier"
+            ? "Boundary Outlier"
+            : "SLERP Waypoint";
+      const genrePretty = String(p.genre_tier || "").replace("_", " ");
+      mapTooltip.innerHTML = `
+        <strong>${lName} [${p.lang.toUpperCase()}]</strong> · ${rolePretty} · ${genrePretty}
+        <span class="tt-sub">${p.segment_id}</span>
+      `;
+    } else {
+      const c = hit.item;
+      const lName = LANG_NAMES[c.lang] || c.lang.toUpperCase();
+      mapTooltip.innerHTML = `
+        <strong>${lName} [${c.lang.toUpperCase()}]</strong> · Language Centroid (${c.lang_family})
+        <span class="tt-sub">Click to audition Rank #1 Medoid Archetype</span>
+      `;
+    }
+    const clampedX = Math.max(90, Math.min(rect.width - 90, hit.sx));
+    mapTooltip.style.left = `${clampedX}px`;
+    mapTooltip.style.top = `${Math.max(24, hit.sy)}px`;
+    mapTooltip.classList.remove("hidden");
+  } else {
+    mapTooltip.classList.add("hidden");
+  }
+
+  if (prevId !== nextId) drawMap();
+});
+
+mapCanvas.addEventListener("mouseleave", () => {
+  hoveredMapItem = null;
+  mapTooltip.classList.add("hidden");
+  drawMap();
+});
+
+mapCanvas.addEventListener("click", ev => {
+  if (!demoBundle) return;
+  const rect = mapCanvas.getBoundingClientRect();
+  const hit = hitTestMap(ev.clientX - rect.left, ev.clientY - rect.top);
+  if (!hit) return;
+
+  if (hit.kind === "prototype") {
+    selectSegment(hit.item, true);
+  } else if (hit.kind === "centroid") {
+    const arch = findRank1Medoid(hit.item.lang);
+    if (arch) selectSegment(arch, true);
+  }
+});
+
+/* Segment Inspector & Synchronized HiDPI F0 + IPA Timeline */
+function selectSegment(seg, autoPlay = false, preservePlayhead = false) {
+  if (!seg) return;
   selectedSeg = seg;
   const fullName = LANG_NAMES[seg.lang] || seg.lang.toUpperCase();
-  document.getElementById("segTitle").textContent =
-    `${fullName} [${seg.lang.toUpperCase()}] (${seg.lang_family}) — ${seg.segment_id}`;
-  document.getElementById("segMetaBadge").textContent =
-    `${seg.prototype_role} | ${seg.genre_tier} | F0 r=${seg.f0_pitch_corr}`;
+  document.getElementById("segTitle").textContent = `${fullName} [${seg.lang.toUpperCase()}] · ${seg.lang_family}`;
+  document.getElementById("segIdBadge").textContent = seg.segment_id;
 
-  updateLangPillHighlight(seg.lang);
+  const roleText =
+    seg.prototype_role === "archetype"
+      ? `Rank #${seg.rank_in_lang || 1} Medoid`
+      : seg.prototype_role === "boundary_outlier"
+        ? "Boundary Outlier"
+        : "SLERP Waypoint";
+  document.getElementById("segRolePill").textContent = roleText;
+  document.getElementById("segGenrePill").textContent = String(seg.genre_tier || "").replace("_", " ");
+  document.getElementById("segF0Pill").textContent = `WORLD F0 r = ${Number(seg.f0_pitch_corr || 0).toFixed(3)}`;
 
-  const srcRel = audioMode === "orig" ? seg.orig_wav : seg.delex_wav;
-  const prevTime = audioPlayer.currentTime || 0;
-  audioPlayer.src = `assets/${srcRel}`;
-  audioPlayer.currentTime = Math.min(prevTime, Math.max(0, seg.duration_sec - 0.1));
-  if (autoPlay) {
-    audioPlayer.play().catch(() => {});
-  }
+  const syls = seg.syllables || [];
+  const nMarkers = syls.filter(s => s.is_marker).length;
+  document.getElementById("segSylPill").textContent = `${syls.length} Syllables (${nMarkers} H1)`;
+
+  const rawPath = segAudioMode === "orig" ? seg.orig_wav : seg.delex_wav;
+  setAudioSourceWithFallback(audioPlayer, rawPath, {
+    preserveTime: preservePlayhead,
+    seekTime: 0,
+    autoPlay
+  });
+
   drawMap();
   drawTimeline();
 }
 
+function updateSegTimeReadout() {
+  if (!selectedSeg) return;
+  const dur = Number.isFinite(audioPlayer.duration) && audioPlayer.duration > 0.1 ? audioPlayer.duration : (selectedSeg.duration_sec || 1.0);
+  const cur = Math.min(dur, audioPlayer.currentTime || 0);
+  document.getElementById("segTimeReadout").textContent = `${cur.toFixed(2)}s / ${dur.toFixed(2)}s`;
+}
+
 function drawTimeline() {
-  tlCtx.clearRect(0, 0, tlCanvas.width, tlCanvas.height);
+  const { w: W, h: H } = canvasSizes.tl;
+  tlCtx.clearRect(0, 0, W, H);
   if (!selectedSeg) return;
 
   const dur = Math.max(selectedSeg.duration_sec || 1.0, 0.1);
-  const W = tlCanvas.width;
-  const H = tlCanvas.height;
-  const pitchTop = 18, pitchBottom = 148;
-  const sylTop = 164, sylHeight = 52;
+  const padL = 48, padR = 16;
+  const plotW = W - padL - padR;
+  const pitchTop = 22, pitchBottom = 152;
+  const sylTop = 176, sylHeight = 58;
 
-  // 1. Draw F0 Contour (Hz -> log semitone axis)
+  const xOfT = t => padL + Math.max(0, Math.min(1, t / dur)) * plotW;
+
+  // Wells
+  tlCtx.fillStyle = "#f8fafc";
+  tlCtx.strokeStyle = "#e2e8f0";
+  tlCtx.lineWidth = 1;
+  tlCtx.beginPath();
+  tlCtx.roundRect(padL, pitchTop, plotW, pitchBottom - pitchTop, 5);
+  tlCtx.roundRect(padL, sylTop, plotW, sylHeight, 5);
+  tlCtx.fill();
+  tlCtx.stroke();
+
+  // 1. F0 Contour on Log-Hz Axis
   const f0s = selectedSeg.f0_contour_hz || [];
   const ts = selectedSeg.f0_timeline_sec || [];
   const voiced = f0s.filter(v => v > 55);
-  const minF0 = voiced.length ? Math.max(55, Math.min(...voiced) * 0.9) : 80;
-  const maxF0 = voiced.length ? Math.max(minF0 + 30, Math.max(...voiced) * 1.1) : 400;
+  const minF0 = voiced.length ? Math.max(55, Math.min(...voiced) * 0.88) : 85;
+  const maxF0 = voiced.length ? Math.max(minF0 + 35, Math.max(...voiced) * 1.12) : 380;
+  const midF0 = Math.sqrt(minF0 * maxF0);
 
-  tlCtx.strokeStyle = "#334155";
-  tlCtx.lineWidth = 1;
-  tlCtx.beginPath();
-  tlCtx.moveTo(0, pitchBottom);
-  tlCtx.lineTo(W, pitchBottom);
-  tlCtx.stroke();
+  [minF0, midF0, maxF0].forEach(fv => {
+    const norm = (Math.log2(fv) - Math.log2(minF0)) / Math.max(0.1, Math.log2(maxF0) - Math.log2(minF0));
+    const y = pitchBottom - (0.08 + norm * 0.84) * (pitchBottom - pitchTop);
+    tlCtx.strokeStyle = "#e2e8f0";
+    tlCtx.beginPath();
+    tlCtx.moveTo(padL, y);
+    tlCtx.lineTo(padL + plotW, y);
+    tlCtx.stroke();
+    tlCtx.fillStyle = "#64748b";
+    tlCtx.font = "600 10px ui-monospace, monospace";
+    tlCtx.textAlign = "right";
+    tlCtx.fillText(`${Math.round(fv)}Hz`, padL - 5, y + 3);
+  });
 
-  tlCtx.strokeStyle = "#facc15";
-  tlCtx.lineWidth = 2.2;
+  tlCtx.strokeStyle = "#1d4ed8";
+  tlCtx.lineWidth = 2.4;
   let drawing = false;
   tlCtx.beginPath();
   for (let i = 0; i < f0s.length; i++) {
@@ -195,9 +2096,9 @@ function drawTimeline() {
       drawing = false;
       continue;
     }
-    const x = (ts[i] / dur) * W;
-    const norm = (Math.log2(f) - Math.log2(minF0)) / Math.max(Math.log2(maxF0) - Math.log2(minF0), 0.1);
-    const y = pitchBottom - norm * (pitchBottom - pitchTop);
+    const x = xOfT(ts[i]);
+    const norm = (Math.log2(f) - Math.log2(minF0)) / Math.max(0.1, Math.log2(maxF0) - Math.log2(minF0));
+    const y = pitchBottom - (0.08 + norm * 0.84) * (pitchBottom - pitchTop);
     if (!drawing) {
       tlCtx.moveTo(x, y);
       drawing = true;
@@ -207,104 +2108,199 @@ function drawTimeline() {
   }
   tlCtx.stroke();
 
-  // 2. Draw Aligned Syllables (H1 Marker vs. Immediate Neighbor vs. H3 Buffered Non-Marker)
+  // 2. Aligned IPA Syllables & Marker Regimes
+  const curT = audioPlayer.currentTime || 0;
   (selectedSeg.syllables || []).forEach(s => {
-    const x0 = (s.start / dur) * W;
-    const x1 = Math.max(x0 + 3, (s.end / dur) * W);
-    let fill = "#10b981"; // H3 dist >= 2
-    if (s.is_marker) fill = "#f97316";
+    const x0 = xOfT(s.start);
+    const x1 = Math.max(x0 + 3, xOfT(s.end));
+    const bw = Math.max(2.5, x1 - x0 - 1.2);
+    let fill = "#059669"; // H3 dist >= 2
+    if (s.is_marker) fill = "#ea580c";
     else if (s.dist_to_marker < 2) fill = "#64748b";
 
-    tlCtx.fillStyle = fill + "cc";
-    tlCtx.strokeStyle = "#0f172a";
-    tlCtx.lineWidth = 1;
-    tlCtx.fillRect(x0, sylTop, x1 - x0, sylHeight);
-    tlCtx.strokeRect(x0, sylTop, x1 - x0, sylHeight);
+    const isAct = curT >= s.start && curT <= s.end && !audioPlayer.paused;
 
-    if (x1 - x0 >= 18) {
+    tlCtx.fillStyle = fill;
+    tlCtx.globalAlpha = 0.90;
+    tlCtx.beginPath();
+    tlCtx.roundRect(x0 + 0.6, sylTop + 4, bw, sylHeight - 8, 4);
+    tlCtx.fill();
+    tlCtx.globalAlpha = 1.0;
+
+    if (isAct) {
+      tlCtx.strokeStyle = "#0f172a";
+      tlCtx.lineWidth = 2;
+      tlCtx.stroke();
+    }
+
+    if (bw >= 18) {
       tlCtx.fillStyle = "#ffffff";
-      tlCtx.font = "11px sans-serif";
+      tlCtx.font = "700 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
       tlCtx.textAlign = "center";
-      const label = s.phonemes.length > 7 ? s.phonemes.slice(0, 6) + "…" : s.phonemes;
-      tlCtx.fillText(label, 0.5 * (x0 + x1), sylTop + 28);
-      if (s.is_marker && x1 - x0 >= 32) {
-        tlCtx.font = "9px sans-serif";
-        tlCtx.fillText("H1", 0.5 * (x0 + x1), sylTop + 44);
+      const rawPh = segAudioMode === "delex" ? "/ə-a/" : String(s.phonemes || "");
+      const label = rawPh.length > 7 ? rawPh.slice(0, 6) + "…" : rawPh;
+      tlCtx.fillText(label, x0 + 0.6 + bw * 0.5, sylTop + 26);
+      if (bw >= 30) {
+        tlCtx.font = "600 8.5px ui-monospace, monospace";
+        tlCtx.fillStyle = "rgba(255,255,255,0.88)";
+        const subTag = s.is_marker ? "H1 (d=0)" : s.dist_to_marker < 2 ? "d=1" : "H3 (d≥2)";
+        tlCtx.fillText(subTag, x0 + 0.6 + bw * 0.5, sylTop + 43);
       }
     }
   });
 
-  // 3. Moving Playhead Cursor
-  const curT = audioPlayer.currentTime || 0;
-  const px = Math.min(W, Math.max(0, (curT / dur) * W));
-  tlCtx.strokeStyle = "#38bdf8";
+  // Time ticks
+  tlCtx.fillStyle = "#64748b";
+  tlCtx.font = "600 10px ui-monospace, monospace";
+  tlCtx.textAlign = "center";
+  const stepT = dur <= 4.0 ? 0.5 : 1.0;
+  for (let t = 0; t <= dur + 0.01; t += stepT) {
+    tlCtx.fillText(`${t.toFixed(1)}s`, xOfT(t), H - 8);
+  }
+
+  // 3. Synchronized Playhead Cursor
+  const px = xOfT(Math.min(dur, Math.max(0, curT)));
+  tlCtx.strokeStyle = "#e11d48";
   tlCtx.lineWidth = 2;
   tlCtx.beginPath();
-  tlCtx.moveTo(px, 0);
-  tlCtx.lineTo(px, H);
+  tlCtx.moveTo(px, pitchTop - 2);
+  tlCtx.lineTo(px, sylTop + sylHeight + 4);
   tlCtx.stroke();
 }
 
-function tickPlayhead() {
-  if (!audioPlayer.paused) {
-    drawTimeline();
-  }
-  requestAnimationFrame(tickPlayhead);
+tlCanvas.addEventListener("click", ev => {
+  if (!selectedSeg) return;
+  const rect = tlCanvas.getBoundingClientRect();
+  const padL = 48, padR = 16;
+  const plotW = Math.max(10, rect.width - padL - padR);
+  const relX = (ev.clientX - rect.left - padL) / plotW;
+  if (relX < -0.02 || relX > 1.02) return;
+  const dur = selectedSeg.duration_sec || 1.0;
+  audioPlayer.currentTime = Math.max(0, Math.min(dur - 0.02, relX * dur));
+  updateSegTimeReadout();
+  drawTimeline();
+});
+
+audioPlayer.addEventListener("timeupdate", () => {
+  updateSegTimeReadout();
+  drawTimeline();
+});
+
+/* Projection toggle, Language Filter/Jump Chips, & SLERP Stepper */
+function setProjection(proj) {
+  currentProj = proj;
+  document.getElementById("btnProjUmap").classList.toggle("active", proj === "umap");
+  document.getElementById("btnProjPca").classList.toggle("active", proj === "pca");
+  drawMap();
 }
 
-mapCanvas.addEventListener("click", ev => {
-  if (!demoBundle) return;
-  const rect = mapCanvas.getBoundingClientRect();
-  const scaleX = mapCanvas.width / rect.width;
-  const scaleY = mapCanvas.height / rect.height;
-  const cx = (ev.clientX - rect.left) * scaleX;
-  const cy = (ev.clientY - rect.top) * scaleY;
-  const vp = computeViewport();
-
-  let best = null;
-  let bestDist = 28;
-  (demoBundle.prototypes || []).forEach(p => {
-    const [sx, sy] = toScreen(...getCoord(p), vp);
-    const d = Math.hypot(sx - cx, sy - cy);
-    if (d < bestDist) {
-      bestDist = d;
-      best = p;
-    }
-  });
-  if (best) {
-    selectSegment(best, true);
-    return;
-  }
-  // If user clicked near a centroid, pick rank-1 archetype for that language
-  (demoBundle.centroids || []).forEach(c => {
-    const [sx, sy] = toScreen(...getCoord(c), vp);
-    if (Math.hypot(sx - cx, sy - cy) < 22) {
-      const arch = (demoBundle.prototypes || []).find(
-        p => p.lang === c.lang && p.prototype_role === "archetype"
-      );
-      if (arch) selectSegment(arch, true);
-    }
-  });
-});
-
-document.getElementById("projSelect").addEventListener("change", ev => {
-  currentProj = ev.target.value;
-  drawMap();
-});
+document.getElementById("btnProjUmap").addEventListener("click", () => setProjection("umap"));
+document.getElementById("btnProjPca").addEventListener("click", () => setProjection("pca"));
 
 document.getElementById("btnModeOrig").addEventListener("click", () => {
-  audioMode = "orig";
+  if (segAudioMode === "orig") return;
+  const wasPlaying = !audioPlayer.paused;
+  segAudioMode = "orig";
   document.getElementById("btnModeOrig").classList.add("active");
   document.getElementById("btnModeDelex").classList.remove("active");
-  if (selectedSeg) selectSegment(selectedSeg, !audioPlayer.paused);
+  if (selectedSeg) selectSegment(selectedSeg, wasPlaying, true);
 });
 
 document.getElementById("btnModeDelex").addEventListener("click", () => {
-  audioMode = "delex";
+  if (segAudioMode === "delex") return;
+  const wasPlaying = !audioPlayer.paused;
+  segAudioMode = "delex";
   document.getElementById("btnModeDelex").classList.add("active");
   document.getElementById("btnModeOrig").classList.remove("active");
-  if (selectedSeg) selectSegment(selectedSeg, !audioPlayer.paused);
+  if (selectedSeg) selectSegment(selectedSeg, wasPlaying, true);
 });
+
+function updateFilterChipUI() {
+  document.querySelectorAll("#langPills .lang-pill").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.lang === activeLangFilter);
+  });
+}
+
+function buildLanguagePills() {
+  const wrap = document.getElementById("langPills");
+  if (!wrap || !demoBundle) return;
+  wrap.innerHTML = "";
+
+  const allBtn = document.createElement("button");
+  allBtn.type = "button";
+  allBtn.className = "lang-pill active";
+  allBtn.dataset.lang = "";
+  allBtn.textContent = "All (15)";
+  allBtn.addEventListener("click", () => {
+    activeLangFilter = "";
+    updateFilterChipUI();
+    drawMap();
+  });
+  wrap.appendChild(allBtn);
+
+  const langs = [...new Set((demoBundle.prototypes || []).map(p => p.lang))].sort();
+  langs.forEach(lg => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "lang-pill";
+    btn.dataset.lang = lg;
+    btn.style.borderLeft = `4px solid ${colorForLang(lg)}`;
+    btn.textContent = `${lg.toUpperCase()} · ${LANG_NAMES[lg] || lg}`;
+    btn.addEventListener("click", () => {
+      activeLangFilter = lg;
+      updateFilterChipUI();
+      const protos = (demoBundle.prototypes || []).filter(p => p.lang === lg);
+      if (protos.length) {
+        const curIdx =
+          selectedSeg && selectedSeg.lang === lg
+            ? protos.findIndex(p => p.segment_id === selectedSeg.segment_id)
+            : -1;
+        const nextProto = protos[(curIdx + 1) % protos.length];
+        selectSegment(nextProto, true, false);
+      } else {
+        drawMap();
+      }
+    });
+    wrap.appendChild(btn);
+  });
+}
+
+function renderSlerpPips() {
+  const pipsWrap = document.getElementById("slerpPips");
+  if (!pipsWrap || !activeSlerpPath) return;
+  pipsWrap.innerHTML = "";
+  activeSlerpPath.steps.forEach((st, idx) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "slerp-pip" + (idx === activeSlerpStepIdx ? " active" : "");
+    b.textContent = `t=${st.t.toFixed(2)}`;
+    b.addEventListener("click", () => {
+      document.getElementById("slerpSlider").value = String(idx);
+      applySlerpStep(idx);
+    });
+    pipsWrap.appendChild(b);
+  });
+}
+
+function applySlerpStep(stepIdx) {
+  if (!activeSlerpPath) return;
+  const clamped = Math.max(0, Math.min(activeSlerpPath.steps.length - 1, stepIdx));
+  activeSlerpStepIdx = clamped;
+  const st = activeSlerpPath.steps[clamped];
+  if (!st) return;
+
+  activeLangFilter = "";
+  updateFilterChipUI();
+
+  document.getElementById("slerpLabel").textContent =
+    `SLERP Geodesic: ${(LANG_NAMES[activeSlerpPath.lang_from] || activeSlerpPath.lang_from)} → ${(LANG_NAMES[activeSlerpPath.lang_to] || activeSlerpPath.lang_to)}`;
+  document.getElementById("slerpStepInfo").textContent = `t = ${st.t.toFixed(2)} · ${st.lang.toUpperCase()}`;
+  renderSlerpPips();
+
+  const proto = (demoBundle.prototypes || []).find(p => p.segment_id === st.segment_id);
+  if (proto) selectSegment(proto, true, false);
+  else drawMap();
+}
 
 document.getElementById("slerpSelect").addEventListener("change", ev => {
   const pid = ev.target.value;
@@ -323,119 +2319,361 @@ document.getElementById("slerpSelect").addEventListener("change", ev => {
     slider.value = "0";
     applySlerpStep(0);
   }
-  drawMap();
 });
-
-function applySlerpStep(stepIdx) {
-  if (!activeSlerpPath) return;
-  const st = activeSlerpPath.steps[stepIdx];
-  if (!st) return;
-  document.getElementById("slerpStepInfo").textContent =
-    `t = ${st.t.toFixed(2)} (${st.lang.toUpperCase()})`;
-  const proto = (demoBundle.prototypes || []).find(p => p.segment_id === st.segment_id);
-  if (proto) selectSegment(proto, true);
-}
 
 document.getElementById("slerpSlider").addEventListener("input", ev => {
   applySlerpStep(parseInt(ev.target.value, 10));
 });
 
-/* ABX Blind Perceptual Probe */
+document.getElementById("btnSlerpPrev").addEventListener("click", () => {
+  if (!activeSlerpPath) return;
+  const next = Math.max(0, activeSlerpStepIdx - 1);
+  document.getElementById("slerpSlider").value = String(next);
+  applySlerpStep(next);
+});
+
+document.getElementById("btnSlerpNext").addEventListener("click", () => {
+  if (!activeSlerpPath) return;
+  const next = Math.min(activeSlerpPath.steps.length - 1, activeSlerpStepIdx + 1);
+  document.getElementById("slerpSlider").value = String(next);
+  applySlerpStep(next);
+});
+
+/* ==========================================================================
+   4. Blind Perceptual ABX Listening Lab
+   ========================================================================== */
+
+function updateAbxStimulusCardsUI() {
+  ["A", "B", "X"].forEach(letter => {
+    const card = document.getElementById(`btnPlay${letter}`);
+    const tag = document.getElementById(`heardTag${letter}`);
+    const icon = document.getElementById(`stimIcon${letter}`);
+    const txt = document.getElementById(`stimText${letter}`);
+    const isPlaying = abxPlayingStim === letter && !abxAudio.paused;
+    const isHeard = abxHeardSet.has(letter);
+
+    card.classList.toggle("playing", isPlaying);
+    tag.classList.toggle("heard", isHeard);
+    tag.textContent = isPlaying ? "Playing…" : isHeard ? "✓ Heard" : "Unplayed";
+    icon.innerHTML = isPlaying ? "&#9632;" : "&#9654;";
+    txt.textContent = isPlaying
+      ? `Stop ${letter === "X" ? "Probe X" : "Stimulus " + letter}`
+      : `Play ${letter === "X" ? "Probe X" : "Stimulus " + letter}`;
+  });
+}
+
+abxAudio.addEventListener("ended", () => {
+  abxPlayingStim = null;
+  updateAbxStimulusCardsUI();
+});
+
+abxAudio.addEventListener("pause", () => {
+  updateAbxStimulusCardsUI();
+});
+
+function getFilteredAbxPool() {
+  if (!abxManifest || !Array.isArray(abxManifest.trials)) return [];
+  if (abxFilterMode === "within") {
+    const sub = abxManifest.trials.filter(t => t.same_language_family === true);
+    if (sub.length) return sub;
+  } else if (abxFilterMode === "cross") {
+    const sub = abxManifest.trials.filter(t => t.same_language_family === false);
+    if (sub.length) return sub;
+  }
+  return abxManifest.trials;
+}
+
 function loadRandomAbxTrial() {
-  if (!abxManifest || !abxManifest.trials || !abxManifest.trials.length) return;
-  const idx = Math.floor(Math.random() * abxManifest.trials.length);
-  abxTrial = abxManifest.trials[idx];
+  const pool = getFilteredAbxPool();
+  if (!pool.length) return;
+  abxAudio.pause();
+  abxPlayingStim = null;
+  abxHeardSet = new Set();
+
+  let candidate = pool[Math.floor(Math.random() * pool.length)];
+  if (pool.length > 1 && abxTrial && candidate.trial_id === abxTrial.trial_id) {
+    candidate = pool[(pool.indexOf(candidate) + 1) % pool.length];
+  }
+  abxTrial = candidate;
+  abxTrialSerial += 1;
   abxAnswered = false;
-  document.getElementById("abxFeedback").textContent =
-    `Trial ${abxTrial.trial_id} loaded (languages hidden until you guess).`;
+
+  document.getElementById("abxTrialBadge").textContent = `Trial #${abxTrialSerial}`;
+  document.getElementById("abxTrialId").textContent = abxTrial.trial_id;
+  document.getElementById("abxPoolInfo").textContent = `${pool.length} Active Trials · Artist-Disjoint`;
+
+  const fb = document.getElementById("abxFeedback");
+  fb.className = "abx-feedback-box";
+  fb.innerHTML = `<span class="feedback-placeholder">Trial <strong>${abxTrial.trial_id}</strong> ready — languages hidden until you decide whether Probe X matches A or B.</span>`;
+  updateAbxStimulusCardsUI();
 }
 
-function playAbxStimulus(relPath) {
-  if (!relPath) return;
-  abxAudio.src = `assets/${relPath}`;
-  abxAudio.play().catch(() => {});
+function playAbxLetter(letter) {
+  if (!abxTrial) return;
+  if (abxPlayingStim === letter && !abxAudio.paused) {
+    abxAudio.pause();
+    abxPlayingStim = null;
+    updateAbxStimulusCardsUI();
+    return;
+  }
+  const fieldMap = {
+    A: abxTrial.stimulus_A_delex_mp3 || abxTrial.stimulus_A_delex_wav,
+    B: abxTrial.stimulus_B_delex_mp3 || abxTrial.stimulus_B_delex_wav,
+    X: abxTrial.stimulus_X_delex_mp3 || abxTrial.stimulus_X_delex_wav
+  };
+  const rel = fieldMap[letter];
+  if (!rel) return;
+
+  abxPlayingStim = letter;
+  abxHeardSet.add(letter);
+  setAudioSourceWithFallback(abxAudio, rel, { preserveTime: false, seekTime: 0, autoPlay: true });
+  updateAbxStimulusCardsUI();
 }
 
-document.getElementById("btnNextAbx").addEventListener("click", loadRandomAbxTrial);
-document.getElementById("btnPlayA").addEventListener("click", () => abxTrial && playAbxStimulus(abxTrial.stimulus_A_delex_wav));
-document.getElementById("btnPlayB").addEventListener("click", () => abxTrial && playAbxStimulus(abxTrial.stimulus_B_delex_wav));
-document.getElementById("btnPlayX").addEventListener("click", () => abxTrial && playAbxStimulus(abxTrial.stimulus_X_delex_wav));
+function findFamilyName(lg) {
+  return (
+    avgEntriesByLang[lg]?.lang_family ||
+    EMPIRICAL_LANG_REF[lg]?.lang_family ||
+    demoBundle?.centroids?.find(c => c.lang === lg)?.lang_family ||
+    "Unknown Family"
+  );
+}
 
 function submitAbxGuess(choice) {
   if (!abxTrial) return;
   const ok = choice === abxTrial.correct_answer;
+
   if (!abxAnswered) {
     abxAnswered = true;
     abxTotalCount += 1;
     if (ok) abxCorrectCount += 1;
-    const scoreEl = document.getElementById("abxScore");
-    if (scoreEl) {
-      const pct = Math.round((100 * abxCorrectCount) / abxTotalCount);
-      scoreEl.textContent = `Score: ${abxCorrectCount} / ${abxTotalCount} (${pct}%)`;
-    }
+
+    const pct = (100 * abxCorrectCount) / abxTotalCount;
+    document.getElementById("abxScore").textContent =
+      `${abxCorrectCount} / ${abxTotalCount} (${pct.toFixed(1)}%)`;
+    document.getElementById("abxAccuracyFill").style.width = `${Math.min(100, pct).toFixed(1)}%`;
+
+    const delta = pct - 50.0;
+    document.getElementById("abxChanceDelta").textContent =
+      `${delta >= 0 ? "+" : ""}${delta.toFixed(1)}% relative to 50.0% random chance (${abxTotalCount} ${abxTotalCount === 1 ? "trial" : "trials"})`;
   }
+
+  const tCode = abxTrial.target_lang;
+  const fCode = abxTrial.foil_lang;
+  const tName = LANG_NAMES[tCode] || tCode.toUpperCase();
+  const fName = LANG_NAMES[fCode] || fCode.toUpperCase();
+  const tFam = findFamilyName(tCode);
+  const fFam = findFamilyName(fCode);
+  const sameFam = Boolean(abxTrial.same_language_family);
+  const foilLetter = abxTrial.correct_answer === "A" ? "B" : "A";
+
   const fb = document.getElementById("abxFeedback");
-  const tName = LANG_NAMES[abxTrial.target_lang] || abxTrial.target_lang.toUpperCase();
-  const fName = LANG_NAMES[abxTrial.foil_lang] || abxTrial.foil_lang.toUpperCase();
-  fb.textContent = ok
-    ? `Correct! X and ${choice} were both ${tName} [${abxTrial.target_lang.toUpperCase()}] (foil was ${fName} [${abxTrial.foil_lang.toUpperCase()}]).`
-    : `Not quite — X matched ${abxTrial.correct_answer} (${tName} [${abxTrial.target_lang.toUpperCase()}]), while foil was ${fName} [${abxTrial.foil_lang.toUpperCase()}].`;
+  fb.className = "abx-feedback-box " + (ok ? "correct" : "incorrect");
+  fb.innerHTML = `
+    <div class="abx-reveal-head">
+      <strong>${ok ? "✓ Correct Identification!" : `✗ Incorrect — Probe X matched Stimulus ${abxTrial.correct_answer}`}</strong>
+      <span class="phylo-badge">${sameFam ? `Same Language Family (${tFam})` : `Cross-Family Contrast (${tFam} vs. ${fFam})`}</span>
+    </div>
+    <div>
+      <strong>Probe X</strong> and <strong>Stimulus ${abxTrial.correct_answer}</strong> were both sung in
+      <strong>${tName} [${tCode.toUpperCase()}]</strong> (<em>${tFam}</em>) by different soloists, whereas
+      <strong>Stimulus ${foilLetter}</strong> was <strong>${fName} [${fCode.toUpperCase()}]</strong> (<em>${fFam}</em>).
+      ${sameFam
+        ? "Even within the same phylogenetic family and with all phonemes neutralized to /ə/–/a/, macro-prosodic phrasing and voice-quality tilt remain audible."
+        : "With lexical lyrics stripped via WORLD /ə/–/a/ resynthesis, discrimination relies purely on macro-prosodic pitch contours, rhythmic nPVI, and spectral tilt."}
+    </div>
+  `;
 }
+
+document.getElementById("btnNextAbx").addEventListener("click", loadRandomAbxTrial);
+document.getElementById("abxFilterSelect").addEventListener("change", ev => {
+  abxFilterMode = ev.target.value;
+  loadRandomAbxTrial();
+});
+document.getElementById("btnPlayA").addEventListener("click", () => playAbxLetter("A"));
+document.getElementById("btnPlayB").addEventListener("click", () => playAbxLetter("B"));
+document.getElementById("btnPlayX").addEventListener("click", () => playAbxLetter("X"));
 document.getElementById("btnGuessA").addEventListener("click", () => submitAbxGuess("A"));
 document.getElementById("btnGuessB").addEventListener("click", () => submitAbxGuess("B"));
 
-function buildLanguagePills() {
-  const wrap = document.getElementById("langPills");
-  if (!wrap || !demoBundle) return;
-  wrap.innerHTML = "";
-  const langs = [...new Set((demoBundle.prototypes || []).map(p => p.lang))].sort();
-  langs.forEach(lg => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "lang-pill";
-    btn.dataset.lang = lg;
-    btn.style.borderLeft = `4px solid ${colorForLang(lg)}`;
-    btn.textContent = `${lg.toUpperCase()} · ${LANG_NAMES[lg] || lg}`;
-    btn.addEventListener("click", () => {
-      const protos = (demoBundle.prototypes || []).filter(p => p.lang === lg);
-      if (!protos.length) return;
-      const curIdx = selectedSeg && selectedSeg.lang === lg
-        ? protos.findIndex(p => p.segment_id === selectedSeg.segment_id)
-        : -1;
-      const nextProto = protos[(curIdx + 1) % protos.length];
-      selectSegment(nextProto, true);
-    });
-    wrap.appendChild(btn);
+/* ==========================================================================
+   5. Publication Figures Lightbox Modal & Sticky Nav Observer
+   ========================================================================== */
+
+const figureCards = Array.from(document.querySelectorAll(".fig-card"));
+const figureModal = document.getElementById("figureModal");
+let activeModalFigIdx = 0;
+
+function openFigureModal(idx) {
+  if (!figureCards.length) return;
+  activeModalFigIdx = (idx + figureCards.length) % figureCards.length;
+  const card = figureCards[activeModalFigIdx];
+  const img = card.querySelector("img");
+  const tag = card.querySelector(".step-tag");
+  const cap = card.querySelector("figcaption");
+  const strongTitle = cap ? cap.querySelector("strong") : null;
+
+  const modalTag = document.getElementById("modalFigTag");
+  modalTag.className = tag ? tag.className : "step-tag step-h1";
+  modalTag.textContent = tag ? tag.textContent : "Publication Figure";
+
+  document.getElementById("modalFigTitle").textContent =
+    strongTitle ? strongTitle.textContent.replace(/:$/, "") : img.alt;
+  const modalImg = document.getElementById("modalFigImg");
+  modalImg.src = img.getAttribute("src"); // preserves relative assets/figures/... path
+  modalImg.alt = img.alt;
+  document.getElementById("modalFigCaption").innerHTML = cap ? cap.innerHTML : "";
+
+  figureModal.classList.remove("hidden");
+}
+
+function closeFigureModal() {
+  figureModal.classList.add("hidden");
+}
+
+figureCards.forEach((card, idx) => {
+  card.addEventListener("click", () => openFigureModal(idx));
+  card.addEventListener("keydown", ev => {
+    if (ev.key === "Enter" || ev.key === " ") {
+      ev.preventDefault();
+      openFigureModal(idx);
+    }
+  });
+});
+
+document.getElementById("btnModalClose").addEventListener("click", closeFigureModal);
+document.getElementById("btnModalPrev").addEventListener("click", () => openFigureModal(activeModalFigIdx - 1));
+document.getElementById("btnModalNext").addEventListener("click", () => openFigureModal(activeModalFigIdx + 1));
+
+figureModal.addEventListener("click", ev => {
+  if (ev.target === figureModal) closeFigureModal();
+});
+
+document.addEventListener("keydown", ev => {
+  if (figureModal.classList.contains("hidden")) return;
+  if (ev.key === "Escape") closeFigureModal();
+  else if (ev.key === "ArrowLeft") openFigureModal(activeModalFigIdx - 1);
+  else if (ev.key === "ArrowRight") openFigureModal(activeModalFigIdx + 1);
+});
+
+/* Sticky Navigation Scroll-Spy */
+function initScrollSpy() {
+  const sectionIds = ["overview", "average-songs", "latent-space", "abx-lab", "findings"];
+  const navLinks = Array.from(document.querySelectorAll(".nav-link"));
+
+  const observer = new IntersectionObserver(
+    entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const id = entry.target.id;
+          navLinks.forEach(link => {
+            link.classList.toggle("active", link.dataset.section === id);
+          });
+        }
+      });
+    },
+    { rootMargin: "-22% 0px -65% 0px", threshold: 0.02 }
+  );
+
+  sectionIds.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) observer.observe(el);
   });
 }
 
+/* ==========================================================================
+   60fps Animation Loop & Application Boot
+   ========================================================================== */
+
+function animationTick() {
+  if (!avgAudioPlayer.paused) {
+    updateAvgTimeReadout();
+    drawAvgSongCanvas();
+  }
+  if (!audioPlayer.paused) {
+    updateSegTimeReadout();
+    drawTimeline();
+  }
+  requestAnimationFrame(animationTick);
+}
+
+async function fetchJsonSafe(relUrl) {
+  try {
+    const res = await fetch(toAssetUrl(relUrl));
+    if (!res.ok) return null;
+    return await res.json();
+  } catch (_err) {
+    return null;
+  }
+}
+
 async function boot() {
-  const res = await fetch("assets/demo_bundle.json");
-  demoBundle = await res.json();
+  initScrollSpy();
 
-  buildLanguagePills();
+  // Load all three manifests concurrently using 100% relative `assets/...` URLs
+  const [bundleData, avgData, abxData] = await Promise.all([
+    fetchJsonSafe("assets/demo_bundle.json"),
+    fetchJsonSafe("assets/average_songs_manifest.json"),
+    fetchJsonSafe("assets/perceptual_abx_manifest.json")
+  ]);
 
-  const slerpSel = document.getElementById("slerpSelect");
-  (demoBundle.slerp_paths || []).forEach(p => {
-    const opt = document.createElement("option");
-    opt.value = p.path_id;
-    opt.textContent = `${p.lang_from.toUpperCase()} → ${p.lang_to.toUpperCase()}`;
-    slerpSel.appendChild(opt);
+  demoBundle = bundleData;
+  avgManifest = avgData;
+  abxManifest = abxData;
+  avgManifestLoaded = Boolean(avgManifest && extractRawEntriesFromManifest(avgManifest).length > 0);
+
+  hydrateAverageSongsDictionary();
+  updateDynamicCorpusMetrics();
+
+  // Banner notice if `assets/average_songs_manifest.json` is not yet built
+  const notice = document.getElementById("avgManifestNotice");
+  if (!avgManifestLoaded) {
+    notice.innerHTML =
+      "<strong>Note:</strong> Generative WORLD average-song manifest (<code>assets/average_songs_manifest.json</code>) is currently building or not yet exported — smoothly previewing each language&rsquo;s empirical LMM/H3 parameters alongside its <strong>Rank-1 Human Centroid Medoid</strong> from <code>assets/demo_bundle.json</code>.";
+    notice.classList.remove("hidden");
+  } else {
+    notice.classList.add("hidden");
+  }
+
+  renderAvgLanguageGrid();
+
+  // Populate 2D Explorer controls
+  if (demoBundle) {
+    buildLanguagePills();
+    const slerpSel = document.getElementById("slerpSelect");
+    (demoBundle.slerp_paths || []).forEach(p => {
+      const opt = document.createElement("option");
+      opt.value = p.path_id;
+      const fromName = LANG_NAMES[p.lang_from] || p.lang_from.toUpperCase();
+      const toName = LANG_NAMES[p.lang_to] || p.lang_to.toUpperCase();
+      opt.textContent = `${p.lang_from.toUpperCase()} (${fromName}) → ${p.lang_to.toUpperCase()} (${toName})`;
+      slerpSel.appendChild(opt);
+    });
+  }
+
+  // Size HiDPI canvases & observe container resize
+  refreshAllCanvases();
+  let resizeTimer = null;
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(refreshAllCanvases, 60);
   });
 
-  try {
-    const abxRes = await fetch("assets/perceptual_abx_manifest.json");
-    abxManifest = await abxRes.json();
-    loadRandomAbxTrial();
-  } catch (e) {}
+  // Initialize default selections
+  selectAverageLanguage("ara", false);
 
-  if (demoBundle.prototypes && demoBundle.prototypes.length > 0) {
-    selectSegment(demoBundle.prototypes[0], false);
+  if (demoBundle && Array.isArray(demoBundle.prototypes) && demoBundle.prototypes.length > 0) {
+    const initProto = findRank1Medoid("ara") || demoBundle.prototypes[0];
+    selectSegment(initProto, false, false);
   } else {
     drawMap();
   }
-  audioPlayer.addEventListener("timeupdate", drawTimeline);
-  requestAnimationFrame(tickPlayhead);
+
+  if (abxManifest) {
+    loadRandomAbxTrial();
+  }
+
+  requestAnimationFrame(animationTick);
 }
 
 boot();
