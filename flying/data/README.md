@@ -17,6 +17,8 @@
   "terminal": "2",            // 터미널 (선택)
   "gate": "255",              // 게이트 (선택)
   "boarding": "Zone 2",       // 탑승 존/그룹, 탑승권에 적힌 그대로 (선택)
+  "price": 117700,            // 낸 금액 합계, 1인 기준 (선택)
+  "currency": "KRW",          // 통화 코드 KRW·USD·EUR·GBP·JPY… (price가 있으면, 기본 KRW)
   "notes": ""                 // 메모 (선택)
 }
 ```

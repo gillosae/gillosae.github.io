@@ -124,15 +124,54 @@
   .grp-h .f { font-size: 1rem; line-height: 1; }
   .grp-h .c { margin-left: auto; font-family:'Inter',sans-serif; font-size: .7rem; font-weight: 600; color: var(--ink3); font-variant-numeric: tabular-nums; }
 
-  /* airport rows */
-  .rows { display: flex; flex-direction: column; gap: 5px; }
-  .row { display: flex; align-items: center; gap: 13px; border: 1px solid var(--line); border-radius: 13px;
-         padding: 11px 15px; cursor: pointer; background: none; width: 100%; text-align: left; transition: .16s; }
+  /* airport tab: summary + view toggle, grouped list, map */
+  .ap-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 14px 0 22px; }
+  .ap-sum { font-size: .78rem; color: var(--ink2); }
+  .ap-sum b { font-family:'Inter',sans-serif; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .ap-ctl { display: inline-flex; align-items: center; gap: 8px; }
+  .seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 99px; background: var(--panel); }
+  .seg .opt { padding: 5px 14px; }
+  .seg .opt.on { background: var(--bg); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.10); }
+  @media (prefers-color-scheme: dark) { .seg .opt.on { background: #32323d; } }
+  :root[data-theme="dark"] .seg .opt.on { background: #32323d; }
+  .chip { border: 1px solid var(--line); background: none; cursor: pointer; border-radius: 99px; padding: 5px 13px;
+          font-size: .745rem; font-weight: 600; color: var(--ink2); white-space: nowrap; transition: .16s; }
+  .chip:hover { color: var(--ink); border-color: var(--ink3); }
+  .chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+  .chip[hidden] { display: none; }
+
+  .rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .row { display: flex; align-items: center; gap: 12px; border: 1px solid var(--line); border-radius: 13px;
+         padding: 10px 14px; cursor: pointer; background: none; width: 100%; min-width: 0; text-align: left; transition: .16s; }
   .row:hover { border-color: var(--ink3); }
-  .row .code { font-family:'Inter',sans-serif; font-size: .76rem; font-weight: 800; color: var(--accent); width: 2.5rem; flex-shrink: 0; }
-  .row .an { flex: 1; font-size: .8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .row .an i { color: var(--ink3); font-style: normal; }
+  .row .ic { flex-shrink: 0; width: 38px; height: 38px; border-radius: 11px; overflow: hidden; display: grid; place-items: center;
+             background: var(--panel); font-size: 1.35rem; line-height: 1; }
+  .row .ic .mg { width: 38px; height: 38px; display: grid; place-items: center; color: #fff; font-family:'Inter',sans-serif; font-size: .68rem; font-weight: 800; }
+  .row .an i b { font-family:'Inter',sans-serif; font-weight: 800; color: var(--accent); margin-right: 5px; font-size: .69rem; overflow: visible; }
+  .tile.big .fg { width: 62px; height: 62px; display: grid; place-items: center; background: var(--panel); font-size: 2.1rem; line-height: 1; }
+  .row .an { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .row .an > b { font-size: .8rem; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row .an i { font-style: normal; font-size: .69rem; color: var(--ink3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .row .rc { font-family:'Inter',sans-serif; font-size: .72rem; font-weight: 700; color: var(--ink3); flex-shrink: 0; }
+  @media (max-width: 700px) { .rows { grid-template-columns: minmax(0, 1fr); } }
+
+  .mapbox { position: relative; border-radius: 16px; background: var(--panel); overflow: hidden; }
+  .mapbox svg { display: block; width: 100%; height: auto; }
+  .mapbox .land { fill: var(--ink3); fill-opacity: .34; }
+  .mapbox .rt { fill: none; stroke: var(--accent); stroke-linecap: round; transition: opacity .2s; }
+  .mapbox .routes[hidden] { display: none; }
+  .mapbox .dot { cursor: pointer; outline: none; }
+  .mapbox .dot circle.v { fill: var(--accent); stroke: var(--panel); transition: fill-opacity .16s; }
+  .mapbox .dot:hover circle.v { fill-opacity: .82; }
+  .mapbox .dot:focus-visible circle.v { stroke: var(--ink); }
+  .mapbox .dot circle.h { fill: transparent; }
+  .tip { position: absolute; z-index: 2; pointer-events: none; padding: 6px 10px; border-radius: 10px; background: var(--ink); color: var(--bg);
+         font-size: .7rem; line-height: 1.35; white-space: nowrap; box-shadow: var(--shadow); opacity: 0; transition: opacity .12s; }
+  .tip.on { opacity: 1; }
+  .tip b { font-family:'Inter',sans-serif; font-weight: 800; margin-right: 6px; }
+  .tip span { opacity: .75; }
+  .map-note { margin: 10px 2px 0; font-size: .69rem; color: var(--ink3); }
+  .map-note .sw { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); vertical-align: -1px; margin-right: 5px; }
 
   .none { text-align: center; padding: 58px 20px; color: var(--ink3); }
   .none span { font-size: 1.7rem; opacity: .45; display: block; margin-bottom: 12px; }
@@ -249,7 +288,20 @@
       <div id="g-ac"></div>
     </section>
 
-    <section id="tab-ap" class="panel" role="tabpanel" aria-labelledby="t-ap"><div id="g-ap"></div></section>
+    <section id="tab-ap" class="panel" role="tabpanel" aria-labelledby="t-ap">
+      <div class="ap-top">
+        <div class="ap-sum" id="ap-sum"></div>
+        <div class="ap-ctl">
+          <button class="chip" id="rt-btn" aria-pressed="false" hidden>경로</button>
+          <div class="seg" id="ap-view" role="group" aria-label="보기 방식">
+            <button class="opt on" data-view="list" aria-pressed="true">목록</button>
+            <button class="opt" data-view="map" aria-pressed="false">지도</button>
+          </div>
+        </div>
+      </div>
+      <div id="g-ap"></div>
+      <div id="ap-map" hidden></div>
+    </section>
   </div>
 
   <div class="ov" id="ov">
@@ -429,6 +481,20 @@
     bind(box);
   }
 
+  var REGION = { A:'아시아', E:'유럽', N:'북아메리카', L:'중남미', F:'아프리카', O:'오세아니아', X:'기타' };
+  var CMAP = {"Afghanistan":"AAF","Armenia":"AAM","Azerbaijan":"AAZ","Bahrain":"ABH","Bangladesh":"ABD","Bhutan":"ABT","British Indian Ocean Territory":"AIO","Brunei":"ABN","Burma":"AMM","Myanmar":"AMM","Cambodia":"AKH","China":"ACN","Cyprus":"ACY","East Timor":"ATL","Georgia":"AGE","Hong Kong":"AHK","India":"AIN","Indonesia":"AID","Iran":"AIR","Iraq":"AIQ","Israel":"AIL","Japan":"AJP","Jordan":"AJO","Kazakhstan":"AKZ","Kuwait":"AKW","Kyrgyzstan":"AKG","Laos":"ALA","Lebanon":"ALB","Macau":"AMO","Malaysia":"AMY","Maldives":"AMV","Mongolia":"AMN","Nepal":"ANP","North Korea":"AKP","Oman":"AOM","Pakistan":"APK","Palestine":"APS","Philippines":"APH","Qatar":"AQA","Saudi Arabia":"ASA","Singapore":"ASG","South Korea":"AKR","Sri Lanka":"ALK","Syria":"ASY","Taiwan":"ATW","Tajikistan":"ATJ","Thailand":"ATH","Turkey":"ATR","Turkmenistan":"ATM","United Arab Emirates":"AAE","Uzbekistan":"AUZ","Vietnam":"AVN","Yemen":"AYE","Christmas Island":"ACX","Cocos (Keeling) Islands":"ACC","Albania":"EAL","Austria":"EAT","Belarus":"EBY","Belgium":"EBE","Bosnia and Herzegovina":"EBA","Bulgaria":"EBG","Croatia":"EHR","Czech Republic":"ECZ","Denmark":"EDK","Estonia":"EEE","Faroe Islands":"EFO","Finland":"EFI","France":"EFR","Germany":"EDE","Gibraltar":"EGI","Greece":"EGR","Guernsey":"EGG","Hungary":"EHU","Iceland":"EIS","Ireland":"EIE","Isle of Man":"EIM","Italy":"EIT","Jersey":"EJE","Latvia":"ELV","Lithuania":"ELT","Luxembourg":"ELU","Macedonia":"EMK","Malta":"EMT","Moldova":"EMD","Montenegro":"EME","Netherlands":"ENL","Norway":"ENO","Poland":"EPL","Portugal":"EPT","Romania":"ERO","Russia":"ERU","Serbia":"ERS","Slovakia":"ESK","Slovenia":"ESI","Spain":"EES","Sweden":"ESE","Switzerland":"ECH","Ukraine":"EUA","United Kingdom":"EGB","Canada":"NCA","United States":"NUS","Greenland":"NGL","Bermuda":"NBM","Saint Pierre and Miquelon":"NPM","Mexico":"LMX","Anguilla":"LAI","Antigua and Barbuda":"LAG","Argentina":"LAR","Aruba":"LAW","Bahamas":"LBS","Barbados":"LBB","Belize":"LBZ","Bolivia":"LBO","Brazil":"LBR","British Virgin Islands":"LVG","Cayman Islands":"LKY","Chile":"LCL","Colombia":"LCO","Costa Rica":"LCR","Cuba":"LCU","Dominica":"LDM","Dominican Republic":"LDO","Ecuador":"LEC","El Salvador":"LSV","Falkland Islands":"LFK","French Guiana":"LGF","Grenada":"LGD","Guadeloupe":"LGP","Guatemala":"LGT","Guyana":"LGY","Haiti":"LHT","Honduras":"LHN","Jamaica":"LJM","Martinique":"LMQ","Montserrat":"LMS","Netherlands Antilles":"LAN","Nicaragua":"LNI","Panama":"LPA","Paraguay":"LPY","Peru":"LPE","Puerto Rico":"LPR","Saint Kitts and Nevis":"LKN","Saint Lucia":"LLC","Saint Vincent and the Grenadines":"LVC","Suriname":"LSR","Trinidad and Tobago":"LTT","Turks and Caicos Islands":"LTC","Uruguay":"LUY","Venezuela":"LVE","Virgin Islands":"LVI","Algeria":"FDZ","Angola":"FAO","Benin":"FBJ","Botswana":"FBW","Burkina Faso":"FBF","Burundi":"FBI","Cameroon":"FCM","Cape Verde":"FCV","Central African Republic":"FCF","Chad":"FTD","Comoros":"FKM","Congo (Brazzaville)":"FCG","Congo (Kinshasa)":"FCD","Cote d'Ivoire":"FCI","Djibouti":"FDJ","Egypt":"FEG","Equatorial Guinea":"FGQ","Eritrea":"FER","Ethiopia":"FET","Gabon":"FGA","Gambia":"FGM","Ghana":"FGH","Guinea":"FGN","Guinea-Bissau":"FGW","Kenya":"FKE","Lesotho":"FLS","Liberia":"FLR","Libya":"FLY","Madagascar":"FMG","Malawi":"FMW","Mali":"FML","Mauritania":"FMR","Mauritius":"FMU","Mayotte":"FYT","Morocco":"FMA","Mozambique":"FMZ","Namibia":"FNA","Niger":"FNE","Nigeria":"FNG","Reunion":"FRE","Rwanda":"FRW","Saint Helena":"FSH","Sao Tome and Principe":"FST","Senegal":"FSN","Seychelles":"FSC","Sierra Leone":"FSL","Somalia":"FSO","South Africa":"FZA","South Sudan":"FSS","Sudan":"FSD","Swaziland":"FSZ","Tanzania":"FTZ","Togo":"FTG","Tunisia":"FTN","Uganda":"FUG","Western Sahara":"FEH","Zambia":"FZM","Zimbabwe":"FZW","Australia":"OAU","American Samoa":"OAS","Cook Islands":"OCK","Fiji":"OFJ","French Polynesia":"OPF","Guam":"OGU","Kiribati":"OKI","Marshall Islands":"OMH","Micronesia":"OFM","Nauru":"ONR","New Caledonia":"ONC","New Zealand":"ONZ","Niue":"ONU","Norfolk Island":"ONF","Northern Mariana Islands":"OMP","Palau":"OPW","Papua New Guinea":"OPG","Samoa":"OWS","Solomon Islands":"OSB","Tonga":"OTO","Tuvalu":"OTV","Vanuatu":"OVU","Wallis and Futuna":"OWF","Johnston Atoll":"OUM","Midway Islands":"OUM","Wake Island":"OUM"};
+  function flagOf(code){
+    return code.length === 2 ? String.fromCodePoint(0x1F1E6 + code.charCodeAt(0) - 65, 0x1F1E6 + code.charCodeAt(1) - 65) : '🌐';
+  }
+  // the country flag is the airport's icon; with no known country, the old colour + code tile
+  function apIcon(c, m, cls){
+    var k = CMAP[m.country];
+    return k ? '<span class="' + cls + '" aria-hidden="true">' + flagOf(k.slice(1)) + '</span>'
+             : '<span class="' + cls + '" aria-hidden="true"><span class="mg" style="background:' + pal(c) + '">' + e(c) + '</span></span>';
+  }
+  var apList = [], LAND = null, mapReady = false, apView = 'list', apRoutes = false;
+  function store(k, v){ try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (x) {} return null; }
+
   function renderAp(){
     var box = document.getElementById('g-ap'), codes = Object.keys(visits);
     if (!codes.length){
@@ -436,24 +502,141 @@
         '<code>data/my-flights.json</code>에 기록을 추가하면 여기 모여요.</p></div>';
       return;
     }
-    var by = {};
-    codes.forEach(function(c){
-      var m = apBy[c] || { name:c, city:'', country:'기타' };
-      (by[m.country] = by[m.country]||[]).push({ c:c, m:m, n:visits[c].n });
+    apList = codes.map(function(c){
+      var m = apBy[c] || { name:c, city:'', country:'기타' }, k = CMAP[m.country] || 'X?';
+      return { c:c, m:m, n:visits[c].n, r:k.charAt(0), iso:k.slice(1) };
     });
-    var tot = function(k){ return by[k].reduce(function(s,x){ return s+x.n; },0); };
-    box.innerHTML = Object.keys(by).sort(function(a,b){ return tot(b)-tot(a)||a.localeCompare(b); }).map(function(c){
-      var it = by[c].sort(function(a,b){ return b.n-a.n||a.c.localeCompare(b.c); });
-      return '<div class="grp"><div class="grp-h" role="heading" aria-level="2"><span class="t">' + e(c) + '</span>' +
-        '<span class="c">' + it.length + '개 · ' + tot(c) + '회</span></div><div class="rows">' +
-        it.map(function(x){
-          return '<button class="row" data-t="ap" data-id="' + e(x.c) + '" aria-haspopup="dialog">' +
-            '<span class="code n">' + e(x.c) + '</span><span class="an">' + e(x.m.name) +
-            (x.m.city ? ' <i>' + e(x.m.city) + '</i>' : '') + '</span>' +
+    var regs = {}, cnt = {};
+    apList.forEach(function(x){
+      var R = regs[x.r] = regs[x.r] || { n:0, k:{} };
+      R.n += x.n;
+      var C = R.k[x.m.country] = R.k[x.m.country] || { n:0, a:[] };
+      C.n += x.n; C.a.push(x); cnt[x.m.country] = 1;
+    });
+    document.getElementById('ap-sum').innerHTML = '<b>' + apList.length + '</b>개 공항 · <b>' + Object.keys(cnt).length + '</b>개 국가';
+    box.innerHTML = Object.keys(regs).sort(function(a,b){ return regs[b].n-regs[a].n || a.localeCompare(b); }).map(function(r){
+      var R = regs[r], n = 0, rows = '';
+      Object.keys(R.k).sort(function(a,b){ return R.k[b].n-R.k[a].n || a.localeCompare(b); }).forEach(function(cn){
+        R.k[cn].a.sort(function(a,b){ return b.n-a.n || a.c.localeCompare(b.c); }).forEach(function(x){
+          n++;
+          rows += '<button class="row" data-t="ap" data-id="' + e(x.c) + '" aria-haspopup="dialog">' + apIcon(x.c, x.m, 'ic') +
+            '<span class="an"><b>' + e(x.m.name) + '</b><i><b>' + e(x.c) + '</b>' +
+            e((x.m.city ? x.m.city + ', ' : '') + x.m.country) + '</i></span>' +
             '<span class="rc">' + x.n + '회</span></button>';
-        }).join('') + '</div></div>';
+        });
+      });
+      return '<div class="grp"><div class="grp-h" role="heading" aria-level="2"><span class="t">' + e(REGION[r]) + '</span>' +
+        '<span class="c">' + n + '개 · ' + R.n + '회</span></div><div class="rows">' + rows + '</div></div>';
     }).join('');
     bind(box);
+  }
+
+  // ---- map. Natural Earth 1, same constants as flying/data/land.json (built with d3-geo)
+  function ne1(lon, lat){
+    var l = lon * Math.PI / 180, p = lat * Math.PI / 180, p2 = p*p, p4 = p2*p2;
+    var x = l * (0.8707 - 0.131979*p2 + p4*(-0.013791 + p4*(0.003971*p2 - 0.001529*p4)));
+    var y = p * (1.007226 + p2*(0.015085 + p4*(-0.044475 + 0.028874*p2 - 0.005916*p4)));
+    return [ LAND.tx + LAND.k * x, LAND.ty - LAND.k * y ];
+  }
+  function arc(a, b){
+    // great circle between two airports, as projected sub-paths (split where it crosses the date line)
+    var r = Math.PI/180, la1 = a.lat*r, lo1 = a.lon*r, la2 = b.lat*r, lo2 = b.lon*r;
+    var d = 2*Math.asin(Math.sqrt(Math.pow(Math.sin((la2-la1)/2),2) + Math.cos(la1)*Math.cos(la2)*Math.pow(Math.sin((lo2-lo1)/2),2)));
+    var N = Math.max(2, Math.ceil(d*12)), out = '', prev = null, W = LAND.k * 3;
+    for (var i = 0; i <= N; i++){
+      var t = i/N, A = d ? Math.sin((1-t)*d)/Math.sin(d) : 1, B = d ? Math.sin(t*d)/Math.sin(d) : 0;
+      var x = A*Math.cos(la1)*Math.cos(lo1) + B*Math.cos(la2)*Math.cos(lo2),
+          y = A*Math.cos(la1)*Math.sin(lo1) + B*Math.cos(la2)*Math.sin(lo2),
+          z = A*Math.sin(la1) + B*Math.sin(la2);
+      var q = ne1(Math.atan2(y, x)/r, Math.atan2(z, Math.sqrt(x*x+y*y))/r);
+      out += (!prev || Math.abs(q[0]-prev[0]) > W ? 'M' : 'L') + q[0].toFixed(1) + ' ' + q[1].toFixed(1);
+      prev = q;
+    }
+    return out;
+  }
+  function dots(){
+    var svg = document.getElementById('ap-svg'); if (!svg) return;
+    var w = svg.getBoundingClientRect().width || LAND.vb[2], small = w < 560;
+    var s = LAND.vb[2] / w;   // viewBox units per screen px
+    var pts = apList.filter(function(x){ return x.m.lat != null && x.m.lon != null; })
+      .sort(function(a,b){ return b.n-a.n || a.c.localeCompare(b.c); });      // small dots end up on top
+    document.getElementById('ap-dots').innerHTML = pts.map(function(x){
+      var q = ne1(x.m.lon, x.m.lat), r = Math.min(small ? 7 : 11, small ? 2.3 + 0.95*Math.sqrt(x.n) : 3.2 + 1.45*Math.sqrt(x.n)) * s;
+      return '<g class="dot" role="button" tabindex="0" data-id="' + e(x.c) + '" aria-haspopup="dialog" aria-label="' +
+        e(x.c + ', ' + x.m.name + (x.m.city ? ', ' + x.m.city : '') + ', ' + x.n + '회') + '">' +
+        '<circle class="h" cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="' + Math.max(r + 2*s, 11*s).toFixed(2) + '"/>' +
+        '<circle class="v" cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="' + r.toFixed(2) + '" stroke-width="' + (2*s).toFixed(2) + '"/></g>';
+    }).join('');
+  }
+  function buildMap(){
+    var box = document.getElementById('ap-map'), vb = LAND.vb, byPair = {};
+    (mine.flights||[]).forEach(function(f){
+      if (!f.from || !f.to || f.from === f.to) return;
+      var k = [f.from, f.to].sort().join('-');
+      byPair[k] = (byPair[k]||0) + 1;
+    });
+    var rt = Object.keys(byPair).map(function(k){
+      var p = k.split('-'), a = apBy[p[0]], b = apBy[p[1]];
+      if (!a || !b || a.lat == null || b.lat == null) return '';
+      var n = byPair[k], w = Math.min(2.4, 0.9 + 0.3*n), o = Math.min(.8, .26 + .09*n);
+      return '<path class="rt" vector-effect="non-scaling-stroke" stroke-width="' + w.toFixed(2) + '" stroke-opacity="' + o.toFixed(2) + '" d="' + arc(a, b) + '"/>';
+    }).join('');
+    box.innerHTML = '<div class="mapbox"><svg id="ap-svg" viewBox="' + vb.join(' ') + '" role="group" aria-label="가본 공항 ' + apList.length + '곳 지도">' +
+      '<path class="land" d="' + LAND.d + '"/><g class="routes" id="ap-routes" aria-hidden="true"' + (apRoutes ? '' : ' hidden') + '>' + rt + '</g><g id="ap-dots"></g></svg>' +
+      '<div class="tip" id="ap-tip" aria-hidden="true"></div></div>' +
+      '<p class="map-note"><span class="sw" aria-hidden="true"></span>점이 클수록 많이 방문한 공항 · 점을 누르면 비행 기록을 볼 수 있어요</p>';
+    dots();
+    var svg = document.getElementById('ap-svg'), tip = document.getElementById('ap-tip'), mb = box.firstChild;
+    function showTip(g){
+      var x = apBy[g.getAttribute('data-id')], v = visits[g.getAttribute('data-id')], rc = g.getBoundingClientRect(), mr = mb.getBoundingClientRect();
+      tip.innerHTML = '<b>' + e(g.getAttribute('data-id')) + '</b>' + e(x ? x.name : '') + '<br><span>' + e(x && x.city ? x.city + ' · ' : '') + (v ? v.n : 0) + '회</span>';
+      var tw = tip.offsetWidth, th = tip.offsetHeight, cx = rc.left + rc.width/2 - mr.left, top = rc.top - mr.top - th - 6;
+      if (top < 4) top = rc.bottom - mr.top + 6;
+      tip.style.left = Math.max(4, Math.min(mr.width - tw - 4, cx - tw/2)) + 'px';
+      tip.style.top = top + 'px';
+      tip.classList.add('on');
+    }
+    function hideTip(){ tip.classList.remove('on'); }
+    function dotOf(ev){ return ev.target.closest && ev.target.closest('.dot'); }
+    svg.addEventListener('mouseover', function(ev){ var g = dotOf(ev); if (g) showTip(g); });
+    svg.addEventListener('mouseout', function(ev){ if (dotOf(ev)) hideTip(); });
+    svg.addEventListener('focusin', function(ev){ var g = dotOf(ev); if (g) showTip(g); });
+    svg.addEventListener('focusout', hideTip);
+    svg.addEventListener('click', function(ev){ var g = dotOf(ev); if (g){ hideTip(); open('ap', g.getAttribute('data-id')); } });
+    svg.addEventListener('keydown', function(ev){
+      var g = dotOf(ev);
+      if (g && (ev.key === 'Enter' || ev.key === ' ')){ ev.preventDefault(); hideTip(); open('ap', g.getAttribute('data-id')); }
+    });
+    if (window.ResizeObserver){
+      var w0 = svg.getBoundingClientRect().width;
+      new ResizeObserver(function(){
+        var w = svg.getBoundingClientRect().width;
+        if (w && Math.abs(w - w0) > 1){ w0 = w; dots(); }
+      }).observe(svg);
+    }
+    mapReady = true;
+  }
+  function setView(v, save){
+    apView = v;
+    if (save) store('flying.apView', v);
+    Array.prototype.forEach.call(document.querySelectorAll('#ap-view .opt'), function(b){
+      var on = b.getAttribute('data-view') === v;
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var list = document.getElementById('g-ap'), map = document.getElementById('ap-map'), rb = document.getElementById('rt-btn');
+    var hasData = apList.length > 0;
+    list.hidden = v === 'map' && hasData; map.hidden = v !== 'map' || !hasData; rb.hidden = v !== 'map' || !hasData;
+    if (v === 'map' && hasData && !mapReady){
+      if (LAND) buildMap();
+      else fetch('data/land.json').then(function(r){ return r.json(); }).then(function(j){ LAND = j; if (apView === 'map' && !mapReady) buildMap(); })
+        .catch(function(){ map.innerHTML = '<div class="none"><p>지도를 불러오지 못했어요. 목록으로 볼 수 있어요.</p></div>'; });
+    } else if (v === 'map' && mapReady) dots();
+  }
+  function setRoutes(on, save){
+    apRoutes = on;
+    if (save) store('flying.apRoutes', on ? '1' : '0');
+    document.getElementById('rt-btn').setAttribute('aria-pressed', on ? 'true' : 'false');
+    var g = document.getElementById('ap-routes'); if (g) g.hidden = !on;
   }
 
   function renderHero(){
@@ -469,6 +652,12 @@
         Object.keys(cs).length + '</b> 국가</div>';
   }
 
+  // price as paid, in its own currency: ₩117,700, €45.99, $120.00
+  function money(v, cur){
+    cur = cur || 'KRW';
+    try { return new Intl.NumberFormat('ko-KR', { style:'currency', currency:cur, maximumFractionDigits: cur==='KRW'||cur==='JPY' ? 0 : 2 }).format(v); }
+    catch (x) { return v.toLocaleString('ko-KR') + ' ' + cur; }
+  }
   function flights(list, o){
     o = o || {};
     return '<ul class="fl">' + list.map(function(f){
@@ -482,6 +671,7 @@
       if (f.terminal) b.push('터미널 ' + e(f.terminal));
       if (f.gate) b.push('게이트 ' + e(f.gate));
       if (f.boarding) b.push(e(f.boarding));
+      if (typeof f.price === 'number') b.push(e(money(f.price, f.currency)));
       return '<li><div class="d">' + e(f.date||'') + (f.time ? ' ' + e(f.time) : '') + (o.dir ? ' · ' + (f.from===o.dir?'출발':'도착') : '') + '</div>' +
         '<div class="r">' + e(f.from||'?') + '<i>→</i>' + e(f.to||'?') + '</div>' +
         (b.length ? '<div class="m"><span>' + b.join('</span><span>') + '</span></div>' : '') +
@@ -523,8 +713,10 @@
   function sheetAp(c){
     var m = apBy[c] || { name:c, city:'', country:'' }, v = visits[c] || { f:[] };
     var f = desc(v.f), col = pal(c);
-    return '<div class="sh-h"><div class="tile big" aria-hidden="true"><div class="mg" style="background:' + col + '">' + e(c) +
-      '</div></div><div><h2 id="sh-t">' + e(m.name) + '</h2><p>' + e(m.city||'') +
+    var k = CMAP[m.country], icon = k
+      ? '<div class="tile big" aria-hidden="true"><div class="fg">' + flagOf(k.slice(1)) + '</div></div>'
+      : '<div class="tile big" aria-hidden="true"><div class="mg" style="background:' + col + '">' + e(c) + '</div></div>';
+    return '<div class="sh-h">' + icon + '<div><h2 id="sh-t">' + e(m.name) + '</h2><p>' + e(c) + ' · ' + e(m.city||'') +
       (m.city&&m.country?' · ':'') + e(m.country||'') + '</p></div></div>' +
       '<div class="lbl">' + f.length + '회 방문</div>' + flights(f, { al:1, dir:c });
   }
@@ -607,6 +799,12 @@
       list[to].focus();
       list[to].click();
     });
+    Array.prototype.forEach.call(document.querySelectorAll('#ap-view .opt'), function(b){
+      b.addEventListener('click', function(){ setView(b.getAttribute('data-view'), true); });
+    });
+    document.getElementById('rt-btn').addEventListener('click', function(){ setRoutes(apRoutes ? false : true, true); });
+    apRoutes = store('flying.apRoutes') !== '0'; setRoutes(apRoutes, false);
+    setView(store('flying.apView') === 'map' ? 'map' : 'list', false);
     document.getElementById('x').addEventListener('click', close);
     document.getElementById('ov').addEventListener('click', function(ev){ if (ev.target.id==='ov') close(); });
     document.addEventListener('keydown', function(ev){ if (ev.key==='Escape') close(); });
