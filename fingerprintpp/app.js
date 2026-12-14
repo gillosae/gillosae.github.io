@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Vocal Music under Phoneme-Conditional Analysis — Interactive Audio & Visualization
+   Linguistic Fingerprints of Vocal Music — Interactive Audio & Visualization
    Modules:
      1. Dynamic Corpus Metrics & Sticky Nav Observer
      2. Canonical Average Song Studio (15 Langs, 4-Mode Audio, 3-Track HiDPI Canvas,
