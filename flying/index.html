@@ -192,6 +192,13 @@
   .mapbox .dot:focus-visible circle.v { stroke: var(--ink); }
   .mapbox .dot circle.h { fill: transparent; }
   .mapbox .lab { font-family: 'Inter', sans-serif; font-weight: 700; fill: var(--ink); stroke: var(--bg); stroke-opacity: .85; paint-order: stroke; stroke-linejoin: round; pointer-events: none; letter-spacing: .01em; }
+  .maphint { position: absolute; z-index: 2; left: 50%; bottom: 12px; transform: translateX(-50%); padding: 7px 14px; border-radius: 99px; pointer-events: none;
+             background: rgba(20,20,26,.78); color: #fff; font-size: .72rem; font-weight: 600; white-space: nowrap; opacity: 0; transition: opacity .25s; }
+  .maphint.on { opacity: 1; }
+  @media (max-width: 600px) {
+    .mapbox { background: color-mix(in srgb, var(--accent) 9%, var(--bg)); }
+    .mapbox svg { height: 320px; }
+  }
   .tip { position: absolute; z-index: 2; pointer-events: none; display: flex; align-items: center; gap: 9px; padding: 8px 12px 8px 10px; border-radius: 12px;
          background: var(--bg); color: var(--ink); border: 1px solid var(--line); font-size: .72rem; line-height: 1.4; white-space: nowrap; box-shadow: var(--shadow);
          opacity: 0; transition: opacity .12s; }
@@ -636,8 +643,8 @@
     'Congo (Kinshasa)':'Dem. Rep. Congo', 'Congo (Brazzaville)':'Congo', 'Bosnia and Herzegovina':'Bosnia and Herz.',
     'Dominican Republic':'Dominican Rep.', 'Central African Republic':'Central African Rep.', 'Equatorial Guinea':'Eq. Guinea',
     'South Sudan':'S. Sudan', 'Western Sahara':'W. Sahara', 'Falkland Islands':'Falkland Is.', 'Solomon Islands':'Solomon Is.' };
-  var REGIONS = { all:null, asia:{ lon:[60,150], lat:[-12,52] }, eu:{ lon:[-12,42], lat:[34,62] }, am:{ lon:[-125,-55], lat:[-10,52] } };
-  var V = { z:1, tx:0, ty:0 }, MAXZ = 8, MI = null, engaged = false, animId = 0;
+  var REGIONS = { all:null, asia:{ lon:[60,150], lat:[-12,52], p:{ lon:[98,145], lat:[-10,42] } }, eu:{ lon:[-12,42], lat:[34,62] }, am:{ lon:[-125,-55], lat:[-10,52] } };
+  var V = { z:1, tx:0, ty:0 }, PH = 0, PHONE = false, MAXZ = 8, MI = null, engaged = false, animId = 0;
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   function wrapLon(l){ return ((l + LAND.rot + 540) % 360) - 180; }
   function ne1(lon, lat){
@@ -681,7 +688,7 @@
     var vb = LAND.vb, rect = MI.svg.getBoundingClientRect(), w = rect.width || vb[2], s = vb[2] / w, z = V.z;
     var sx = function(x){ return vb[0] + z*(x - vb[0]) + V.tx; }, sy = function(y){ return vb[1] + z*(y - vb[1]) + V.ty; };
     MI.scene.setAttribute('transform', 'translate(' + (vb[0]+V.tx).toFixed(2) + ' ' + (vb[1]+V.ty).toFixed(2) + ') scale(' + z.toFixed(4) + ') translate(' + (-vb[0]) + ' ' + (-vb[1]) + ')');
-    MI.svg.style.touchAction = z > 1.02 ? 'none' : 'pan-y';
+    MI.svg.style.touchAction = PHONE ? 'pan-y' : (z > 1.02 ? 'none' : 'pan-y');
     MI.zin.disabled = z >= MAXZ - 0.01; MI.zout.disabled = z <= 1.01;
     if (apRoutes){
       MI.routes.forEach(function(R){
@@ -694,13 +701,13 @@
     var pxs = MI.dots.map(function(D){
       var X = sx(D.p[0]), Y = sy(D.p[1]);
       D.el.setAttribute('transform', 'translate(' + X.toFixed(1) + ' ' + Y.toFixed(1) + ')');
-      var inside = X > vb[0] - 20*s && X < vb[0] + vb[2] + 20*s && Y > vb[1] - 20*s && Y < vb[1] + vb[3] + 20*s;
+      var inside = X > vb[0] - 20*s && X < vb[0] + vb[2] + 20*s && Y > vb[1] - 20*s && Y < vb[1] + PH + 20*s;
       D.el.style.display = inside ? '' : 'none';
       return { D:D, x:(X - vb[0]) / s, y:(Y - vb[1]) / s, vis:inside };
     });
     pxs.forEach(function(q){ if (q.vis) placed.push({ x0:q.x - q.D.rp - 1, y0:q.y - q.D.rp - 1, x1:q.x + q.D.rp + 1, y1:q.y + q.D.rp + 1, own:q.D }); });
     var hit = function(r, own){ return placed.some(function(o){ return o.own !== own && r.x0 < o.x1 && r.x1 > o.x0 && r.y0 < o.y1 && r.y1 > o.y0; }); };
-    var fs = small ? 10 : 11, lw = fs * 2.25, lh = fs + 2, W = vb[2] / s, H = vb[3] / s;
+    var fs = small ? 10 : 11, lw = fs * 2.25, lh = fs + 2, W = vb[2] / s, H = PH / s;
     pxs.forEach(function(q){
       var D = q.D, t = D.lab, show = false;
       if (q.vis && D.n >= lim){
@@ -721,7 +728,10 @@
   }
   function sizes(){
     if (!MI) return;
-    var vb = LAND.vb, w = MI.svg.getBoundingClientRect().width || vb[2], s = vb[2] / w, small = w < 560;
+    var vb = LAND.vb, rc = MI.svg.getBoundingClientRect(), w = rc.width || vb[2], s = vb[2] / w, small = w < 560;
+    PHONE = !!(window.matchMedia && matchMedia('(max-width: 600px)').matches);
+    var ph = PHONE && rc.height ? vb[2] * rc.height / w : vb[3];
+    if (Math.abs(ph - PH) > .01){ PH = ph; MI.svg.setAttribute('viewBox', vb[0] + ' ' + vb[1] + ' ' + vb[2] + ' ' + PH.toFixed(2)); clampV(); }
     MI.dots.forEach(function(D){
       var rp = Math.min(small ? 7 : 10, small ? 2.4 + 0.9*Math.sqrt(D.n) : 3.4 + 1.3*Math.sqrt(D.n));
       D.rp = rp;
@@ -733,10 +743,14 @@
     MI.labs.forEach(function(t){ t.setAttribute('font-size', ((small ? 10 : 11) * s).toFixed(2)); t.setAttribute('stroke-width', (3 * s).toFixed(2)); });
     layout();
   }
-  function clampV(){
+  function clampT(z, tx, ty){
     var W = LAND.vb[2], H = LAND.vb[3];
+    var cl = function(t, c, p){ return z*c <= p + .001 ? (p - z*c) / 2 : Math.min(0, Math.max(p - z*c, t)); };
+    return [ cl(tx, W, W), cl(ty, H, PH) ];
+  }
+  function clampV(){
     V.z = Math.max(1, Math.min(MAXZ, V.z));
-    V.tx = Math.min(0, Math.max(W - V.z*W, V.tx)); V.ty = Math.min(0, Math.max(H - V.z*H, V.ty));
+    var t = clampT(V.z, V.tx, V.ty); V.tx = t[0]; V.ty = t[1];
   }
   function zoomAt(z, cx, cy){
     // keep the map point under (cx, cy) (viewBox units from the map's top-left) where it is
@@ -744,12 +758,11 @@
     V.tx = cx - (cx - V.tx) * z / V.z; V.ty = cy - (cy - V.ty) * z / V.z; V.z = z;
     clampV(); layout();
   }
-  function flyTo(z, tx, ty){
+  function flyTo(z, tx, ty, instant){
     cancelAnimationFrame(animId);
-    var W = LAND.vb[2], H = LAND.vb[3];
     z = Math.max(1, Math.min(MAXZ, z));
-    tx = Math.min(0, Math.max(W - z*W, tx)); ty = Math.min(0, Math.max(H - z*H, ty));
-    if (reduce){ V.z = z; V.tx = tx; V.ty = ty; layout(); return; }
+    var t = clampT(z, tx, ty); tx = t[0]; ty = t[1];
+    if (reduce || instant){ V.z = z; V.tx = tx; V.ty = ty; layout(); return; }
     var a = { z:V.z, tx:V.tx, ty:V.ty }, t0 = performance.now(), D = 420;
     (function step(now){
       var u = Math.min(1, (now - t0) / D), k = u < .5 ? 4*u*u*u : 1 - Math.pow(-2*u + 2, 3) / 2;
@@ -759,21 +772,24 @@
     })(t0);
   }
   function zoomBy(f){
-    var W = LAND.vb[2], H = LAND.vb[3], z = Math.max(1, Math.min(MAXZ, V.z * f));
-    var cx = W/2, cy = H/2;
+    var W = LAND.vb[2], z = Math.max(1, Math.min(MAXZ, V.z * f));
+    var cx = W/2, cy = PH/2;
     flyTo(z, cx - (cx - V.tx) * z / V.z, cy - (cy - V.ty) * z / V.z);
   }
-  function fitRegion(key){
-    var R = REGIONS[key], W = LAND.vb[2], H = LAND.vb[3], vb = LAND.vb;
-    if (!R) return flyTo(1, 0, 0);
+  function fitRegion(key, instant){
+    var R = REGIONS[key], W = LAND.vb[2], vb = LAND.vb;
+    if (R && PHONE && R.p) R = R.p;
+    if (!R) return flyTo(1, 0, 0, instant);
     var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
     for (var i = 0; i <= 8; i++) for (var j = 0; j <= 8; j++){
       var p = ne1(R.lon[0] + (R.lon[1]-R.lon[0])*i/8, R.lat[0] + (R.lat[1]-R.lat[0])*j/8);
       x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]);
     }
-    var z = Math.min(MAXZ, .92 * Math.min(W / (x1 - x0), H / (y1 - y0)));
-    flyTo(z, W/2 - z * ((x0 + x1)/2 - vb[0]), H/2 - z * ((y0 + y1)/2 - vb[1]));
+    var z = Math.min(MAXZ, .92 * Math.min(W / (x1 - x0), PH / (y1 - y0)));
+    flyTo(z, W/2 - z * ((x0 + x1)/2 - vb[0]), PH/2 - z * ((y0 + y1)/2 - vb[1]), instant);
   }
+  // the view the map opens with and the reset button returns to: the whole map, or East Asia on phones
+  function home(instant){ if (PHONE) fitRegion('asia', instant); else flyTo(1, 0, 0, instant); }
 
   function buildMap(){
     var box = document.getElementById('ap-map'), vb = LAND.vb, NS = 'http://www.w3.org/2000/svg';
@@ -798,7 +814,7 @@
       '<g id="ap-scene"><path class="sea" d="' + LAND.outline + '"/><path class="grat" clip-path="url(#ap-clip)" d="' + LAND.grat + '"/><g class="cty" clip-path="url(#ap-clip)">' +
       LAND.c.map(function(c){ return '<path' + (vis[c[0]] ? ' class="vis"' : '') + ' d="' + c[1] + '"/>'; }).join('') + '</g></g>' +
       '<g id="ap-routes" aria-hidden="true"></g><g id="ap-dots"></g><g id="ap-labs" aria-hidden="true"></g></svg>' +
-      '<div class="tip" id="ap-tip" aria-hidden="true"></div></div>' +
+      '<div class="tip" id="ap-tip" aria-hidden="true"></div><div class="maphint" id="ap-hint" aria-hidden="true">두 손가락으로 지도를 움직여요</div></div>' +
       '<div class="map-leg"><span class="lg"><i class="d d1"></i><i class="d d2"></i><i class="d d3"></i>방문 횟수</span><span class="lg"><i class="swc"></i>가본 나라</span>' +
       '<span class="lg"><i class="ln"></i>비행 경로 (굵을수록 자주)</span></div>' +
       '<p class="sr-only" id="map-help">지도 위에서 더하기와 빼기 키로 확대와 축소, 방향키로 이동할 수 있어요. 공항 점에서 Enter를 누르면 비행 기록이 열려요. 같은 내용이 목록에도 있어요.</p>';
@@ -827,7 +843,8 @@
       if (reduce) return;
       MI.routes.forEach(function(R){ R.el.classList.add('draw'); R.el.addEventListener('animationend', function(){ R.el.classList.remove('draw'); }, { once:true }); });
     };
-    var tip = document.getElementById('ap-tip'), mb = document.getElementById('mapbox');
+    var tip = document.getElementById('ap-tip'), mb = document.getElementById('mapbox'), hint = document.getElementById('ap-hint'), hintT = 0;
+    function showHint(){ if (hint.classList.contains('on')) return; hint.classList.add('on'); clearTimeout(hintT); hintT = setTimeout(function(){ hint.classList.remove('on'); }, 1500); }
     function showTip(g){
       var id = g.getAttribute('data-id'), x = apBy[id] || {}, v = visits[id], k = CMAP[x.country];
       tip.innerHTML = '<span class="tf">' + (k ? flagOf(k.slice(1)) : '') + '</span><span><b>' + e(x.name || id) + '</b><br><span>' + e((x.city ? x.city + ', ' : '') + (x.country || '')) + ' · ' + (v ? v.n : 0) + '회 방문</span></span>';
@@ -845,14 +862,14 @@
     svg.addEventListener('click', function(ev){
       var g = dotOf(ev); if (g && !moved){ hideTip(); open('ap', g.getAttribute('data-id')); }
     });
-    var local = function(cx, cy){ var r = svg.getBoundingClientRect(); return [ (cx - r.left) / r.width * vb[2], (cy - r.top) / r.height * vb[3] ]; };
+    var local = function(cx, cy){ var r = svg.getBoundingClientRect(); return [ (cx - r.left) / r.width * vb[2], (cy - r.top) / r.height * PH ]; };
     svg.addEventListener('keydown', function(ev){
-      var g = dotOf(ev), W = vb[2], H = vb[3], k = ev.key;
+      var g = dotOf(ev), W = vb[2], H = PH, k = ev.key;
       if (g && (k === 'Enter' || k === ' ')){ ev.preventDefault(); hideTip(); open('ap', g.getAttribute('data-id')); return; }
       if (ev.altKey || ev.ctrlKey || ev.metaKey) return;
       if (k === '+' || k === '=') zoomBy(1.6);
       else if (k === '-' || k === '_') zoomBy(1/1.6);
-      else if (k === '0') flyTo(1, 0, 0);
+      else if (k === '0') home();
       else if (k === 'ArrowLeft' && V.z > 1) flyTo(V.z, V.tx + W*.18, V.ty);
       else if (k === 'ArrowRight' && V.z > 1) flyTo(V.z, V.tx - W*.18, V.ty);
       else if (k === 'ArrowUp' && V.z > 1) flyTo(V.z, V.tx, V.ty + H*.18);
@@ -895,12 +912,14 @@
         V.z = z; V.tx = m[0] - (pinch.mx - pinch.tx) * z / pinch.z; V.ty = m[1] - (pinch.my - pinch.ty) * z / pinch.z;
         clampV(); layout(); return;
       }
-      if (!drag || (drag.touch && V.z <= 1.02)) return;
+      if (!drag) return;
       var dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
+      if (drag.touch){ if (Math.hypot(dx, dy) > 8) showHint(); return; }
       if (!moved && Math.hypot(dx, dy) > 4){ moved = true; try { svg.setPointerCapture(ev.pointerId); } catch (x) {} svg.classList.add('grab'); hideTip(); }
-      if (moved){ V.tx = drag.tx + dx / r.width * vb[2]; V.ty = drag.ty + dy / r.height * vb[3]; clampV(); layout(); }
+      if (moved){ V.tx = drag.tx + dx / r.width * vb[2]; V.ty = drag.ty + dy / r.height * PH; clampV(); layout(); }
     });
     var up = function(ev){
+      if (ev.type === 'pointercancel' && cnt() === 1 && !pinch && drag && drag.touch) showHint();
       delete ptrs[ev.pointerId]; svg.classList.remove('grab');
       if (cnt() < 2) pinch = null;
       if (cnt() === 0) drag = null;
@@ -909,7 +928,7 @@
     svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
     document.getElementById('z-in').addEventListener('click', function(){ zoomBy(1.7); });
     document.getElementById('z-out').addEventListener('click', function(){ zoomBy(1/1.7); });
-    document.getElementById('z-rs').addEventListener('click', function(){ flyTo(1, 0, 0); });
+    document.getElementById('z-rs').addEventListener('click', function(){ home(); });
     Array.prototype.forEach.call(box.querySelectorAll('[data-rg]'), function(b){
       b.addEventListener('click', function(){ fitRegion(b.getAttribute('data-rg')); });
     });
@@ -919,7 +938,7 @@
       var w0 = 0;
       new ResizeObserver(function(){ var w = svg.getBoundingClientRect().width; if (w && Math.abs(w - w0) > 1){ w0 = w; sizes(); } }).observe(svg);
     }
-    V = { z:1, tx:0, ty:0 }; mapReady = true; sizes();
+    V = { z:1, tx:0, ty:0 }; mapReady = true; sizes(); home(true);
     if (apRoutes) MI.draw();
   }
   function setView(v, save){
