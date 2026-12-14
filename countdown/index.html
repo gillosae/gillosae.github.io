@@ -15,22 +15,28 @@
     <link rel="stylesheet" href="countdown.css">
 </head>
 <body>
-    <div class="container">
+    <div class="container" role="main">
         <!-- Main Countdown -->
         <div class="main-countdown">
             <div class="main-header">
                 <h1 id="main-title">ACL ARR</h1>
                 <div class="main-date" id="main-date"></div>
             </div>
-            <div class="main-timer" id="main-timer"></div>
+            <!-- The timers below are rebuilt every second, which makes screen
+                 readers lose their place. They are hidden from screen readers,
+                 which read the plain text in the .sr-only elements instead
+                 (updated once a minute). -->
+            <div class="main-timer" id="main-timer" aria-hidden="true"></div>
+            <p class="sr-only" id="main-left"></p>
         </div>
 
         <!-- Secondary Countdowns -->
-        <div class="secondary-countdowns" id="secondary-countdowns"></div>
+        <div class="secondary-countdowns" id="secondary-countdowns" aria-hidden="true"></div>
+        <div class="sr-only" id="secondary-text"></div>
     </div>
 
     <!-- Noot Noot -->
-    <img src="noot-noot.gif?v=3" alt="" class="noot-noot" id="noot-noot-gif" draggable="false">
+    <img src="noot-noot.gif?v=3" alt="Pingu (plays a noot noot sound)" class="noot-noot" id="noot-noot-gif" draggable="false" role="button" tabindex="0">
     <audio id="noot-noot-sound" preload="auto">
         <source src="noot-noot.mp3" type="audio/mpeg">
     </audio>
@@ -100,6 +106,30 @@
             return `<div class="date-line1">${year}/<span class="date-highlight">${month}/${day}</span>${estSuffix}</div><div class="date-line2">${hour}:${minute} ${getLocalTimeZoneLabel(date)}</div>`;
         }
 
+        // For screen readers: "21 days, 3 hours, 12 minutes left". No seconds,
+        // so the text changes once a minute instead of every second.
+        function describeTimeLeft(timeLeft) {
+            if (!timeLeft.days && !timeLeft.hours && !timeLeft.minutes) {
+                return 'less than a minute left';
+            }
+            const unit = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+            return `${unit(timeLeft.days, 'day')}, ${unit(timeLeft.hours, 'hour')}, ` +
+                `${unit(timeLeft.minutes, 'minute')} left`;
+        }
+
+        // Only touch the DOM when the content really changes, so a screen
+        // reader that is reading it keeps its place.
+        function setText(element, text) {
+            if (element.textContent !== text) element.textContent = text;
+        }
+
+        function setHTML(element, html) {
+            if (element.lastHTML !== html) {
+                element.innerHTML = html;
+                element.lastHTML = html;
+            }
+        }
+
         function getVisibleEvents() {
             const upcoming = config.events.filter(e => {
                 return calculateTimeLeft(getEventDate(e)) !== null;
@@ -114,24 +144,29 @@
             const timerElement = document.getElementById('main-timer');
             const titleElement = document.getElementById('main-title');
             const dateElement = document.getElementById('main-date');
+            const leftElement = document.getElementById('main-left');
 
             if (!primary) {
-                titleElement.textContent = 'All Done!';
-                dateElement.innerHTML = '';
+                setText(titleElement, 'All Done!');
+                setHTML(dateElement, '');
                 timerElement.innerHTML = '<div class="expired">No upcoming events</div>';
+                setText(leftElement, 'No upcoming events');
                 return;
             }
 
             const targetDate = getEventDate(primary);
             const timeLeft = calculateTimeLeft(targetDate);
 
-            titleElement.textContent = primary.name;
-            dateElement.innerHTML = formatDate(targetDate, false, primary.est);
+            setText(titleElement, primary.name);
+            setHTML(dateElement, formatDate(targetDate, false, primary.est));
 
             if (!timeLeft) {
                 timerElement.innerHTML = '<div class="expired">Event has passed!</div>';
+                setText(leftElement, 'Event has passed!');
                 return;
             }
+
+            setText(leftElement, describeTimeLeft(timeLeft));
 
             timerElement.innerHTML = `
                 <div class="main-time-unit">
@@ -203,6 +238,30 @@
 
                 container.appendChild(card);
             });
+
+            updateSecondaryText(secondaries);
+        }
+
+        // The same events as the cards, for screen readers: a heading per
+        // event and one line of text, edited in place.
+        function updateSecondaryText(secondaries) {
+            const box = document.getElementById('secondary-text');
+            while (box.children.length > secondaries.length * 2) {
+                box.lastElementChild.remove();
+            }
+            secondaries.forEach((countdown, i) => {
+                let heading = box.children[i * 2];
+                let line = box.children[i * 2 + 1];
+                if (!heading) {
+                    heading = box.appendChild(document.createElement('h2'));
+                    line = box.appendChild(document.createElement('p'));
+                }
+                const targetDate = getEventDate(countdown);
+                const timeLeft = calculateTimeLeft(targetDate);
+                setText(heading, countdown.name);
+                setText(line, `${formatDate(targetDate, true, countdown.est)}, ` +
+                    (timeLeft ? describeTimeLeft(timeLeft) : 'passed'));
+            });
         }
 
         function updateAllCountdowns() {
@@ -224,7 +283,32 @@
 
         if (nootNootGif && nootNootSound) {
             console.log('Pingu initialized!'); // Debug log
-            
+
+            // The GIF's own address, without the ?v= / ?t= query
+            const gifSrc = nootNootGif.src.split('?')[0];
+
+            // The GIF loops forever. For people who ask their system for less
+            // motion, hold its first frame and play it only when clicked.
+            // (Nothing changes for everyone else.)
+            const reduceMotion = window.matchMedia &&
+                window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            let stillSrc = null;
+            let stillTimer = null;
+            const holdFirstFrame = () => {
+                try {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = nootNootGif.naturalWidth;
+                    canvas.height = nootNootGif.naturalHeight;
+                    canvas.getContext('2d').drawImage(nootNootGif, 0, 0);
+                    stillSrc = canvas.toDataURL();
+                    nootNootGif.src = stillSrc;
+                } catch (err) { /* keep the animated GIF */ }
+            };
+            if (reduceMotion) {
+                if (nootNootGif.complete && nootNootGif.naturalWidth) holdFirstFrame();
+                else nootNootGif.addEventListener('load', holdFirstFrame, { once: true });
+            }
+
             const handleNootNoot = (e) => {
                 e.preventDefault();
                 e.stopPropagation();
@@ -240,10 +324,13 @@
                 nootNootGif.style.cursor = 'default';
                 
                 // Reload GIF without clearing (prevents glitch)
-                const src = nootNootGif.src;
-                const baseSrc = src.split('?')[0];
-                nootNootGif.src = baseSrc + '?t=' + new Date().getTime();
-                
+                nootNootGif.src = gifSrc + '?t=' + new Date().getTime();
+                if (stillSrc) {
+                    // reduced motion: one loop (40 frames x 100 ms), then still again
+                    clearTimeout(stillTimer);
+                    stillTimer = setTimeout(() => { nootNootGif.src = stillSrc; }, 4000);
+                }
+
                 // Play sound after delay
                 setTimeout(() => {
                     nootNootSound.currentTime = 0;
@@ -263,6 +350,10 @@
             
             nootNootGif.addEventListener('click', handleNootNoot);
             nootNootGif.addEventListener('touchstart', handleNootNoot); // Mobile support
+            // It is a button (role="button", tabindex="0"), so keys work too
+            nootNootGif.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') handleNootNoot(e);
+            });
         } else {
             console.error('Pingu or sound not found!'); // Debug log
         }

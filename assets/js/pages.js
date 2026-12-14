@@ -44,7 +44,7 @@
   const here = norm(location.pathname);
   const width = Math.max(...pages.map((p) => p.url.length));
 
-  let dialog, input, list;
+  let dialog, input, list, status;
   let shown = [];
   let sel = 0;
 
@@ -86,18 +86,26 @@
           white-space: nowrap;
         }
         a::before { content: ""; flex: none; width: 1ch; }
-        a[aria-current]::before { content: "*"; color: #000; }
+        /* the second content adds what screen readers say for the "*";
+           browsers without that syntax drop it and keep the first */
+        a[aria-current]::before { content: "*"; content: "*" / "current page:"; color: #000; }
         .u { flex: none; width: ${width + 1}ch; }
         .t { color: #000; overflow: hidden; text-overflow: ellipsis; }
         [aria-selected="true"] a { background: yellow; }
         .none { padding: 0.15rem 1rem 0.15rem calc(1rem + 2ch); color: #888; }
+        /* read by screen readers only: out of flow, clipped to nothing */
+        .sr {
+          position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
+          overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+        }
         /* the site's own dark mode is invert(1) on body; this sits outside body */
         @media (prefers-color-scheme: dark) { dialog { filter: invert(1); } }
       </style>
       <dialog aria-label="Pages">
         <input type="text" role="combobox" aria-label="Filter pages" aria-controls="list"
-               aria-expanded="true" autocomplete="off" spellcheck="false">
-        <ul id="list" role="listbox"></ul>
+               aria-expanded="true" aria-autocomplete="list" autocomplete="off" spellcheck="false">
+        <ul id="list" role="listbox" aria-label="Pages"></ul>
+        <div class="sr" role="status"></div>
       </dialog>`;
     // Outside body: a filter on body (the theme's dark mode) would otherwise
     // invert this a second time.
@@ -106,6 +114,7 @@
     dialog = root.querySelector('dialog');
     input = root.querySelector('input');
     list = root.querySelector('ul');
+    status = root.querySelector('[role="status"]');
     input.placeholder = `${pages.length} pages`;
 
     // Keystrokes typed in here must not reach the page's own shortcuts
@@ -117,6 +126,9 @@
     input.addEventListener('input', () => {
       sel = 0;
       render();
+      // Screen readers hear how many pages are left after each keystroke.
+      const n = shown.length;
+      status.textContent = n ? `${n} page${n === 1 ? '' : 's'}` : 'no match';
     });
     list.addEventListener('mousemove', (e) => {
       const li = e.target.closest('[role="option"]');
@@ -164,6 +176,7 @@
     if (!shown.length) {
       const li = document.createElement('li');
       li.className = 'none';
+      li.setAttribute('role', 'none'); // a listbox holds options only; the status says it
       li.textContent = 'no match';
       list.append(li);
     }
@@ -201,6 +214,7 @@
   function open() {
     if (!dialog) build();
     input.value = '';
+    status.textContent = '';
     sel = 0;
     render();
     dialog.showModal();

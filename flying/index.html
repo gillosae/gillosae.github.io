@@ -181,10 +181,20 @@
     .sheet { padding: 22px 18px 20px; }
   }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+  /* text for screen readers only: out of flow, clipped to nothing */
+  .sr-only { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important;
+             margin: -1px !important; overflow: hidden !important; clip: rect(0,0,0,0) !important;
+             clip-path: inset(50%) !important; white-space: nowrap !important; border: 0 !important; }
+  /* the status line changes after the page is drawn: keep it off-screen and
+     outside the sticky bar, so those changes never touch a painted area
+     (measured: other spots made Chromium re-raster nearby text with 1-level
+     anti-aliasing differences) */
+  #live { left: -9999px; top: 0; }
 </style>
 </head>
 <body>
-  <div class="wrap">
+  <div class="wrap" role="main">
     <header>
       <h1>✈︎ Flying</h1><br>
       <a class="home" href="/">.. home</a>
@@ -192,62 +202,67 @@
     </header>
 
     <div class="tabs">
-      <div class="tabs-in">
-        <button class="tab active" data-tab="air">항공사</button>
-        <button class="tab" data-tab="ac">기종</button>
-        <button class="tab" data-tab="ap">공항</button>
+      <div class="tabs-in" role="tablist" aria-label="보기">
+        <button class="tab active" data-tab="air" role="tab" id="t-air" aria-selected="true" aria-controls="tab-air">항공사</button>
+        <button class="tab" data-tab="ac" role="tab" id="t-ac" aria-selected="false" aria-controls="tab-ac" tabindex="-1">기종</button>
+        <button class="tab" data-tab="ap" role="tab" id="t-ap" aria-selected="false" aria-controls="tab-ap" tabindex="-1">공항</button>
       </div>
     </div>
 
-    <section id="tab-air" class="panel active">
+    <section id="tab-air" class="panel active" role="tabpanel" aria-labelledby="t-air">
       <div class="bar">
         <div class="find">
-          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-          <input type="search" id="q-air" placeholder="항공사 검색">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input type="search" id="q-air" placeholder="항공사 검색" aria-label="항공사 검색">
         </div>
         <div class="opts">
-          <div class="set" id="sort-air">
-            <button class="opt on" data-sort="alpha">알파벳순</button>
-            <button class="opt" data-sort="country">국적별</button>
-            <button class="opt" data-sort="destinations">취항지순</button>
-            <button class="opt" data-sort="passengers">탑승객순</button>
+          <div class="set" id="sort-air" role="group" aria-label="정렬">
+            <button class="opt on" data-sort="alpha" aria-pressed="true">알파벳순</button>
+            <button class="opt" data-sort="country" aria-pressed="false">국적별</button>
+            <button class="opt" data-sort="destinations" aria-pressed="false">취항지순</button>
+            <button class="opt" data-sort="passengers" aria-pressed="false">탑승객순</button>
           </div>
-          <div class="set" id="filt-air">
-            <button class="opt on" data-filter="all">전체</button>
-            <button class="opt" data-filter="flown">탄 것</button>
-            <button class="opt" data-filter="not">안 탄 것</button>
+          <div class="set" id="filt-air" role="group" aria-label="필터">
+            <button class="opt on" data-filter="all" aria-pressed="true">전체</button>
+            <button class="opt" data-filter="flown" aria-pressed="false">탄 것</button>
+            <button class="opt" data-filter="not" aria-pressed="false">안 탄 것</button>
           </div>
         </div>
       </div>
       <div id="g-air" class="grid"></div>
     </section>
 
-    <section id="tab-ac" class="panel">
+    <section id="tab-ac" class="panel" role="tabpanel" aria-labelledby="t-ac">
       <div class="bar">
         <div class="find">
-          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-          <input type="search" id="q-ac" placeholder="기종 검색">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input type="search" id="q-ac" placeholder="기종 검색" aria-label="기종 검색">
         </div>
         <div class="opts">
-          <div class="set" id="filt-ac">
-            <button class="opt on" data-filter="all">전체</button>
-            <button class="opt" data-filter="flown">탄 것</button>
-            <button class="opt" data-filter="not">안 탄 것</button>
+          <div class="set" id="filt-ac" role="group" aria-label="필터">
+            <button class="opt on" data-filter="all" aria-pressed="true">전체</button>
+            <button class="opt" data-filter="flown" aria-pressed="false">탄 것</button>
+            <button class="opt" data-filter="not" aria-pressed="false">안 탄 것</button>
           </div>
         </div>
       </div>
       <div id="g-ac"></div>
     </section>
 
-    <section id="tab-ap" class="panel"><div id="g-ap"></div></section>
+    <section id="tab-ap" class="panel" role="tabpanel" aria-labelledby="t-ap"><div id="g-ap"></div></section>
   </div>
 
   <div class="ov" id="ov">
-    <div class="sheet">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t">
       <button class="x" id="x" aria-label="닫기">&times;</button>
       <div id="sh"></div>
     </div>
   </div>
+
+  <!-- result counts after a search or filter, for screen readers. Off-screen
+       and outside the sticky bar (see #live in the style), so its updates
+       never repaint anything visible. -->
+  <div class="sr-only" id="live" role="status"></div>
 
 <script>
 (function(){
@@ -263,6 +278,8 @@
   var air = [], ac = [], ap = [], mine = { flights:[], hiddenAirlines:[], customAirlines:[] };
   var apBy = {}, acBy = {}, fAir = {}, fAc = {}, visits = {};
   var S = { sort:'alpha', filter:'all', q:'', acFilter:'all', acQ:'' };
+  var shownCount = 0;   // cards in the last renderAir/renderAc, for the status line
+  var opener = null;    // what had focus before the sheet opened
 
   function e(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){
     return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -278,17 +295,19 @@
   function tile(o, big){
     // one shape for every airline: a square brand tile, or a colour+code
     // monogram for the handful with no artwork anywhere
+    // (aria-hidden: the name is always written next to the tile, so screen
+    // readers skip the logo / monogram)
     var cls = 'tile' + (big ? ' big' : '');
     var code = (o.iata || o.name.slice(0,2)).toUpperCase(), col = pal(o.iata || o.name);
     if (o.sq) {
-      return '<div class="' + cls + '"><img src="logos/sq/' + encodeURIComponent(o.iata) + '.png" alt="" ' +
+      return '<div class="' + cls + '" aria-hidden="true"><img src="logos/sq/' + encodeURIComponent(o.iata) + '.png" alt="" ' +
              'loading="lazy" decoding="async" onerror="__tf(this,\'' + col + '\',\'' + e(code) + '\')"></div>';
     }
-    return '<div class="' + cls + '"><div class="mg" style="background:' + col + '">' + e(code) + '</div></div>';
+    return '<div class="' + cls + '" aria-hidden="true"><div class="mg" style="background:' + col + '">' + e(code) + '</div></div>';
   }
   function acTile(x, big){
     var c = CAT_C[x.category] || '#64748b';
-    return '<div class="tile' + (big?' big':'') + '"><div class="mg" style="background:' + c + '">' + e(x.code) + '</div></div>';
+    return '<div class="tile' + (big?' big':'') + '" aria-hidden="true"><div class="mg" style="background:' + c + '">' + e(x.code) + '</div></div>';
   }
   function acName(c){ var x = acBy[c]; return x ? x.name : c; }
 
@@ -317,10 +336,12 @@
   }
 
   function cell(o, n, art, val){
-    return '<button class="cell' + (n?'':' off') + '" data-t="' + o._t + '" data-id="' + e(o._id) + '">' +
-      art + (n ? '<span class="cnt n">' + n + '</span>' : '') +
+    // screen readers hear "Korean Air, 2회 탑승" instead of a bare "2" badge
+    return '<button class="cell' + (n?'':' off') + '" data-t="' + o._t + '" data-id="' + e(o._id) + '" aria-haspopup="dialog">' +
+      art + (n ? '<span class="cnt n" aria-hidden="true">' + n + '</span>' : '') +
       '<span class="name">' + e(o._n) + '</span>' +
-      (val ? '<span class="val">' + e(val) + '</span>' : '') + '</button>';
+      (val ? '<span class="val">' + e(val) + '</span>' : '') +
+      (n ? '<span class="sr-only">, ' + n + '회 탑승</span>' : '') + '</button>';
   }
   // when a numeric sort is active the figure is shown on the card, so the
   // ordering is legible instead of looking arbitrary
@@ -337,12 +358,14 @@
     x._t='ac'; x._id=x.code; x._n=x.name;
     return cell(x, (fAc[x.code]||[]).length, acTile(x));
   }
+  // group titles are headings for screen readers (role="heading"), so they
+  // can jump from country to country
   function head(flag, name, done, all){
-    return '<div class="grp-h">' + (flag?'<span class="f">'+flag+'</span>':'') +
-      '<span class="t">' + e(name) + '</span><span class="c">' + done + ' / ' + all + '</span></div>';
+    return '<div class="grp-h" role="heading" aria-level="2">' + (flag?'<span class="f" aria-hidden="true">'+flag+'</span>':'') +
+      '<span class="t">' + e(name) + '</span><span class="c"><span class="sr-only">탄 것 </span>' + done + ' / ' + all + '</span></div>';
   }
   function headPlain(name, right){
-    return '<div class="grp-h"><span class="t">' + e(name) + '</span>' +
+    return '<div class="grp-h" role="heading" aria-level="2"><span class="t">' + e(name) + '</span>' +
       '<span class="c">' + e(right) + '</span></div>';
   }
 
@@ -354,7 +377,8 @@
       return !(S.filter==='flown' && !f) && !(S.filter==='not' && f);
     });
     box.className = S.sort==='country' ? '' : 'grid';
-    if (!L.length){ box.className=''; box.innerHTML='<div class="none"><span>🔍</span><p>결과가 없어요.</p></div>'; return; }
+    shownCount = L.length;
+    if (!L.length){ box.className=''; box.innerHTML='<div class="none"><span aria-hidden="true">🔍</span><p>결과가 없어요.</p></div>'; return; }
     if (S.sort==='country'){
       var g = {}; L.forEach(function(a){ (g[a.country]=g[a.country]||[]).push(a); });
       box.innerHTML = Object.keys(g).sort().map(function(c){
@@ -393,7 +417,8 @@
       var f = (fAc[x.code]||[]).length > 0;
       return !(S.acFilter==='flown' && !f) && !(S.acFilter==='not' && f);
     });
-    if (!L.length){ box.innerHTML='<div class="none"><span>🔍</span><p>결과가 없어요.</p></div>'; return; }
+    shownCount = L.length;
+    if (!L.length){ box.innerHTML='<div class="none"><span aria-hidden="true">🔍</span><p>결과가 없어요.</p></div>'; return; }
     box.innerHTML = CAT_O.map(function(k){
       var it = L.filter(function(x){ return x.category===k; }).sort(function(a,b){ return a.name.localeCompare(b.name); });
       if (!it.length) return '';
@@ -407,7 +432,7 @@
   function renderAp(){
     var box = document.getElementById('g-ap'), codes = Object.keys(visits);
     if (!codes.length){
-      box.innerHTML = '<div class="none"><span>✈︎</span><p>아직 방문한 공항이 없어요.<br>' +
+      box.innerHTML = '<div class="none"><span aria-hidden="true">✈︎</span><p>아직 방문한 공항이 없어요.<br>' +
         '<code>data/my-flights.json</code>에 기록을 추가하면 여기 모여요.</p></div>';
       return;
     }
@@ -419,10 +444,10 @@
     var tot = function(k){ return by[k].reduce(function(s,x){ return s+x.n; },0); };
     box.innerHTML = Object.keys(by).sort(function(a,b){ return tot(b)-tot(a)||a.localeCompare(b); }).map(function(c){
       var it = by[c].sort(function(a,b){ return b.n-a.n||a.c.localeCompare(b.c); });
-      return '<div class="grp"><div class="grp-h"><span class="t">' + e(c) + '</span>' +
+      return '<div class="grp"><div class="grp-h" role="heading" aria-level="2"><span class="t">' + e(c) + '</span>' +
         '<span class="c">' + it.length + '개 · ' + tot(c) + '회</span></div><div class="rows">' +
         it.map(function(x){
-          return '<button class="row" data-t="ap" data-id="' + e(x.c) + '">' +
+          return '<button class="row" data-t="ap" data-id="' + e(x.c) + '" aria-haspopup="dialog">' +
             '<span class="code n">' + e(x.c) + '</span><span class="an">' + e(x.m.name) +
             (x.m.city ? ' <i>' + e(x.m.city) + '</i>' : '') + '</span>' +
             '<span class="rc">' + x.n + '회</span></button>';
@@ -437,7 +462,7 @@
     var cs = {}; f.forEach(function(a){ cs[a.country]=1; });
     var acN = ac.filter(function(x){ return (fAc[x.code]||[]).length; }).length;
     document.getElementById('hero').innerHTML =
-      '<div class="hero-num n"><b>' + f.length + '</b><span>/ ' + air.length + '</span></div>' +
+      '<div class="hero-num n"><span class="sr-only">탄 항공사 </span><b>' + f.length + '</b><span>/ ' + air.length + '</span></div>' +
       '<div class="track"><i style="width:' + Math.max(pct, f.length?1.5:0) + '%"></i></div>' +
       '<div class="hero-sub"><b>' + (mine.flights||[]).length + '</b> 탑승 · <b>' +
         Object.keys(visits).length + '</b> 공항 · <b>' + acN + '</b>/' + ac.length + ' 기종 · <b>' +
@@ -459,7 +484,7 @@
     }).join('') + '</ul>';
   }
   function desc(a){ return a.slice().sort(function(x,y){ return (y.date||'').localeCompare(x.date||''); }); }
-  function nada(m){ return '<div class="none"><span>✈︎</span><p>' + m + '</p></div>'; }
+  function nada(m){ return '<div class="none"><span aria-hidden="true">✈︎</span><p>' + m + '</p></div>'; }
 
   function sheetAir(id){
     var a = air.filter(function(x){ return x.id===id; })[0];
@@ -470,8 +495,8 @@
     if (a.flagCarrier) t.push('플래그 캐리어');
     if (a.destinations) t.push('취항지 ' + a.destinations);
     if (a.passengersMillions) t.push('연 ' + a.passengersMillions + '백만 명');
-    return '<div class="sh-h">' + tile(a, true) + '<div><h2>' + e(a.name) + '</h2>' +
-      '<p>' + (a.flag||'') + ' ' + e(a.country) + '</p></div></div>' +
+    return '<div class="sh-h">' + tile(a, true) + '<div><h2 id="sh-t">' + e(a.name) + '</h2>' +
+      '<p><span aria-hidden="true">' + (a.flag||'') + '</span> ' + e(a.country) + '</p></div></div>' +
       (t.length ? '<div class="tags"><b>' + t.map(e).join('</b><b>') + '</b></div>' : '') +
       (f.length ? '<div class="lbl">' + f.length + '회 탑승</div>' + flights(f, { ac:1 })
                 : nada('아직 탑승 기록이 없어요.'));
@@ -480,7 +505,7 @@
     var x = acBy[code];
     if (!x) return nada('찾을 수 없어요.');
     var f = desc(fAc[code]||[]);
-    return '<div class="sh-h">' + acTile(x, true) + '<div><h2>' + e(x.name) + '</h2>' +
+    return '<div class="sh-h">' + acTile(x, true) + '<div><h2 id="sh-t">' + e(x.name) + '</h2>' +
       '<p>' + e(x.manufacturer) + '</p></div></div>' +
       '<div class="tags"><b>' + CAT_L[x.category] + '</b><b>' + e(x.code) + '</b></div>' +
       (f.length ? '<div class="lbl">' + f.length + '회 탑승</div>' + flights(f, { al:1 })
@@ -489,22 +514,38 @@
   function sheetAp(c){
     var m = apBy[c] || { name:c, city:'', country:'' }, v = visits[c] || { f:[] };
     var f = desc(v.f), col = pal(c);
-    return '<div class="sh-h"><div class="tile big"><div class="mg" style="background:' + col + '">' + e(c) +
-      '</div></div><div><h2>' + e(m.name) + '</h2><p>' + e(m.city||'') +
+    return '<div class="sh-h"><div class="tile big" aria-hidden="true"><div class="mg" style="background:' + col + '">' + e(c) +
+      '</div></div><div><h2 id="sh-t">' + e(m.name) + '</h2><p>' + e(m.city||'') +
       (m.city&&m.country?' · ':'') + e(m.country||'') + '</p></div></div>' +
       '<div class="lbl">' + f.length + '회 방문</div>' + flights(f, { al:1, dir:c });
   }
 
+  // The sheet is a modal dialog: focus moves into it, the page behind is
+  // inert (no Tab stops, hidden from screen readers), and focus returns to
+  // the card on close.
   function open(t, id){
+    var ov = document.getElementById('ov');
+    if (!ov.classList.contains('open')) opener = document.activeElement;
     document.getElementById('sh').innerHTML =
       t==='air' ? sheetAir(id) : t==='ac' ? sheetAc(id) : sheetAp(id);
-    document.getElementById('ov').classList.add('open');
+    ov.classList.add('open');
     document.body.style.overflow = 'hidden';
+    document.querySelector('.wrap').inert = true;
+    document.getElementById('x').focus({ preventScroll: true });
   }
   function close(){
-    document.getElementById('ov').classList.remove('open');
+    var ov = document.getElementById('ov'), was = ov.classList.contains('open');
+    ov.classList.remove('open');
     document.body.style.overflow = '';
+    document.querySelector('.wrap').inert = false;
+    if (!was) return;
+    if (opener && opener !== document.body && document.contains(opener)) opener.focus({ preventScroll: true });
+    else if (ov.contains(document.activeElement)) document.activeElement.blur();
+    opener = null;
   }
+  // a short line for screen readers after a search or filter
+  function say(msg){ document.getElementById('live').textContent = msg; }
+  function sayCount(word){ say(shownCount ? word + ' ' + shownCount + '개' : '결과가 없어요.'); }
   function bind(root){
     Array.prototype.forEach.call(root.querySelectorAll('[data-t]'), function(el){
       el.addEventListener('click', function(){ open(el.getAttribute('data-t'), el.getAttribute('data-id')); });
@@ -514,8 +555,9 @@
     var b = document.querySelectorAll(sel + ' .opt');
     Array.prototype.forEach.call(b, function(x){
       x.addEventListener('click', function(){
-        Array.prototype.forEach.call(b, function(y){ y.classList.remove('on'); });
+        Array.prototype.forEach.call(b, function(y){ y.classList.remove('on'); y.setAttribute('aria-pressed', 'false'); });
         x.classList.add('on');
+        x.setAttribute('aria-pressed', 'true');
         S[key] = x.getAttribute('data-sort') || x.getAttribute('data-filter');
         cb();
       });
@@ -524,19 +566,37 @@
 
   function init(){
     var deb = function(fn){ var t; return function(){ clearTimeout(t); t=setTimeout(fn,120); }; };
+    var airAndSay = function(){ renderAir(); sayCount('항공사'); };
+    var acAndSay = function(){ renderAc(); sayCount('기종'); };
     var qa = document.getElementById('q-air');
-    qa.addEventListener('input', deb(function(){ S.q = qa.value; renderAir(); }));
+    qa.addEventListener('input', deb(function(){ S.q = qa.value; airAndSay(); }));
     var qc = document.getElementById('q-ac');
-    qc.addEventListener('input', deb(function(){ S.acQ = qc.value; renderAc(); }));
-    seg('#sort-air','sort',renderAir); seg('#filt-air','filter',renderAir); seg('#filt-ac','acFilter',renderAc);
+    qc.addEventListener('input', deb(function(){ S.acQ = qc.value; acAndSay(); }));
+    seg('#sort-air','sort',airAndSay); seg('#filt-air','filter',airAndSay); seg('#filt-ac','acFilter',acAndSay);
     var tabs = document.querySelectorAll('.tab');
     Array.prototype.forEach.call(tabs, function(t){
       t.addEventListener('click', function(){
-        Array.prototype.forEach.call(tabs, function(y){ y.classList.remove('active'); });
+        Array.prototype.forEach.call(tabs, function(y){
+          y.classList.remove('active'); y.setAttribute('aria-selected', 'false'); y.tabIndex = -1;
+        });
         t.classList.add('active');
+        t.setAttribute('aria-selected', 'true'); t.tabIndex = 0;
         Array.prototype.forEach.call(document.querySelectorAll('.panel'), function(p){ p.classList.remove('active'); });
         document.getElementById('tab-' + t.getAttribute('data-tab')).classList.add('active');
       });
+    });
+    // tab list keys: Left/Right (wrapping), Home/End move to a tab and show it
+    document.querySelector('.tabs-in').addEventListener('keydown', function(ev){
+      var list = Array.prototype.slice.call(tabs), i = list.indexOf(document.activeElement), to = -1;
+      if (i < 0) return;
+      if (ev.key === 'ArrowRight') to = (i + 1) % list.length;
+      else if (ev.key === 'ArrowLeft') to = (i - 1 + list.length) % list.length;
+      else if (ev.key === 'Home') to = 0;
+      else if (ev.key === 'End') to = list.length - 1;
+      if (to < 0) return;
+      ev.preventDefault();
+      list[to].focus();
+      list[to].click();
     });
     document.getElementById('x').addEventListener('click', close);
     document.getElementById('ov').addEventListener('click', function(ev){ if (ev.target.id==='ov') close(); });
@@ -547,7 +607,7 @@
     renderHero(); renderAir(); renderAc(); renderAp(); init();
   }).catch(function(err){
     document.getElementById('g-air').innerHTML =
-      '<div class="none"><span>⚠︎</span><p>데이터를 불러오지 못했어요.<br>로컬에선 <code>python3 -m http.server</code>로 열어주세요.</p></div>';
+      '<div class="none"><span aria-hidden="true">⚠︎</span><p>데이터를 불러오지 못했어요.<br>로컬에선 <code>python3 -m http.server</code>로 열어주세요.</p></div>';
     console.error(err);
   });
 })();

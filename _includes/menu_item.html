@@ -1,11 +1,18 @@
 <ul>
   {%-for item in include.collection-%}
     <li>
+    {%- comment -%}
+      An item with sub-entries ("info", "publications", ...) is a section
+      title: role=heading lets screen readers jump between sections. A bare
+      span, so it looks exactly the same.
+    {%- endcomment -%}
+    {%- if item.entries -%}<span role="heading" aria-level="{{ include.level | default: 2 }}">{%- endif -%}
     {%- if item.url -%}
       <a href="{{ item.url }}">{{ item.title }}</a>
     {%- else -%}
       {{ item.title }}
     {%- endif -%}
+    {%- if item.entries -%}</span>{%- endif -%}
     </li>
 
     {%-if item.post_list-%}
@@ -20,7 +27,8 @@
     {%-endif-%}
 
     {%-if item.entries-%}
-      {%-include menu_item.html collection=item.entries-%}
+      {%- assign menu_sublevel = include.level | default: 2 | plus: 1 -%}
+      {%-include menu_item.html collection=item.entries level=menu_sublevel-%}
     {%-endif-%}
   {%-endfor-%}
 </ul>

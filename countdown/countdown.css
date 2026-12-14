@@ -649,3 +649,30 @@ body {
     }
 }
 
+/* Text for screen readers only: out of flow and clipped to nothing, so it
+   takes no space and paints nothing. */
+.sr-only {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    clip-path: inset(50%) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+}
+
+/* Only for people who ask their system for less motion: the cards don't
+   jump on hover. Nothing changes for everyone else. */
+@media (prefers-reduced-motion: reduce) {
+    .countdown-card {
+        transition: none;
+    }
+
+    .countdown-card:hover {
+        transform: none;
+    }
+}
+
