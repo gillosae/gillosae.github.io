@@ -11,6 +11,10 @@
     {%- endif -%}
   </title>
 
+  {%- if page.robots %}
+  <meta name="robots" content="{{ page.robots }}" />
+  {%- endif %}
+
   {%-seo title=false-%}
   {%-feed_meta-%}
 

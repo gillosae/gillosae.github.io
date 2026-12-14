@@ -1,0 +1,22 @@
+# Pages kept out of search and crawls: the /change draft and the two invitations.
+# Search engines are kept off them by a noindex tag on each page (they must be able to
+# fetch a page to see that tag). Crawlers that only read this file, such as AI crawlers,
+# are kept off them here, and so is Google's image crawler for the invitation photos.
+# Link-preview fetchers (KakaoTalk, Facebook, X) are not listed, so shared links still preview.
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: CCBot
+User-agent: PerplexityBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: Bytespider
+User-agent: meta-externalagent
+Disallow: /change
+Disallow: /senujin
+Disallow: /yoonyoung
+
+User-agent: Googlebot-Image
+Disallow: /senujin
+Disallow: /yoonyoung
