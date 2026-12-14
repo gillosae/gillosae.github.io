@@ -1,5 +1,13 @@
 {
   "flights": [
+    {
+      "airline": "RF",
+      "date": "2026-12-03",
+      "from": "CJJ",
+      "to": "NRT",
+      "flightNumber": "RF324",
+      "notes": "같이 간 사람: ho"
+    }
   ],
   "hiddenAirlines": [
   ],
