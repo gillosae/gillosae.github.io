@@ -45,11 +45,12 @@
     { "airline": "OZ", "date": "2026-05-11", "time": "20:50", "from": "BCN", "to": "ICN", "flightNumber": "OZ512", "seat": "36A", "gate": "E74", "boarding": "Zone 2" },
     { "airline": "VS", "date": "2026-06-26", "time": "12:25", "from": "ICN", "to": "LHR", "flightNumber": "VS206", "aircraft": "B789", "seat": "54K", "gate": "256", "boarding": "Group 9", "notes": "기체 이름: Penny Lane" },
     { "airline": "FR", "date": "2026-07-08", "time": "07:30", "from": "STN", "to": "OLB", "flightNumber": "FR6536", "aircraft": "B738", "seat": "28D" },
-    { "airline": "FR", "date": "2026-07-13", "time": "22:25", "from": "OLB", "to": "STN", "flightNumber": "FR6535", "aircraft": "B38M", "seat": "26C" },
+    { "airline": "FR", "date": "2026-07-13", "time": "22:25", "from": "OLB", "to": "STN", "flightNumber": "FR6535", "aircraft": "B38M", "seat": "26C", "notes": "기종: Boeing 737-8200" },
     { "airline": "LS", "date": "2026-08-04", "time": "07:30", "from": "STN", "to": "FCO", "flightNumber": "LS1543", "seat": "03A", "gate": "14" },
     { "airline": "LX", "date": "2026-08-16", "time": "17:00", "from": "ZRH", "to": "LHR", "flightNumber": "LX0326", "seat": "30F", "boarding": "Group 5" },
     { "airline": "VS", "date": "2026-08-24", "time": "13:25", "from": "LHR", "to": "ICN", "flightNumber": "VS208", "aircraft": "B789", "terminal": "3", "boarding": "Group 9", "notes": "기체 이름: Pin Up Girl" },
-    { "airline": "RF", "date": "2026-12-03", "time": "15:50", "from": "CJJ", "to": "NRT", "flightNumber": "RF324", "seat": "27E", "gate": "5B", "boarding": "Zone B", "notes": "같이 간 사람: ho" }
+    { "airline": "RF", "date": "2026-12-03", "time": "15:50", "from": "CJJ", "to": "NRT", "flightNumber": "RF324", "seat": "27E", "gate": "5B", "boarding": "Zone B", "notes": "같이 간 사람: ho" },
+    { "airline": "ZE", "date": "2026-12-06", "time": "18:45", "from": "NRT", "to": "ICN", "flightNumber": "ZE604", "notes": "같이 탄 사람: ho" }
   ],
   "hiddenAirlines": [
   ],
