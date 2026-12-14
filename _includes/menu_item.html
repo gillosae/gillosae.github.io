@@ -13,7 +13,10 @@
       {{ item.title }}
     {%- endif -%}
     {%- if item.entries -%}</span>{%- endif -%}
-    </li>
+    {%- comment -%}
+      Sub-lists sit inside their <li> (a <ul> may only contain <li>), so
+      screen readers announce the nesting. Same spacing and indent as before.
+    {%- endcomment -%}
 
     {%-if item.post_list-%}
       {%
@@ -30,5 +33,6 @@
       {%- assign menu_sublevel = include.level | default: 2 | plus: 1 -%}
       {%-include menu_item.html collection=item.entries level=menu_sublevel-%}
     {%-endif-%}
+    </li>
   {%-endfor-%}
 </ul>
