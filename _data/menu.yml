@@ -8,12 +8,6 @@ entries:
         url: mailto:hyway@snu.ac.kr
       - title: "<a href='https://scholar.google.com/citations?user=zYOzjfQAAAAJ&hl'>scholar<span class='sr-only'> profile</span></a> <a href='https://github.com/gillosae'>github<span class='sr-only'> profile</span></a> <a href='https://x.com/gillosaekim'>x<span class='sr-only'> (Twitter) profile</span></a> <a href='https://www.linkedin.com/in/hayoon-kim-ab187032a/'>linkedin<span class='sr-only'> profile</span></a> <a href='/assets/pdfs/Hayoon_Kim_CV.pdf'>cv<span class='sr-only'> (PDF)</span></a>"
 
-  - title: research interest
-    entries:
-      - title: "topic: human-centered audio understanding and generation."
-      - title: "method: data-centric modeling and learning-based audio systems."
-      - title: "application: expressive audio systems and accessibility."
-
   - title: publications
     entries:
       - title: '<u>Hayoon Kim</u>, Sungho Lee, Juhwi Kim, Bongwon Suh, and Kyogu Lee, "LipCoder: Voice-Enabled Coding Toolkit," in ACM SIGACCESS Conference on Computers and Accessibility (ASSETS) Poster & Demo, 2026. <a href="https://arxiv.org/abs/2608.30793">arXiv<span class="sr-only">: LipCoder paper</span></a> <a href="lipcoder">web<span class="sr-only">: LipCoder project page</span></a>'
