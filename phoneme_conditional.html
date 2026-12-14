@@ -1,0 +1,585 @@
+---
+layout: paper
+title: "Vocal Music under Phoneme-Conditional Analysis"
+description: "Can the sound of a language's singing be traced to specific phonemes? Phoneme-conditional analysis compares marker syllables with matched controls in the same song, across nine languages and 5,024 songs, and identifies the language of an unaccompanied vocal at 85.5% balanced accuracy. ISMIR 2026."
+styles: [/assets/css/phoneme.css]
+toc:
+  - { id: why, title: "The question" }
+  - { id: idea, title: "The idea" }
+  - { id: data, title: "Data and pipeline" }
+  - { id: effects, title: "What phonemes do" }
+  - { id: survive, title: "Speech to singing" }
+  - { id: language, title: "Language in a song" }
+  - { id: limits, title: "Limitations" }
+  - { id: cite, title: "Cite" }
+---
+<main class="page" id="article">
+
+<header class="hero" id="top">
+  <p class="eyebrow">ISMIR 2026</p>
+  <h1>Vocal Music under Phoneme-Conditional Analysis</h1>
+  <p class="authors">Hayoon Kim, Kyogu Lee</p>
+  <p class="affil">Music and Audio Research Group, Department of Intelligence and Information, Seoul National University. Kyogu Lee is also with AIIS and IPAI, Seoul National University.</p>
+  <ul class="links">
+    <li><a href="https://arxiv.org/abs/2608.30823"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h6"/></svg>Paper<span class="sr-only"> on arXiv</span></a></li>
+    <li><a href="https://arxiv.org/pdf/2608.30823"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>PDF</a></li>
+    <li><a href="https://github.com/gillosae/phoneme-conditional-singing-analysis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 8-4 4 4 4"/><path d="m15 8 4 4-4 4"/></svg>Code<span class="sr-only"> on GitHub</span></a></li>
+    <li><a href="https://www.youtube.com/watch?v=IFFw7LRZ-Y8"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Video<span class="sr-only">: ISMIR 2026 talk on YouTube</span></a></li>
+    <li><a href="#cite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17c2 0 3-1.5 3-4V7H5v6h3"/><path d="M15 17c2 0 3-1.5 3-4V7h-4v6h3"/></svg>Cite</a></li>
+  </ul>
+  <p class="lede">Arabic pop and Japanese pop do not sound alike, and not only because the words differ. We ask whether that difference can be measured, and whether it can be traced to particular phonemes. Our answer is a method that compares syllables built around a rare phoneme with matched syllables from the same song, so that singer, melody and genre cancel out. Across nine languages it finds small but systematic acoustic effects, and the profile they form is enough to name the language of an unaccompanied vocal.</p>
+  <p class="small muted">The journal extension of this work (IEEE TASLPRO) has its own page: <a href="/fingerprintpp/">interactive explorer of the journal extension</a>.</p>
+</header>
+
+<ul class="stats" aria-label="The study in numbers">
+  <li><span class="v">9</span><span class="l">languages from six families and three timing classes</span></li>
+  <li><span class="v">5,024</span><span class="l">chart songs with a trustworthy phone-level alignment</span></li>
+  <li><span class="v">5</span><span class="l">acoustic dimensions measured per phoneme</span></li>
+  <li><span class="v">85.5%</span><span class="l">balanced accuracy for nine-way language identification, folds grouped by artist (chance 11.1%)</span></li>
+</ul>
+
+<h2 id="why"><span class="no" aria-hidden="true">01</span>Why would languages sing differently?</h2>
+
+<p>Arabic singing favours dense, small ornaments around a narrow melodic core and bends syllable lengths around the beat. Japanese pop spreads its syllables almost evenly and avoids melisma. Neither habit belongs to one genre: Arabic ornamentation runs from <i>maqam</i> to contemporary pop, and Japanese evenness from <i>enka</i> to J-pop. That suggests the pattern comes from the language and not from musical convention alone.</p>
+
+<p>There is good evidence that linguistic structure shapes music. Rhythm in instrumental themes mirrors the timing of the composer's native language <a class="cite" href="#ref-patel">(Patel &amp; Daniele, 2003)</a>, lexical tone constrains melodic contour in tone languages <a class="cite" href="#ref-wong">(Wong &amp; Diehl, 2002)</a>, and the placement of stress in a line follows language-specific rules <a class="cite" href="#ref-hayes">(Hayes, 2009)</a>. Three gaps remain, and they define this paper.</p>
+
+<div class="cards">
+  <div class="card"><span class="ix" aria-hidden="true">GAP 1</span><h3>Resolution</h3><p>Rhythm studies work from written scores, where durations take only a few values. In vocal music the speech–music correlations weaken or reverse <a class="cite" href="#ref-temperley">(Temperley, 2017)</a>. The timing inside a syllable is never measured.</p></div>
+  <div class="card"><span class="ix" aria-hidden="true">GAP 2</span><h3>Phonology</h3><p>Tone and melody are well studied. What consonants do to singing (pharyngeals, ejectives, retroflexes) is almost untouched.</p></div>
+  <div class="card"><span class="ix" aria-hidden="true">GAP 3</span><h3>Integration</h3><p>Rhythm, tone and timbre are usually studied apart, on small samples, so no one has put them together into a language's vocal identity.</p></div>
+</div>
+
+<h2 id="idea"><span class="no" aria-hidden="true">02</span>The idea: compare a syllable with its neighbour</h2>
+
+<p>We organise the question as three hypotheses, from the smallest scale to the largest (<a href="#fig-hyp">Figure 1</a>). This paper tests the first directly, looks for evidence of the second, and leaves the third to future work.</p>
+
+<figure id="fig-hyp" aria-labelledby="cap-hyp">
+  <ol class="levels">
+    <li>
+      <span class="lv" aria-hidden="true">H1</span>
+      <div><h3>Phoneme-local constraints</h3><p>The articulatory and acoustic properties of a phoneme shape how its host syllable is sung. A pharyngeal constriction alters the formants of the next vowel, a heavy onset delays the syllable's perceived beat, a moraic nasal claims its own slot in the rhythm.</p></div>
+      <span class="st st-t">Tested directly</span>
+    </li>
+    <li>
+      <span class="lv" aria-hidden="true">H2</span>
+      <div><h3>Emergent conventions</h3><p>When such effects recur often enough, they come to characterise a language's vocal music: its default rhythm, its ornaments, its voice quality.</p></div>
+      <span class="st st-p">Separable, accumulation not shown</span>
+    </li>
+    <li>
+      <span class="lv" aria-hidden="true">H3</span>
+      <div><h3>Tradition autonomy</h3><p>The conventions outlive the phonological contexts that produced them, as when a singer carries native-language habits into a second language.</p></div>
+      <span class="st st-f">Untested</span>
+    </li>
+  </ol>
+  <figcaption id="cap-hyp"><b>Figure 1. Three levels.</b> From phoneme-level physics (H1), through language-wide habits (H2), to traditions that persist on their own (H3). The tag on each row is where the paper ends up.</figcaption>
+</figure>
+
+<p>H1 is the part that can be isolated, because its causes are vocal-tract physics. Take a song and mark the syllables that contain a <em>marker</em>, a phoneme that is rare among the world's languages and can be measured from audio (a Mandarin retroflex, a Korean tense stop, an Arabic emphatic). For each one, find a <em>matched control</em> in the same song: a phoneme of the same kind, as close in time as possible. The two share a singer, a melody, a genre and usually a bar of music, so whatever differs between them is a good candidate for the phoneme's own contribution (<a href="#fig-pair">Figure 2</a>).</p>
+
+<figure id="fig-pair" aria-labelledby="cap-pair">
+  <div class="scroll-x">
+  <svg class="dgm" viewBox="0 36 720 174" role="img" aria-labelledby="pair-t pair-d">
+    <title id="pair-t">Matched pairing inside one song</title>
+    <desc id="pair-d">A row of phonemes from one song. One consonant is a marker, shown highlighted. A nearby consonant of the same type, shown with a dashed outline, is its matched control. A curved arrow joins them and is labelled with the paired comparison: Cohen's d on each acoustic feature.</desc>
+    <defs><marker id="pair-ah" viewBox="0 0 10 8" refX="9.6" refY="4" markerWidth="9" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path class="head" d="M0 0 10 4 0 8 2.6 4z"/></marker></defs>
+    <path class="frame" d="M14 96H706V160H14z" fill="none"/>
+    <text x="24" y="86" font-size="12" font-weight="600">One song: same singer, melody and genre</text>
+    <g font-size="13" font-weight="600" text-anchor="middle">
+      <rect class="box" x="26" y="112" width="34" height="34" rx="5"/><text x="43" y="134" class="t-2">V</text>
+      <rect class="box" x="68" y="112" width="34" height="34" rx="5"/><text x="85" y="134" class="t-2">C</text>
+      <rect class="box" x="110" y="112" width="34" height="34" rx="5"/><text x="127" y="134" class="t-2">V</text>
+      <rect class="box" x="152" y="112" width="34" height="34" rx="5"/><text x="169" y="134" class="t-2">V</text>
+      <rect class="box" x="194" y="112" width="34" height="34" rx="5"/><text x="211" y="134" class="t-2">C</text>
+      <rect class="box" x="236" y="112" width="34" height="34" rx="5"/><text x="253" y="134" class="t-2">V</text>
+      <rect class="pm-ctrl" x="278" y="112" width="34" height="34" rx="5"/><text x="295" y="134">C</text>
+      <rect class="box" x="320" y="112" width="34" height="34" rx="5"/><text x="337" y="134" class="t-2">V</text>
+      <rect class="box" x="362" y="112" width="34" height="34" rx="5"/><text x="379" y="134" class="t-2">V</text>
+      <rect class="pm-mark" x="404" y="112" width="34" height="34" rx="5"/><text x="421" y="134" class="pm-mt">C</text>
+      <rect class="box" x="446" y="112" width="34" height="34" rx="5"/><text x="463" y="134" class="t-2">V</text>
+      <rect class="box" x="488" y="112" width="34" height="34" rx="5"/><text x="505" y="134" class="t-2">C</text>
+      <rect class="box" x="530" y="112" width="34" height="34" rx="5"/><text x="547" y="134" class="t-2">V</text>
+      <rect class="box" x="572" y="112" width="34" height="34" rx="5"/><text x="589" y="134" class="t-2">V</text>
+      <rect class="box" x="614" y="112" width="34" height="34" rx="5"/><text x="631" y="134" class="t-2">C</text>
+      <rect class="box" x="656" y="112" width="34" height="34" rx="5"/><text x="673" y="134" class="t-2">V</text>
+    </g>
+    <path class="arrow" d="M421 108C421 66 295 66 295 106" marker-end="url(#pair-ah)" fill="none"/>
+    <text x="358" y="52" text-anchor="middle" font-size="12" font-weight="600">compare each acoustic feature</text>
+    <text x="358" y="68" text-anchor="middle" font-size="11.5" class="t-2">paired Cohen's d over thousands of pairs</text>
+    <text x="421" y="176" text-anchor="middle" font-size="12" font-weight="600">marker</text>
+    <text x="421" y="191" text-anchor="middle" font-size="11.5" class="t-2">e.g. a retroflex</text>
+    <text x="295" y="176" text-anchor="middle" font-size="12" font-weight="600">matched control</text>
+    <text x="295" y="191" text-anchor="middle" font-size="11.5" class="t-2">same type, nearest in time</text>
+  </svg>
+  </div>
+  <figcaption id="cap-pair"><b>Figure 2. Matched pairing.</b> A schematic, not real data: C is a consonant, V a vowel. Controls are chosen by an additive score. A matching phone type counts most (vowel markers are also matched on height and backness), and closeness in time breaks ties. A control is reused at most three times.</figcaption>
+</figure>
+
+<p>For each language and each acoustic dimension we compute a paired Cohen's <i>d</i> between markers and controls. We report the largest |<i>d</i>| among the features of a dimension, so a number here is an upper bound on how much that dimension moves. Significance is not the interesting question, since every cell rests on between 3,855 and 153,849 pairs. We therefore fixed a practical floor in advance: |<i>d</i>| below 0.1 counts as significant but negligible.</p>
+
+<h2 id="data"><span class="no" aria-hidden="true">03</span>Nine languages, five thousand songs</h2>
+
+<p>We chose nine languages to be as different as the available charts allow: six families, and stress-timed, syllable-timed and mora-timed rhythm. Each one contributes one or more markers, phonemes found in under 20% of the world's languages (French nasal vowels, at about 25%, are the one exception, admitted to get a Romance language in). Seven languages carry articulatory markers only (type A). Mandarin and Swedish add type T markers, tone or pitch accent, to test whether pitch-based contrasts survive a melody that has its own ideas (<a href="#tab-lang">Table 1</a>).</p>
+
+<figure class="wide" id="tab-lang" aria-labelledby="cap-lang">
+  <div class="table-wrap">
+    <table class="langs">
+      <caption class="sr-only">The nine languages, their families, markers, how rare the marker is, and the acoustic cue measured</caption>
+      <thead><tr><th scope="col">Language</th><th scope="col">Family</th><th scope="col">Type</th><th scope="col">Primary marker</th><th scope="col" class="num">Rarity</th><th scope="col">Acoustic cue</th><th scope="col">G2P tool</th><th scope="col">Charts</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Arabic (Egyptian)</th><td>Afroasiatic</td><td>A</td><td>Pharyngeal <span class="ipa">/ʕ ħ/</span>, emphatic <span class="ipa">/tˤ sˤ/</span></td><td class="num">&lt;5%</td><td>F1 up, F2 down</td><td><code>epitran</code></td><td>EG</td></tr>
+        <tr><th scope="row">English</th><td>IE, Germanic</td><td>A</td><td>Schwa <span class="ipa">/ə/</span>, approximant <span class="ipa">/ɹ/</span></td><td class="num">&lt;5%</td><td>F3 lowering</td><td><code>eSpeak</code></td><td>US, UK</td></tr>
+        <tr><th scope="row">French</th><td>IE, Romance</td><td>A</td><td>Nasal vowels <span class="ipa">/ɛ̃ ɔ̃ ɑ̃/</span>, uvular <span class="ipa">/ʁ/</span></td><td class="num">~25%</td><td>A1–P0, F2</td><td><code>epitran</code></td><td>FR</td></tr>
+        <tr><th scope="row">Hindi</th><td>IE, Indo-Aryan</td><td>A</td><td>Retroflex <span class="ipa">/ʈ ɖ/</span>, breathy <span class="ipa">/bʱ dʱ/</span></td><td class="num">&lt;5%</td><td>F3 transition, H1–H2</td><td><code>epitran</code></td><td>IN</td></tr>
+        <tr><th scope="row">Japanese</th><td>Japonic</td><td>A</td><td>Moraic geminates <span class="ipa">/kː tː/</span>, nasal <span class="ipa">/ɴ/</span>, bilabial <span class="ipa">/ɸ/</span></td><td class="num">&lt;5%</td><td>Closure duration</td><td><code>pykakasi</code></td><td>JP</td></tr>
+        <tr><th scope="row">Korean</th><td>Koreanic</td><td>A</td><td>Three-way laryngeal contrast (aspirated, tense, lax)</td><td class="num">&lt;1%</td><td>VOT, H1–H2</td><td><code>g2pK2</code></td><td>KR</td></tr>
+        <tr><th scope="row">Turkish</th><td>Turkic</td><td>A</td><td>High back unrounded <span class="ipa">/ɯ/</span></td><td class="num">~6%</td><td>F1 down, F2 down</td><td><code>epitran</code></td><td>TR</td></tr>
+        <tr><th scope="row">Mandarin</th><td>Sino-Tibetan</td><td>A+T</td><td>Retroflex <span class="ipa">/ʈʂ ʂ ɻ/</span> and four tones</td><td class="num">~6%</td><td>Spectral centroid, F0</td><td><code>pypinyin</code></td><td>TW</td></tr>
+        <tr><th scope="row">Swedish</th><td>IE, Germanic</td><td>A+T</td><td>Sje-sound <span class="ipa">/ɧ/</span> and long vowel, pitch accent</td><td class="num">&lt;1%</td><td>Spectral centroid, F0</td><td><code>eSpeak</code></td><td>SE</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <figcaption id="cap-lang"><b>Table 1. Languages and markers</b> (paper, Table 1). <i>A</i>: articulatory markers, measured by within-song matched comparison. <i>A+T</i>: an articulatory marker plus a tonal or pitch-accent one, which may interact with the melody. <i>Rarity</i> is the approximate share of the world's languages with the feature; where a marker bundles several segments, the rarest is given. <i>G2P</i> is the grapheme-to-phoneme tool. <i>Charts</i> are the Spotify daily charts used, by country.</figcaption>
+</figure>
+
+<h3>From chart songs to phoneme timings</h3>
+<p>For each language we sampled between 1,000 and 2,100 songs from Spotify national daily charts and matched them to audio-only YouTube streams. A track was accepted as being in the language when at least two of four independent signals agreed (the metadata, a channel allowlist, and language identification on the audio and on a transcript), and duplicates were removed by audio fingerprint. We keep only metadata and feature vectors, not the audio. <a href="#fig-pipe">Figure 3</a> shows the rest of the way.</p>
+
+<figure class="wide" id="fig-pipe" aria-labelledby="cap-pipe">
+  <ol class="steps">
+    <li><span class="n" aria-hidden="true">1</span><h4>Separate the vocals</h4><p>Mel-Band RoFormer isolates the voice. Tracks with an estimated SDR of 3 dB or less are dropped.</p></li>
+    <li><span class="n" aria-hidden="true">2</span><h4>Lyrics to phonemes</h4><p>Lyrics come from existing databases and a language-specific grapheme-to-phoneme tool turns them into IPA.</p></li>
+    <li><span class="n" aria-hidden="true">3</span><h4>Align the whole song</h4><p>Two CTC aligners run in parallel and are averaged. Tracks where they disagree by more than 200 ms are excluded.</p></li>
+    <li><span class="n" aria-hidden="true">4</span><h4>Extract features</h4><p>F0 from FCPE and RMVPE; five feature modules from the central 70% of every phoneme.</p></li>
+    <li><span class="n" aria-hidden="true">5</span><h4>Pair and test</h4><p>Markers against matched controls, paired Cohen's <i>d</i>, permutation tests and mixed models.</p></li>
+  </ol>
+  <figcaption id="cap-pipe"><b>Figure 3. The pipeline.</b> Of 9,331 tracks with a phone-level alignment, 5,024 (370 to 751 per language) pass the agreement gate, and all results use that set. The five feature modules are articulatory impact (formants, spectral tilt, H1–H2, HNR and their change from the neighbouring phoneme), melodic deviation (F0 mean, range, slope, spread), rhythmic adaptation (duration), melisma (notes per phoneme) and timbral signature (spectral centroid, MFCC).</figcaption>
+</figure>
+
+<p>The step that makes or breaks the study is alignment, so it is worth saying how good it is. A single CTC pass over the whole song avoids relying on word timestamps from a speech recogniser. Averaging two models with nearly independent errors (<i>r</i> = 0.09) helps: on NUS-48E, 47 sung recordings with manual phone boundaries, the blend puts 74.6% of onsets within 50 ms, against 72.3% and 69.5% for each model alone (<a href="#fig-align">Figure 4</a>). The median onset error is 23 ms.</p>
+
+<figure id="fig-align" aria-labelledby="cap-align">
+  <div class="hb" role="group" aria-label="Share of phone onsets placed within 50 milliseconds of the manual boundary on NUS-48E">
+    <ul>
+      <li class="key" data-tip="Blend of two CTC models · 74.6% of onsets within 50 ms"><span class="hb-l">Blend of two models</span><span class="hb-t"><i aria-hidden="true" style="width:74.6%"></i><span class="hb-v">74.6%</span></span></li>
+      <li data-tip="First single model · 72.3%"><span class="hb-l">One model alone</span><span class="hb-t"><i aria-hidden="true" style="width:72.3%"></i><span class="hb-v">72.3%</span></span></li>
+      <li data-tip="Second single model · 69.5%"><span class="hb-l">The other model alone</span><span class="hb-t"><i aria-hidden="true" style="width:69.5%"></i><span class="hb-v">69.5%</span></span></li>
+      <li data-tip="Lyric words spread over ASR word intervals by index · 14.6%"><span class="hb-l">Words spread over ASR intervals</span><span class="hb-t"><i aria-hidden="true" style="width:14.6%"></i><span class="hb-v">14.6%</span></span></li>
+    </ul>
+    <div class="hb-axis" aria-hidden="true"><span></span><span class="hb-ax"><i style="left:0%">0</i><i style="left:25%">25</i><i style="left:50%">50</i><i style="left:75%">75</i><i style="left:100%">100</i></span></div>
+    <p class="hb-title" aria-hidden="true">Onsets within 50 ms of the manual boundary (%)</p>
+  </div>
+  <figcaption id="cap-align"><b>Figure 4. How well the aligner finds phoneme onsets</b> (from the paper's validation on NUS-48E). The last bar is the naive alternative of distributing lyric words over speech-recogniser word intervals by index: a median onset error of 443 ms and a duration ratio of 0.18. The Montreal Forced Aligner, given the same phone sequences, produced a usable alignment for only 8 of the 47 sung recordings.</figcaption>
+</figure>
+
+<p>Two limitations of the aligner shape how to read the results below. It compresses durations: phones shorter than 81 ms come out too long and phones longer than 210 ms too short, so a long-versus-short contrast is recovered at about 34% of its true size. Millisecond effects in this paper are therefore lower bounds. And random boundary error adds noise to a paired difference without biasing it, which is why we can still trust the sign of an effect.</p>
+
+<h2 id="effects"><span class="no" aria-hidden="true">04</span>What phonemes do to singing</h2>
+
+<p>The first result is about the vowel that comes next to a marker. <a href="#tab-prop">Table 2</a> pools every language and reports Cohen's <i>d</i> for individual features of that vowel, grouped by the kind of consonant that sits beside it.</p>
+
+<figure class="wide" id="tab-prop" aria-labelledby="cap-prop">
+  <div class="table-wrap">
+    <table class="heat prop">
+      <caption class="sr-only">Paired Cohen's d for vowels next to marked versus control consonants, by consonant category and acoustic feature</caption>
+      <thead>
+        <tr><th rowspan="2" scope="col" class="bottom">Consonant category</th><th colspan="6" scope="colgroup" class="grp">Transition</th><th colspan="3" scope="colgroup" class="grp">ΔF</th><th colspan="3" scope="colgroup" class="grp">F0</th><th rowspan="2" scope="col" class="bottom num"><span aria-hidden="true">|<i>d̄</i>|</span><span class="sr-only">mean absolute d</span></th></tr>
+        <tr><th scope="col" class="num">F1</th><th scope="col" class="num">F2</th><th scope="col" class="num">F3</th><th scope="col" class="num">tilt</th><th scope="col" class="num">HNR</th><th scope="col" class="num">H1–H2</th><th scope="col" class="num">F1</th><th scope="col" class="num">F2</th><th scope="col" class="num">F3</th><th scope="col" class="num">dev</th><th scope="col" class="num">range</th><th scope="col" class="num">slope</th></tr>
+      </thead>
+      <tbody>
+<tr><th scope="row">Retroflex<span class="ex ipa">/ʈ ʂ/</span></th><td class="hm pos h5" data-tip="Retroflex · Transition F1 · d = +0.16">+0.16</td><td class="hm pos h4" data-tip="Retroflex · Transition F2 · d = +0.12">+0.12</td><td class="hm pos h6" data-tip="Retroflex · Transition F3 · d = +0.23">+0.23</td><td class="hm pos h6" data-tip="Retroflex · Transition spectral tilt · d = +0.23">+0.23</td><td class="hm neg h6" data-tip="Retroflex · Transition HNR · d = −0.25">−0.25</td><td class="hm pos h1" data-tip="Retroflex · Transition H1–H2 · d = +0.04">+0.04</td><td class="hm pos h4" data-tip="Retroflex · ΔF1 · d = +0.12">+0.12</td><td class="hm pos h5" data-tip="Retroflex · ΔF2 · d = +0.18">+0.18</td><td class="hm pos h4" data-tip="Retroflex · ΔF3 · d = +0.12">+0.12</td><td class="hm pos h1" data-tip="Retroflex · F0 deviation · d = +0.04">+0.04</td><td class="hm pos h2" data-tip="Retroflex · F0 range · d = +0.06">+0.06</td><td class="hm neg h3" data-tip="Retroflex · F0 slope · d = −0.08">−0.08</td><td class="num mean">0.14</td></tr>
+<tr><th scope="row">High back unrounded<span class="ex ipa">/ɯ/</span></th><td class="hm neg h3" data-tip="High back unrounded · Transition F1 · d = −0.08">−0.08</td><td class="hm pos h3" data-tip="High back unrounded · Transition F2 · d = +0.10">+0.10</td><td class="hm neg h2" data-tip="High back unrounded · Transition F3 · d = −0.06">−0.06</td><td class="hm pos h6" data-tip="High back unrounded · Transition spectral tilt · d = +0.24">+0.24</td><td class="hm neg h2" data-tip="High back unrounded · Transition HNR · d = −0.07">−0.07</td><td class="hm pos h4" data-tip="High back unrounded · Transition H1–H2 · d = +0.15">+0.15</td><td class="na" data-tip="Fewer than 30 pairs">–<span class="sr-only"> fewer than 30 pairs</span></td><td class="na" data-tip="Fewer than 30 pairs">–<span class="sr-only"> fewer than 30 pairs</span></td><td class="na" data-tip="Fewer than 30 pairs">–<span class="sr-only"> fewer than 30 pairs</span></td><td class="hm pos h0" data-tip="High back unrounded · F0 deviation · d = +0.01">+0.01</td><td class="hm neg h1" data-tip="High back unrounded · F0 range · d = −0.03">−0.03</td><td class="hm pos h0" data-tip="High back unrounded · F0 slope · d = +0.00">+0.00</td><td class="num mean">0.08</td></tr>
+<tr><th scope="row">Tense<span class="ex ipa">/p͈ t͈/</span></th><td class="hm neg h2" data-tip="Tense · Transition F1 · d = −0.05">−0.05</td><td class="hm pos h2" data-tip="Tense · Transition F2 · d = +0.07">+0.07</td><td class="hm pos h1" data-tip="Tense · Transition F3 · d = +0.04">+0.04</td><td class="hm pos h3" data-tip="Tense · Transition spectral tilt · d = +0.10">+0.10</td><td class="hm neg h4" data-tip="Tense · Transition HNR · d = −0.13">−0.13</td><td class="hm pos h1" data-tip="Tense · Transition H1–H2 · d = +0.04">+0.04</td><td class="hm neg h1" data-tip="Tense · ΔF1 · d = −0.02">−0.02</td><td class="hm pos h2" data-tip="Tense · ΔF2 · d = +0.05">+0.05</td><td class="hm pos h1" data-tip="Tense · ΔF3 · d = +0.03">+0.03</td><td class="hm pos h4" data-tip="Tense · F0 deviation · d = +0.14">+0.14</td><td class="hm pos h0" data-tip="Tense · F0 range · d = +0.01">+0.01</td><td class="hm pos h1" data-tip="Tense · F0 slope · d = +0.04">+0.04</td><td class="num mean">0.06</td></tr>
+<tr><th scope="row">Bilabial fricative<span class="ex ipa">/ɸ β/</span></th><td class="hm pos h0" data-tip="Bilabial fricative · Transition F1 · d = +0.01">+0.01</td><td class="hm neg h6" data-tip="Bilabial fricative · Transition F2 · d = −0.23">−0.23</td><td class="hm pos h1" data-tip="Bilabial fricative · Transition F3 · d = +0.02">+0.02</td><td class="hm neg h3" data-tip="Bilabial fricative · Transition spectral tilt · d = −0.09">−0.09</td><td class="hm neg h0" data-tip="Bilabial fricative · Transition HNR · d = −0.00">−0.00</td><td class="hm pos h2" data-tip="Bilabial fricative · Transition H1–H2 · d = +0.05">+0.05</td><td class="hm neg h0" data-tip="Bilabial fricative · ΔF1 · d = −0.00">−0.00</td><td class="hm neg h2" data-tip="Bilabial fricative · ΔF2 · d = −0.07">−0.07</td><td class="hm pos h0" data-tip="Bilabial fricative · ΔF3 · d = +0.01">+0.01</td><td class="hm neg h4" data-tip="Bilabial fricative · F0 deviation · d = −0.15">−0.15</td><td class="hm pos h2" data-tip="Bilabial fricative · F0 range · d = +0.07">+0.07</td><td class="hm pos h0" data-tip="Bilabial fricative · F0 slope · d = +0.01">+0.01</td><td class="num mean">0.06</td></tr>
+<tr><th scope="row">Aspirated<span class="ex ipa">/pʰ kʰ/</span></th><td class="hm pos h1" data-tip="Aspirated · Transition F1 · d = +0.04">+0.04</td><td class="hm pos h2" data-tip="Aspirated · Transition F2 · d = +0.06">+0.06</td><td class="hm pos h1" data-tip="Aspirated · Transition F3 · d = +0.02">+0.02</td><td class="hm pos h1" data-tip="Aspirated · Transition spectral tilt · d = +0.04">+0.04</td><td class="hm neg h6" data-tip="Aspirated · Transition HNR · d = −0.20">−0.20</td><td class="hm pos h4" data-tip="Aspirated · Transition H1–H2 · d = +0.13">+0.13</td><td class="hm pos h1" data-tip="Aspirated · ΔF1 · d = +0.02">+0.02</td><td class="hm pos h1" data-tip="Aspirated · ΔF2 · d = +0.02">+0.02</td><td class="hm pos h1" data-tip="Aspirated · ΔF3 · d = +0.02">+0.02</td><td class="hm pos h0" data-tip="Aspirated · F0 deviation · d = +0.01">+0.01</td><td class="hm pos h2" data-tip="Aspirated · F0 range · d = +0.06">+0.06</td><td class="hm neg h0" data-tip="Aspirated · F0 slope · d = −0.00">−0.00</td><td class="num mean">0.05</td></tr>
+<tr><th scope="row">Nasal vowel<span class="ex ipa">/ɛ̃ ɔ̃ ɑ̃/</span></th><td class="hm pos h1" data-tip="Nasal vowel · Transition F1 · d = +0.03">+0.03</td><td class="hm neg h1" data-tip="Nasal vowel · Transition F2 · d = −0.03">−0.03</td><td class="hm pos h2" data-tip="Nasal vowel · Transition F3 · d = +0.07">+0.07</td><td class="hm neg h1" data-tip="Nasal vowel · Transition spectral tilt · d = −0.02">−0.02</td><td class="hm pos h4" data-tip="Nasal vowel · Transition HNR · d = +0.14">+0.14</td><td class="hm pos h3" data-tip="Nasal vowel · Transition H1–H2 · d = +0.08">+0.08</td><td class="na" data-tip="Fewer than 30 pairs">–<span class="sr-only"> fewer than 30 pairs</span></td><td class="na" data-tip="Fewer than 30 pairs">–<span class="sr-only"> fewer than 30 pairs</span></td><td class="na" data-tip="Fewer than 30 pairs">–<span class="sr-only"> fewer than 30 pairs</span></td><td class="hm pos h1" data-tip="Nasal vowel · F0 deviation · d = +0.02">+0.02</td><td class="hm pos h1" data-tip="Nasal vowel · F0 range · d = +0.02">+0.02</td><td class="hm pos h1" data-tip="Nasal vowel · F0 slope · d = +0.02">+0.02</td><td class="num mean">0.05</td></tr>
+<tr><th scope="row">Schwa/<wbr>rhotic<span class="ex ipa">/ə ɹ ɚ/</span></th><td class="hm neg h1" data-tip="Schwa/rhotic · Transition F1 · d = −0.02">−0.02</td><td class="hm pos h2" data-tip="Schwa/rhotic · Transition F2 · d = +0.05">+0.05</td><td class="hm pos h2" data-tip="Schwa/rhotic · Transition F3 · d = +0.05">+0.05</td><td class="hm pos h4" data-tip="Schwa/rhotic · Transition spectral tilt · d = +0.15">+0.15</td><td class="hm neg h3" data-tip="Schwa/rhotic · Transition HNR · d = −0.10">−0.10</td><td class="hm pos h2" data-tip="Schwa/rhotic · Transition H1–H2 · d = +0.05">+0.05</td><td class="hm pos h0" data-tip="Schwa/rhotic · ΔF1 · d = +0.00">+0.00</td><td class="hm neg h0" data-tip="Schwa/rhotic · ΔF2 · d = −0.00">−0.00</td><td class="hm neg h1" data-tip="Schwa/rhotic · ΔF3 · d = −0.02">−0.02</td><td class="hm neg h2" data-tip="Schwa/rhotic · F0 deviation · d = −0.07">−0.07</td><td class="hm neg h1" data-tip="Schwa/rhotic · F0 range · d = −0.03">−0.03</td><td class="hm neg h1" data-tip="Schwa/rhotic · F0 slope · d = −0.03">−0.03</td><td class="num mean">0.05</td></tr>
+<tr><th scope="row">Pharyngeal/<wbr>emphatic<span class="ex ipa">/ʕ ħ tˤ/</span></th><td class="hm pos h3" data-tip="Pharyngeal/emphatic · Transition F1 · d = +0.09">+0.09</td><td class="hm neg h2" data-tip="Pharyngeal/emphatic · Transition F2 · d = −0.07">−0.07</td><td class="hm pos h0" data-tip="Pharyngeal/emphatic · Transition F3 · d = +0.01">+0.01</td><td class="hm neg h1" data-tip="Pharyngeal/emphatic · Transition spectral tilt · d = −0.04">−0.04</td><td class="hm neg h2" data-tip="Pharyngeal/emphatic · Transition HNR · d = −0.06">−0.06</td><td class="hm neg h1" data-tip="Pharyngeal/emphatic · Transition H1–H2 · d = −0.02">−0.02</td><td class="hm pos h1" data-tip="Pharyngeal/emphatic · ΔF1 · d = +0.02">+0.02</td><td class="hm neg h1" data-tip="Pharyngeal/emphatic · ΔF2 · d = −0.02">−0.02</td><td class="hm pos h0" data-tip="Pharyngeal/emphatic · ΔF3 · d = +0.01">+0.01</td><td class="hm neg h2" data-tip="Pharyngeal/emphatic · F0 deviation · d = −0.06">−0.06</td><td class="hm pos h2" data-tip="Pharyngeal/emphatic · F0 range · d = +0.06">+0.06</td><td class="hm neg h0" data-tip="Pharyngeal/emphatic · F0 slope · d = −0.00">−0.00</td><td class="num mean">0.04</td></tr>
+<tr><th scope="row">Uvular<span class="ex ipa">/q χ ʁ/</span></th><td class="hm pos h1" data-tip="Uvular · Transition F1 · d = +0.02">+0.02</td><td class="hm neg h0" data-tip="Uvular · Transition F2 · d = −0.01">−0.01</td><td class="hm pos h0" data-tip="Uvular · Transition F3 · d = +0.01">+0.01</td><td class="hm neg h0" data-tip="Uvular · Transition spectral tilt · d = −0.00">−0.00</td><td class="hm neg h1" data-tip="Uvular · Transition HNR · d = −0.03">−0.03</td><td class="hm neg h2" data-tip="Uvular · Transition H1–H2 · d = −0.07">−0.07</td><td class="hm neg h0" data-tip="Uvular · ΔF1 · d = −0.00">−0.00</td><td class="hm neg h1" data-tip="Uvular · ΔF2 · d = −0.02">−0.02</td><td class="hm neg h0" data-tip="Uvular · ΔF3 · d = −0.01">−0.01</td><td class="hm pos h1" data-tip="Uvular · F0 deviation · d = +0.02">+0.02</td><td class="hm pos h0" data-tip="Uvular · F0 range · d = +0.01">+0.01</td><td class="hm neg h1" data-tip="Uvular · F0 slope · d = −0.02">−0.02</td><td class="num mean">0.02</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ul class="hm-key" aria-label="Colour scale for Cohen's d">
+    <li class="lg-title">Cohen's d</li>
+    <li><i class="sw neg h6"></i>negative, strong</li><li><i class="sw neg h3"></i></li><li><i class="sw neu"></i>zero</li><li><i class="sw pos h3"></i></li><li><i class="sw pos h6"></i>positive, strong</li>
+  </ul>
+  <figcaption id="cap-prop"><b>Table 2. Vowels beside markers</b> (paper, Table 2). Paired Cohen's <i>d</i> for vowels adjacent to marked versus control consonants. A dash marks cells with fewer than 30 pairs. Colour steps are 0.02, 0.05, 0.08, 0.12, 0.16 and 0.20 in |<i>d</i>|; the numbers are exact. Point at a cell for its feature.</figcaption>
+</figure>
+
+<p>Three things stand out. The strongest channels are voice quality and spectral tilt, not formant transitions. Retroflexes produce the biggest single cell (<i>d</i> = −0.25, harmonics-to-noise ratio), with +0.23 on both spectral tilt and F3; the Turkish high back unrounded vowel follows (+0.24, tilt), then the bilabial fricative (−0.23, F2). Korean aspirated and tense stops differ by channel and not by size: aspirated stops lower the neighbouring vowel's HNR (−0.20) while tense stops raise its F0 deviation (+0.14), in line with their different phonation. And the effects are small. Of 102 filled cells, 21 clear the 0.1 floor, 11 reach 0.15 and 6 reach 0.20. These are small effects, measured precisely.</p>
+
+<h3>One fingerprint per language</h3>
+<p>Now the whole picture. <a href="#tab-fp">Table 3</a> gives the paired effect for each marker set in each of the five dimensions, ranked by the mean absolute effect.</p>
+
+<figure class="wide" id="tab-fp" aria-labelledby="cap-fp">
+  <div class="table-wrap">
+    <table class="heat fp">
+      <caption class="sr-only">Paired Cohen's d between markers and matched controls, five acoustic dimensions for each marker set, with mean absolute d and number of pairs</caption>
+      <thead><tr><th scope="col">Marker set</th><th scope="col" class="num">Articulatory impact</th><th scope="col" class="num">Melodic deviation</th><th scope="col" class="num">Rhythmic</th><th scope="col" class="num">Melisma</th><th scope="col" class="num">Timbral</th><th scope="col" class="num"><span aria-hidden="true">|<i>d̄</i>|</span><span class="sr-only">mean absolute d</span></th><th scope="col" class="num">Pairs</th></tr></thead>
+      <tbody>
+<tr><th scope="row">Mandarin (A)</th><td class="hm neg h6" data-tip="Mandarin (A) · Articulatory impact · d = −0.20 (significant)">−0.20<sup aria-hidden="true">*</sup><span class="sr-only"> significant</span></td><td class="hm pos h2" data-tip="Mandarin (A) · Melodic deviation · d = +0.07 (significant)">+0.07<sup aria-hidden="true">*</sup><span class="sr-only"> significant</span></td><td class="hm pos h3" data-tip="Mandarin (A) · Rhythmic · d = +0.11 (significant)">+0.11<sup aria-hidden="true">*</sup><span class="sr-only"> significant</span></td><td class="hm neg h2" data-tip="Mandarin (A) · Melisma · d = −0.07 (significant)">−0.07<sup aria-hidden="true">*</sup><span class="sr-only"> significant</span></td><td class="hm neg h6" data-tip="Mandarin (A) · Timbral · d = −0.80 (significant)">−0.80<sup aria-hidden="true">*</sup><span class="sr-only"> significant</span></td><td class="num mean">0.25</td><td class="num">25,899</td></tr>
+<tr><th scope="row">Korean</th><td class="hm neg h6" data-tip="Korean · Articulatory impact · d = −0.21 (significant)">−0.21<sup aria-hidden="true">*</sup><span class="sr-only"> significant</span></td><td class="hm pos h3" data-tip="Korean · Melodic deviation · d = +0.09 (significant)">+0.09<sup aria-hidden="true">*</sup><span class="sr-only"> significant</span></td><td class="hm neg h2" data-tip="Korean · Rhythmic · d = −0.07 (significant)">−0.07<sup aria-hidden="true">*</sup><span class="sr-only"> significant</span></td><td class="hm neg h6" data-tip="Korean · Melisma · d = −0.26 (significant)">−0.26<sup aria-hidden="true">*</sup><span class="sr-only"> significant</span></td><td class="hm pos h6" data-tip="Korean · Timbral · d = +0.47 (significant)">+0.47<sup aria-hidden="true">*</sup><span class="sr-only"> significant</span></td><td class="num mean">0.22</td><td class="num">48,492</td></tr>
+<tr><th scope="row">Mandarin (T)</th><td class="hm neg h5" data-tip="Mandarin (T) · Articulatory impact · d = −0.16 (significant)">−0.16<sup aria-hidden="true">*</sup><span class="sr-only"> significant</span></td><td class="hm pos h2" data-tip="Mandarin (T) · Melodic deviation · d = +0.06 (significant)">+0.06<sup aria-hidden="true">*</sup><span class="sr-only"> significant</span></td><td class="hm pos h4" data-tip="Mandarin (T) · Rhythmic · d = +0.14 (significant)">+0.14<sup aria-hidden="true">*</sup><span class="sr-only"> significant</span></td><td class="hm pos h6" data-tip="Mandarin (T) · Melisma · d = +0.28 (significant)">+0.28<sup aria-hidden="true">*</sup><span class="sr-only"> significant</span></td><td class="hm neg h6" data-tip="Mandarin (T) · Timbral · d = −0.36 (significant)">−0.36<sup aria-hidden="true">*</sup><span class="sr-only"> significant</span></td><td class="num mean">0.20</td><td class="num">153,849</td></tr>
+<tr><th scope="row">Arabic</th><td class="hm pos h5" data-tip="Arabic · Articulatory impact · d = +0.17 (significant)">+0.17<sup aria-hidden="true">*</sup><span class="sr-only"> significant</span></td><td class="hm neg h2" data-tip="Arabic · Melodic deviation · d = −0.06 (significant)">−0.06<sup aria-hidden="true">*</sup><span class="sr-only"> significant</span></td><td class="hm pos h1" data-tip="Arabic · Rhythmic · d = +0.03 (significant)">+0.03<sup aria-hidden="true">*</sup><span class="sr-only"> significant</span></td><td class="hm neg h2" data-tip="Arabic · Melisma · d = −0.05 (significant)">−0.05<sup aria-hidden="true">*</sup><span class="sr-only"> significant</span></td><td class="hm neg h6" data-tip="Arabic · Timbral · d = −0.42 (significant)">−0.42<sup aria-hidden="true">*</sup><span class="sr-only"> significant</span></td><td class="num mean">0.15</td><td class="num">25,498</td></tr>
+<tr><th scope="row">Turkish</th><td class="hm pos h6" data-tip="Turkish · Articulatory impact · d = +0.23 (significant)">+0.23<sup aria-hidden="true">*</sup><span class="sr-only"> significant</span></td><td class="hm pos h2" data-tip="Turkish · Melodic deviation · d = +0.05 (significant)">+0.05<sup aria-hidden="true">*</sup><span class="sr-only"> significant</span></td><td class="hm neg h2" data-tip="Turkish · Rhythmic · d = −0.06 (significant)">−0.06<sup aria-hidden="true">*</sup><span class="sr-only"> significant</span></td><td class="hm pos h0" data-tip="Turkish · Melisma · d = +0.00 (not significant)">+0.00</td><td class="hm neg h6" data-tip="Turkish · Timbral · d = −0.35 (significant)">−0.35<sup aria-hidden="true">*</sup><span class="sr-only"> significant</span></td><td class="num mean">0.14</td><td class="num">32,277</td></tr>
+<tr><th scope="row">English</th><td class="hm pos h3" data-tip="English · Articulatory impact · d = +0.11 (significant)">+0.11<sup aria-hidden="true">*</sup><span class="sr-only"> significant</span></td><td class="hm neg h2" data-tip="English · Melodic deviation · d = −0.06 (significant)">−0.06<sup aria-hidden="true">*</sup><span class="sr-only"> significant</span></td><td class="hm neg h6" data-tip="English · Rhythmic · d = −0.22 (significant)">−0.22<sup aria-hidden="true">*</sup><span class="sr-only"> significant</span></td><td class="hm neg h3" data-tip="English · Melisma · d = −0.08 (significant)">−0.08<sup aria-hidden="true">*</sup><span class="sr-only"> significant</span></td><td class="hm pos h6" data-tip="English · Timbral · d = +0.21 (significant)">+0.21<sup aria-hidden="true">*</sup><span class="sr-only"> significant</span></td><td class="num mean">0.14</td><td class="num">78,968</td></tr>
+<tr><th scope="row">French</th><td class="hm pos h4" data-tip="French · Articulatory impact · d = +0.15 (significant)">+0.15<sup aria-hidden="true">*</sup><span class="sr-only"> significant</span></td><td class="hm pos h1" data-tip="French · Melodic deviation · d = +0.02 (significant)">+0.02<sup aria-hidden="true">*</sup><span class="sr-only"> significant</span></td><td class="hm pos h4" data-tip="French · Rhythmic · d = +0.15 (significant)">+0.15<sup aria-hidden="true">*</sup><span class="sr-only"> significant</span></td><td class="hm pos h3" data-tip="French · Melisma · d = +0.08 (significant)">+0.08<sup aria-hidden="true">*</sup><span class="sr-only"> significant</span></td><td class="hm pos h6" data-tip="French · Timbral · d = +0.20 (significant)">+0.20<sup aria-hidden="true">*</sup><span class="sr-only"> significant</span></td><td class="num mean">0.12</td><td class="num">34,020</td></tr>
+<tr><th scope="row">Japanese</th><td class="hm neg h2" data-tip="Japanese · Articulatory impact · d = −0.06 (not significant)">−0.06</td><td class="hm neg h3" data-tip="Japanese · Melodic deviation · d = −0.08 (significant)">−0.08<sup aria-hidden="true">*</sup><span class="sr-only"> significant</span></td><td class="hm neg h3" data-tip="Japanese · Rhythmic · d = −0.10 (significant)">−0.10<sup aria-hidden="true">*</sup><span class="sr-only"> significant</span></td><td class="hm neg h3" data-tip="Japanese · Melisma · d = −0.11 (significant)">−0.11<sup aria-hidden="true">*</sup><span class="sr-only"> significant</span></td><td class="hm neg h2" data-tip="Japanese · Timbral · d = −0.06 (not significant)">−0.06</td><td class="num mean">0.08</td><td class="num">15,213</td></tr>
+<tr><th scope="row">Hindi</th><td class="hm pos h3" data-tip="Hindi · Articulatory impact · d = +0.08 (not significant)">+0.08</td><td class="hm pos h2" data-tip="Hindi · Melodic deviation · d = +0.07 (significant)">+0.07<sup aria-hidden="true">*</sup><span class="sr-only"> significant</span></td><td class="hm neg h1" data-tip="Hindi · Rhythmic · d = −0.03 (not significant)">−0.03</td><td class="hm pos h0" data-tip="Hindi · Melisma · d = +0.01 (not significant)">+0.01</td><td class="hm neg h6" data-tip="Hindi · Timbral · d = −0.20 (significant)">−0.20<sup aria-hidden="true">*</sup><span class="sr-only"> significant</span></td><td class="num mean">0.08</td><td class="num">4,405</td></tr>
+<tr><th scope="row">Swedish (A)</th><td class="hm pos h2" data-tip="Swedish (A) · Articulatory impact · d = +0.06 (significant)">+0.06<sup aria-hidden="true">*</sup><span class="sr-only"> significant</span></td><td class="hm pos h1" data-tip="Swedish (A) · Melodic deviation · d = +0.02 (significant)">+0.02<sup aria-hidden="true">*</sup><span class="sr-only"> significant</span></td><td class="hm pos h0" data-tip="Swedish (A) · Rhythmic · d = +0.01 (not significant)">+0.01</td><td class="hm pos h0" data-tip="Swedish (A) · Melisma · d = +0.01 (not significant)">+0.01</td><td class="hm pos h4" data-tip="Swedish (A) · Timbral · d = +0.12 (significant)">+0.12<sup aria-hidden="true">*</sup><span class="sr-only"> significant</span></td><td class="num mean">0.05</td><td class="num">65,536</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ul class="hm-key" aria-label="Colour scale for Cohen's d">
+    <li class="lg-title">Cohen's d</li>
+    <li><i class="sw neg h6"></i>negative, strong</li><li><i class="sw neg h3"></i></li><li><i class="sw neu"></i>zero</li><li><i class="sw pos h3"></i></li><li><i class="sw pos h6"></i>positive, strong</li>
+  </ul>
+  <figcaption id="cap-fp"><b>Table 3. Language fingerprints</b> (paper, Table 3). Paired Cohen's <i>d</i> between markers and matched controls in five dimensions. An asterisk marks significance after Bonferroni correction across the 50 cells (<i>α</i> = 0.05/50). <i>Pairs</i> is the number of matched pairs. Pair counts differ by an order of magnitude, so asterisks are not comparable between rows.</figcaption>
+</figure>
+
+<p>Timbre dominates. Mandarin's retroflex markers carry the largest single effect in the corpus (<i>d</i> = −0.80 on MFCC-1, over 25,899 pairs), and Mandarin's tonal set, at −0.36, less than half of that. What only the tonal set has is melisma (+0.28 against −0.07). Rhythmic lengthening is shared (+0.14 and +0.11, <i>β</i> = +24.7 ms in the mixed model), and melodic deviation separates neither (+0.07 and +0.06). By mean effect, Mandarin's retroflexes (0.25) and Korean (0.22) lead, followed by Arabic, Turkish and English at 0.15 to 0.14, each with a timbral component of similar size. Six marker sets reach significance in all five dimensions, and Japanese in three, where it avoids melisma (−0.11) and shortens its geminates (−16.4 ms).</p>
+
+<p>Two caveats are built into the table. Hindi reaches the fewest dimensions and has the fewest pairs (4,405), so its nulls are uninformative and not negative. And the ranking is largely a timbre ranking: take that column away and every row above Japanese is reordered.</p>
+
+<p>Korean offers a neat check on whether the method sees real phonetics. Aspirated and tense stops pattern together against lax stops, with aspirated versus tense differences minimal. This matches the Seoul Korean sound change in which F0 onset has largely replaced voice onset time as the main cue for the laryngeal contrast <a class="cite" href="#ref-kang">(Kang, 2014)</a>. Singing keeps about 30% of the contrast's speech magnitude, and the grouping in singing follows the same F0-based split as modern speech.</p>
+
+<h2 id="survive"><span class="no" aria-hidden="true">05</span>How much of speech survives in singing?</h2>
+
+<p>When someone sings a phoneme, does it still do what it does in speech? We put each measured effect next to a published speech baseline and report the ratio (<a href="#tab-pres">Table 4</a>). Every row rests on enough pairs to be significant, so the point is the ratio and not whether the effect exists. A caution first: speech and singing come from different corpora and speakers, so these are order-of-magnitude comparisons, and the verdict thresholds are conventions.</p>
+
+<figure class="wide" id="tab-pres" aria-labelledby="cap-pres">
+  <div class="table-wrap">
+    <table class="pres">
+      <caption class="sr-only">Speech-to-singing preservation: published speech baseline, our singing measurement, the ratio, and a verdict</caption>
+      <thead><tr><th scope="col">Language and feature</th><th scope="col" class="num">Pairs</th><th scope="col" class="num">Speech</th><th scope="col" class="num">Singing</th><th scope="col">Share of the speech effect</th><th scope="col">Verdict</th></tr></thead>
+      <tbody>
+<tr class="grp"><th scope="rowgroup" colspan="6">Spectral / articulatory</th></tr>
+<tr><th scope="row"><span class="lg">Mandarin (A)</span>Retroflex F2 shift</th><td class="num">25,688</td><td class="num">~500 Hz</td><td class="num">+543 Hz</td><td class="rcell"><span class="rbar" aria-hidden="true"><i class="preserved" style="width:100%"></i></span><span class="rt">≥109%</span></td><td><span class="vd preserved">Preserved</span></td></tr>
+<tr><th scope="row"><span class="lg">Mandarin (A)</span>Retroflex centroid</th><td class="num">25,899</td><td class="num">~3,000 Hz</td><td class="num">+1,342 Hz</td><td class="rcell"><span class="rbar" aria-hidden="true"><i class="attenuated" style="width:45%"></i></span><span class="rt">~45%</span></td><td><span class="vd attenuated">Attenuated</span></td></tr>
+<tr><th scope="row"><span class="lg">Hindi</span>Retroflex F3 lowering</th><td class="num">4,347</td><td class="num">−250 Hz</td><td class="num">−82 Hz</td><td class="rcell"><span class="rbar" aria-hidden="true"><i class="attenuated" style="width:33%"></i></span><span class="rt">~33%</span></td><td><span class="vd attenuated">Attenuated</span></td></tr>
+<tr><th scope="row"><span class="lg">English</span>/ɹ/ adjacent vowel F3</th><td class="num">78,094</td><td class="num">−700 Hz</td><td class="num">−37 Hz</td><td class="rcell"><span class="rbar" aria-hidden="true"><i class="attenuated" style="width:5%"></i></span><span class="rt">~5%</span></td><td><span class="vd attenuated">Attenuated</span></td></tr>
+<tr><th scope="row"><span class="lg">Arabic</span>Emphatic F2 lowering</th><td class="num">25,215</td><td class="num">−250 Hz</td><td class="num">−10 Hz</td><td class="rcell"><span class="rbar" aria-hidden="true"><i class="absent" style="width:4%"></i></span><span class="rt">~4%</span></td><td><span class="vd absent">Absent</span></td></tr>
+<tr><th scope="row"><span class="lg">Mandarin (T)</span>Tone adjacent vowel F2</th><td class="num">152,622</td><td class="num">–</td><td class="num">−204 Hz</td><td class="rcell"><span class="rt">–<span class="sr-only"> no ratio</span></span></td><td><span class="vd novel">Novel</span></td></tr>
+<tr class="grp"><th scope="rowgroup" colspan="6">Voice quality</th></tr>
+<tr><th scope="row"><span class="lg">Korean</span>Lax–tense H1–H2</th><td class="num">36,985</td><td class="num">~8 dB</td><td class="num">−1.5 dB</td><td class="rcell"><span class="rbar" aria-hidden="true"><i class="attenuated" style="width:19%"></i></span><span class="rt">~19%</span></td><td><span class="vd attenuated">Attenuated</span></td></tr>
+<tr><th scope="row"><span class="lg">Mandarin (A)</span>Retroflex adjacent H1–H2</th><td class="num">22,161</td><td class="num">–</td><td class="num">−0.3 dB</td><td class="rcell"><span class="rt">–<span class="sr-only"> no ratio</span></span></td><td><span class="vd novel">Novel</span></td></tr>
+<tr><th scope="row"><span class="lg">Mandarin (T)</span>Tone adjacent H1–H2</th><td class="num">142,166</td><td class="num">–</td><td class="num">+0.4 dB</td><td class="rcell"><span class="rt">–<span class="sr-only"> no ratio</span></span></td><td><span class="vd novel">Novel</span></td></tr>
+<tr class="grp"><th scope="rowgroup" colspan="6">Temporal / rhythmic</th></tr>
+<tr><th scope="row"><span class="lg">Mandarin (T)</span>Tone syllable duration<sup>†</sup><span class="sr-only"> (lower bound)</span></th><td class="num">153,849</td><td class="num">~50–120 ms</td><td class="num">+26 ms</td><td class="rcell"><span class="rbar" aria-hidden="true"><i class="attenuated" style="width:30%"></i></span><span class="rt">~30%</span></td><td><span class="vd attenuated">Attenuated</span></td></tr>
+<tr><th scope="row"><span class="lg">French</span>Nasal vowel duration<sup>†</sup><span class="sr-only"> (lower bound)</span></th><td class="num">34,020</td><td class="num">+40 ms</td><td class="num">+7.4 ms</td><td class="rcell"><span class="rbar" aria-hidden="true"><i class="attenuated" style="width:19%"></i></span><span class="rt">~19%</span></td><td><span class="vd attenuated">Attenuated</span></td></tr>
+<tr><th scope="row"><span class="lg">Korean</span>Aspirated/tense vs lax duration<sup>†</sup><span class="sr-only"> (lower bound)</span></th><td class="num">48,492</td><td class="num">~25–40 ms</td><td class="num">−10 ms</td><td class="rcell"><span class="rt">–<span class="sr-only"> no ratio</span></span></td><td><span class="vd reversed">Reversed</span></td></tr>
+<tr><th scope="row"><span class="lg">Japanese</span>Geminate vs singleton duration<sup>†</sup><span class="sr-only"> (lower bound)</span></th><td class="num">15,213</td><td class="num">+102–204 ms</td><td class="num">−15 ms</td><td class="rcell"><span class="rt">–<span class="sr-only"> no ratio</span></span></td><td><span class="vd reversed">Reversed</span></td></tr>
+<tr><th scope="row"><span class="lg">Arabic</span>Pharyngeal duration</th><td class="num">25,498</td><td class="num">–</td><td class="num">+4 ms</td><td class="rcell"><span class="rt">–<span class="sr-only"> no ratio</span></span></td><td><span class="vd novel">Novel</span></td></tr>
+<tr class="grp"><th scope="rowgroup" colspan="6">Pitch (F0)</th></tr>
+<tr><th scope="row"><span class="lg">Korean</span>Aspirated/tense vs lax F0</th><td class="num">25,985</td><td class="num">+20–30 Hz</td><td class="num">+7.7 Hz</td><td class="rcell"><span class="rbar" aria-hidden="true"><i class="attenuated" style="width:30%"></i></span><span class="rt">~30%</span></td><td><span class="vd attenuated">Attenuated</span></td></tr>
+<tr><th scope="row"><span class="lg">Mandarin (T)</span>Tone contour</th><td class="num">131,759</td><td class="num">–</td><td class="num">+1.6 Hz</td><td class="rcell"><span class="rt">–<span class="sr-only"> no ratio</span></span></td><td><span class="vd novel">Novel</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ul class="vd-key" aria-label="Verdict key">
+    <li><span class="vd preserved">Preserved</span>50% or more of the speech effect</li>
+    <li><span class="vd attenuated">Attenuated</span>5 to 50%</li>
+    <li><span class="vd absent">Absent</span>under 5%</li>
+    <li><span class="vd reversed">Reversed</span>opposite sign to speech</li>
+    <li><span class="vd novel">Novel</span>no speech baseline</li>
+  </ul>
+  <figcaption id="cap-pres"><b>Table 4. Speech-to-singing preservation</b> (paper, Table 4). Bars show the ratio of the singing effect to the speech baseline, with the bar capped at 100%. A dash means no ratio can be formed (no baseline, or an opposite sign). † The aligner compresses duration contrasts, so temporal ratios are lower bounds; the Japanese baseline converts a 2.0 to 3.0 times closure ratio at our control mean of 102 ms. The Mandarin tone-contour row has no baseline in hertz: +1.6 Hz is 0.6% of the mean F0 of those syllables.</figcaption>
+</figure>
+
+<p>The pattern is a hierarchy, and it does not follow effect size.</p>
+
+<ul class="leadlist">
+  <li><b>Where the tongue body has to move, singing keeps it.</b> The Mandarin retroflex F2 shift is fully preserved (+543 Hz against about 500 Hz), and the Hindi retroflex F3 reaches about a third (−82 against −250 Hz). Where the gesture is a secondary articulation, almost nothing survives: English /ɹ/ keeps about 5% (−37 Hz) and Arabic emphatic F2 about 4% (−10 Hz), the only cell we grade absent.</li>
+  <li><b>Timbre is attenuated but large.</b> The Mandarin retroflex centroid shift, +1,342 Hz, is about 45% of its speech baseline and the biggest spectral effect we measure.</li>
+  <li><b>Duration gives way.</b> No durational contrast reaches half its baseline. Mandarin tonal lengthening keeps about 30% (+26 ms) and French nasal vowels about 19% (+7 ms). Korean aspirated and tense stops reverse, ending 10 ms shorter than lax controls in singing against 25 to 40 ms longer in speech, and Japanese geminates stay shortened (−15 ms), consistent with being absorbed into the beat grid. Both reversals fall on long consonants, where a boundary error hurts most, so we read them as directions rather than magnitudes.</li>
+  <li><b>Pitch and voice quality are reduced, not erased.</b> The Korean F0 contrast keeps about 30% (+7.7 Hz) and the lax–tense H1–H2 contrast about 19% (−1.5 dB), while Mandarin tone contours stay near the floor (+1.6 Hz).</li>
+</ul>
+
+<p>Our reading is that the phonemes compete with the melody for the same articulators. The tongue body is not the melody's to use, so a tongue-body gesture comes through. Duration and pitch are the melody's, so they give way wherever the phoneme asks for something.</p>
+
+<h2 id="language"><span class="no" aria-hidden="true">06</span>Can you hear the language in a song?</h2>
+
+<p>The phoneme-level effects are small. Do they add up to something at the level of a whole song? First the plain song-level measures, nPVI (a standard measure of how uneven successive durations are) and melisma rate, here computed over aligned phoneme durations and not over written note values (<a href="#fig-song">Figure 5</a>). Both separate the nine languages far beyond chance (Kruskal–Wallis <i>H</i> = 737 and 533 on 8 degrees of freedom; <i>ε</i>² = 0.15 and 0.11). So sub-segmental timing does carry language information that notation-based measures cannot reach. It is not the old rhythm-class story, though: the ordering does not follow the stress, syllable and mora split.</p>
+
+<figure class="wide" id="fig-song" aria-labelledby="cap-song">
+  <div class="bx-pair">
+<svg class="chart bx" viewBox="0 0 420 340" role="img" aria-labelledby="bx1-t bx1-d">
+<title id="bx1-t">nPVI</title><desc id="bx1-d">Horizontal box plots of song-level nPVI for nine languages, ordered by median from Arabic (about 51) down to French (about 28).</desc>
+<text class="ptitle" x="84" y="16">nPVI</text>
+<text class="tick" x="416" y="16" text-anchor="end">median</text>
+<line class="grid" x1="84.0" x2="84.0" y1="28" y2="304"/><text class="tick" x="84.0" y="320" text-anchor="middle">0</text>
+<line class="grid" x1="139.9" x2="139.9" y1="28" y2="304"/><text class="tick" x="139.9" y="320" text-anchor="middle">25</text>
+<line class="grid" x1="195.8" x2="195.8" y1="28" y2="304"/><text class="tick" x="195.8" y="320" text-anchor="middle">50</text>
+<line class="grid" x1="251.7" x2="251.7" y1="28" y2="304"/><text class="tick" x="251.7" y="320" text-anchor="middle">75</text>
+<line class="grid" x1="307.6" x2="307.6" y1="28" y2="304"/><text class="tick" x="307.6" y="320" text-anchor="middle">100</text>
+<g data-tip="Arabic · median 51, middle half 35 to 66, whiskers 8 to 107" tabindex="-1">
+<rect class="hit" x="0" y="34.0" width="420" height="30"/>
+<text class="lab" x="74" y="53.0" text-anchor="end">Arabic</text>
+<line class="wh" x1="100.9" x2="324.1" y1="49.0" y2="49.0"/>
+<line class="wh" x1="100.9" x2="100.9" y1="45.0" y2="53.0"/><line class="wh" x1="324.1" x2="324.1" y1="45.0" y2="53.0"/>
+<rect class="bxr" x="162.0" y="42.0" width="69.8" height="14" rx="2"/>
+<line class="med" x1="197.2" x2="197.2" y1="42.0" y2="56.0"/>
+<text class="mv" x="416" y="53.0" text-anchor="end">51</text>
+</g>
+<g data-tip="Hindi · median 48, middle half 37 to 59, whiskers 10 to 90" tabindex="-1">
+<rect class="hit" x="0" y="64.0" width="420" height="30"/>
+<text class="lab" x="74" y="83.0" text-anchor="end">Hindi</text>
+<line class="wh" x1="105.5" x2="284.8" y1="79.0" y2="79.0"/>
+<line class="wh" x1="105.5" x2="105.5" y1="75.0" y2="83.0"/><line class="wh" x1="284.8" x2="284.8" y1="75.0" y2="83.0"/>
+<rect class="bxr" x="167.6" y="72.0" width="47.9" height="14" rx="2"/>
+<line class="med" x1="191.5" x2="191.5" y1="72.0" y2="86.0"/>
+<text class="mv" x="416" y="83.0" text-anchor="end">48</text>
+</g>
+<g data-tip="Mandarin · median 48, middle half 44 to 53, whiskers 31 to 66" tabindex="-1">
+<rect class="hit" x="0" y="94.0" width="420" height="30"/>
+<text class="lab" x="74" y="113.0" text-anchor="end">Mandarin</text>
+<line class="wh" x1="152.2" x2="231.2" y1="109.0" y2="109.0"/>
+<line class="wh" x1="152.2" x2="152.2" y1="105.0" y2="113.0"/><line class="wh" x1="231.2" x2="231.2" y1="105.0" y2="113.0"/>
+<rect class="bxr" x="182.5" y="102.0" width="20.3" height="14" rx="2"/>
+<line class="med" x1="191.2" x2="191.2" y1="102.0" y2="116.0"/>
+<text class="mv" x="416" y="113.0" text-anchor="end">48</text>
+</g>
+<g data-tip="Korean · median 47, middle half 44 to 50, whiskers 34 to 60" tabindex="-1">
+<rect class="hit" x="0" y="124.0" width="420" height="30"/>
+<text class="lab" x="74" y="143.0" text-anchor="end">Korean</text>
+<line class="wh" x1="160.3" x2="218.2" y1="139.0" y2="139.0"/>
+<line class="wh" x1="160.3" x2="160.3" y1="135.0" y2="143.0"/><line class="wh" x1="218.2" x2="218.2" y1="135.0" y2="143.0"/>
+<rect class="bxr" x="182.0" y="132.0" width="14.6" height="14" rx="2"/>
+<line class="med" x1="189.1" x2="189.1" y1="132.0" y2="146.0"/>
+<text class="mv" x="416" y="143.0" text-anchor="end">47</text>
+</g>
+<g data-tip="Swedish · median 46, middle half 40 to 51, whiskers 24 to 66" tabindex="-1">
+<rect class="hit" x="0" y="154.0" width="420" height="30"/>
+<text class="lab" x="74" y="173.0" text-anchor="end">Swedish</text>
+<line class="wh" x1="137.5" x2="232.2" y1="169.0" y2="169.0"/>
+<line class="wh" x1="137.5" x2="137.5" y1="165.0" y2="173.0"/><line class="wh" x1="232.2" x2="232.2" y1="165.0" y2="173.0"/>
+<rect class="bxr" x="173.0" y="162.0" width="24.0" height="14" rx="2"/>
+<line class="med" x1="187.3" x2="187.3" y1="162.0" y2="176.0"/>
+<text class="mv" x="416" y="173.0" text-anchor="end">46</text>
+</g>
+<g data-tip="Japanese · median 44, middle half 40 to 50, whiskers 26 to 66" tabindex="-1">
+<rect class="hit" x="0" y="184.0" width="420" height="30"/>
+<text class="lab" x="74" y="203.0" text-anchor="end">Japanese</text>
+<line class="wh" x1="141.1" x2="230.7" y1="199.0" y2="199.0"/>
+<line class="wh" x1="141.1" x2="141.1" y1="195.0" y2="203.0"/><line class="wh" x1="230.7" x2="230.7" y1="195.0" y2="203.0"/>
+<rect class="bxr" x="173.4" y="192.0" width="23.4" height="14" rx="2"/>
+<line class="med" x1="181.6" x2="181.6" y1="192.0" y2="206.0"/>
+<text class="mv" x="416" y="203.0" text-anchor="end">44</text>
+</g>
+<g data-tip="English · median 43, middle half 30 to 50, whiskers 4 to 81" tabindex="-1">
+<rect class="hit" x="0" y="214.0" width="420" height="30"/>
+<text class="lab" x="74" y="233.0" text-anchor="end">English</text>
+<line class="wh" x1="93.5" x2="265.7" y1="229.0" y2="229.0"/>
+<line class="wh" x1="93.5" x2="93.5" y1="225.0" y2="233.0"/><line class="wh" x1="265.7" x2="265.7" y1="225.0" y2="233.0"/>
+<rect class="bxr" x="150.8" y="222.0" width="46.0" height="14" rx="2"/>
+<line class="med" x1="180.7" x2="180.7" y1="222.0" y2="236.0"/>
+<text class="mv" x="416" y="233.0" text-anchor="end">43</text>
+</g>
+<g data-tip="Turkish · median 40, middle half 35 to 48, whiskers 15 to 69" tabindex="-1">
+<rect class="hit" x="0" y="244.0" width="420" height="30"/>
+<text class="lab" x="74" y="263.0" text-anchor="end">Turkish</text>
+<line class="wh" x1="118.1" x2="237.3" y1="259.0" y2="259.0"/>
+<line class="wh" x1="118.1" x2="118.1" y1="255.0" y2="263.0"/><line class="wh" x1="237.3" x2="237.3" y1="255.0" y2="263.0"/>
+<rect class="bxr" x="162.0" y="252.0" width="30.3" height="14" rx="2"/>
+<line class="med" x1="172.9" x2="172.9" y1="252.0" y2="266.0"/>
+<text class="mv" x="416" y="263.0" text-anchor="end">40</text>
+</g>
+<g data-tip="French · median 28, middle half 21 to 38, whiskers 9 to 64" tabindex="-1">
+<rect class="hit" x="0" y="274.0" width="420" height="30"/>
+<text class="lab" x="74" y="293.0" text-anchor="end">French</text>
+<line class="wh" x1="104.4" x2="227.2" y1="289.0" y2="289.0"/>
+<line class="wh" x1="104.4" x2="104.4" y1="285.0" y2="293.0"/><line class="wh" x1="227.2" x2="227.2" y1="285.0" y2="293.0"/>
+<rect class="bxr" x="131.0" y="282.0" width="38.6" height="14" rx="2"/>
+<line class="med" x1="145.8" x2="145.8" y1="282.0" y2="296.0"/>
+<text class="mv" x="416" y="293.0" text-anchor="end">28</text>
+</g>
+</svg>
+<svg class="chart bx" viewBox="0 0 420 340" role="img" aria-labelledby="bx2-t bx2-d">
+<title id="bx2-t">Melisma rate</title><desc id="bx2-d">Horizontal box plots of song-level melisma rate for nine languages in the same order; Arabic highest at about 0.11, Korean and Swedish lowest at about 0.03.</desc>
+<text class="ptitle" x="84" y="16">Melisma rate</text>
+<text class="tick" x="416" y="16" text-anchor="end">median</text>
+<line class="grid" x1="84.0" x2="84.0" y1="28" y2="304"/><text class="tick" x="84.0" y="320" text-anchor="middle">0.0</text>
+<line class="grid" x1="158.5" x2="158.5" y1="28" y2="304"/><text class="tick" x="158.5" y="320" text-anchor="middle">0.1</text>
+<line class="grid" x1="233.1" x2="233.1" y1="28" y2="304"/><text class="tick" x="233.1" y="320" text-anchor="middle">0.2</text>
+<line class="grid" x1="307.6" x2="307.6" y1="28" y2="304"/><text class="tick" x="307.6" y="320" text-anchor="middle">0.3</text>
+<g data-tip="Arabic · median 0.11, middle half 0.06 to 0.17, whiskers 0.01 to 0.32" tabindex="-1">
+<rect class="hit" x="0" y="34.0" width="420" height="30"/>
+<text class="lab" x="74" y="53.0" text-anchor="end">Arabic</text>
+<line class="wh" x1="89.4" x2="319.6" y1="49.0" y2="49.0"/>
+<line class="wh" x1="89.4" x2="89.4" y1="45.0" y2="53.0"/><line class="wh" x1="319.6" x2="319.6" y1="45.0" y2="53.0"/>
+<rect class="bxr" x="129.1" y="42.0" width="78.8" height="14" rx="2"/>
+<line class="med" x1="163.5" x2="163.5" y1="42.0" y2="56.0"/>
+<text class="mv" x="416" y="53.0" text-anchor="end">0.11</text>
+</g>
+<g data-tip="Hindi · median 0.07, middle half 0.04 to 0.12, whiskers 0.01 to 0.24" tabindex="-1">
+<rect class="hit" x="0" y="64.0" width="420" height="30"/>
+<text class="lab" x="74" y="83.0" text-anchor="end">Hindi</text>
+<line class="wh" x1="88.0" x2="261.0" y1="79.0" y2="79.0"/>
+<line class="wh" x1="88.0" x2="88.0" y1="75.0" y2="83.0"/><line class="wh" x1="261.0" x2="261.0" y1="75.0" y2="83.0"/>
+<rect class="bxr" x="114.2" y="72.0" width="61.3" height="14" rx="2"/>
+<line class="med" x1="135.4" x2="135.4" y1="72.0" y2="86.0"/>
+<text class="mv" x="416" y="83.0" text-anchor="end">0.07</text>
+</g>
+<g data-tip="Mandarin · median 0.05, middle half 0.03 to 0.10, whiskers 0.01 to 0.20" tabindex="-1">
+<rect class="hit" x="0" y="94.0" width="420" height="30"/>
+<text class="lab" x="74" y="113.0" text-anchor="end">Mandarin</text>
+<line class="wh" x1="88.1" x2="232.3" y1="109.0" y2="109.0"/>
+<line class="wh" x1="88.1" x2="88.1" y1="105.0" y2="113.0"/><line class="wh" x1="232.3" x2="232.3" y1="105.0" y2="113.0"/>
+<rect class="bxr" x="107.5" y="102.0" width="51.5" height="14" rx="2"/>
+<line class="med" x1="118.5" x2="118.5" y1="102.0" y2="116.0"/>
+<text class="mv" x="416" y="113.0" text-anchor="end">0.05</text>
+</g>
+<g data-tip="Korean · median 0.03, middle half 0.02 to 0.06, whiskers 0.00 to 0.10" tabindex="-1">
+<rect class="hit" x="0" y="124.0" width="420" height="30"/>
+<text class="lab" x="74" y="143.0" text-anchor="end">Korean</text>
+<line class="wh" x1="84.0" x2="161.2" y1="139.0" y2="139.0"/>
+<line class="wh" x1="84.0" x2="84.0" y1="135.0" y2="143.0"/><line class="wh" x1="161.2" x2="161.2" y1="135.0" y2="143.0"/>
+<rect class="bxr" x="100.4" y="132.0" width="24.7" height="14" rx="2"/>
+<line class="med" x1="109.3" x2="109.3" y1="132.0" y2="146.0"/>
+<text class="mv" x="416" y="143.0" text-anchor="end">0.03</text>
+</g>
+<g data-tip="Swedish · median 0.03, middle half 0.02 to 0.06, whiskers 0.00 to 0.13" tabindex="-1">
+<rect class="hit" x="0" y="154.0" width="420" height="30"/>
+<text class="lab" x="74" y="173.0" text-anchor="end">Swedish</text>
+<line class="wh" x1="84.8" x2="182.6" y1="169.0" y2="169.0"/>
+<line class="wh" x1="84.8" x2="84.8" y1="165.0" y2="173.0"/><line class="wh" x1="182.6" x2="182.6" y1="165.0" y2="173.0"/>
+<rect class="bxr" x="98.3" y="162.0" width="33.8" height="14" rx="2"/>
+<line class="med" x1="108.1" x2="108.1" y1="162.0" y2="176.0"/>
+<text class="mv" x="416" y="173.0" text-anchor="end">0.03</text>
+</g>
+<g data-tip="Japanese · median 0.04, middle half 0.03 to 0.09, whiskers 0.00 to 0.17" tabindex="-1">
+<rect class="hit" x="0" y="184.0" width="420" height="30"/>
+<text class="lab" x="74" y="203.0" text-anchor="end">Japanese</text>
+<line class="wh" x1="84.0" x2="212.2" y1="199.0" y2="199.0"/>
+<line class="wh" x1="84.0" x2="84.0" y1="195.0" y2="203.0"/><line class="wh" x1="212.2" x2="212.2" y1="195.0" y2="203.0"/>
+<rect class="bxr" x="106.4" y="192.0" width="42.6" height="14" rx="2"/>
+<line class="med" x1="117.3" x2="117.3" y1="192.0" y2="206.0"/>
+<text class="mv" x="416" y="203.0" text-anchor="end">0.04</text>
+</g>
+<g data-tip="English · median 0.06, middle half 0.03 to 0.09, whiskers 0.00 to 0.19" tabindex="-1">
+<rect class="hit" x="0" y="214.0" width="420" height="30"/>
+<text class="lab" x="74" y="233.0" text-anchor="end">English</text>
+<line class="wh" x1="85.6" x2="224.1" y1="229.0" y2="229.0"/>
+<line class="wh" x1="85.6" x2="85.6" y1="225.0" y2="233.0"/><line class="wh" x1="224.1" x2="224.1" y1="225.0" y2="233.0"/>
+<rect class="bxr" x="105.2" y="222.0" width="48.2" height="14" rx="2"/>
+<line class="med" x1="125.1" x2="125.1" y1="222.0" y2="236.0"/>
+<text class="mv" x="416" y="233.0" text-anchor="end">0.06</text>
+</g>
+<g data-tip="Turkish · median 0.05, middle half 0.03 to 0.09, whiskers 0.00 to 0.19" tabindex="-1">
+<rect class="hit" x="0" y="244.0" width="420" height="30"/>
+<text class="lab" x="74" y="263.0" text-anchor="end">Turkish</text>
+<line class="wh" x1="84.0" x2="227.1" y1="259.0" y2="259.0"/>
+<line class="wh" x1="84.0" x2="84.0" y1="255.0" y2="263.0"/><line class="wh" x1="227.1" x2="227.1" y1="255.0" y2="263.0"/>
+<rect class="bxr" x="103.9" y="252.0" width="49.4" height="14" rx="2"/>
+<line class="med" x1="122.4" x2="122.4" y1="252.0" y2="266.0"/>
+<text class="mv" x="416" y="263.0" text-anchor="end">0.05</text>
+</g>
+<g data-tip="French · median 0.04, middle half 0.03 to 0.06, whiskers 0.01 to 0.10" tabindex="-1">
+<rect class="hit" x="0" y="274.0" width="420" height="30"/>
+<text class="lab" x="74" y="293.0" text-anchor="end">French</text>
+<line class="wh" x1="89.2" x2="162.0" y1="289.0" y2="289.0"/>
+<line class="wh" x1="89.2" x2="89.2" y1="285.0" y2="293.0"/><line class="wh" x1="162.0" x2="162.0" y1="285.0" y2="293.0"/>
+<rect class="bxr" x="102.8" y="282.0" width="24.1" height="14" rx="2"/>
+<line class="med" x1="112.3" x2="112.3" y1="282.0" y2="296.0"/>
+<text class="mv" x="416" y="293.0" text-anchor="end">0.04</text>
+</g>
+</svg>
+  </div>
+  <figcaption id="cap-song"><b>Figure 5. Song-level nPVI and melisma rate</b> (paper, Figure 2), 5,024 gated tracks, 370 to 751 per language, ordered by median nPVI. Boxes span the middle half, the thick bar is the median, whiskers reach 1.5 times the interquartile range, and outliers are omitted. The paper's figure is a PDF; the values drawn here were read from its vector geometry, so they are accurate to the figure but not the paper's own tabulated numbers. Point at a row for them.</figcaption>
+</figure>
+
+<h3>Naming the language</h3>
+<p>Then the real test. For every song we build a 35-number profile: 20 statistics of the marker–control differences plus 15 raw statistics of how phonemes are distributed. A random forest (200 trees) with five-fold cross-validation, grouped by artist and balanced across languages, has to say which of the nine languages the song is in. Grouping by artist matters because chart artists recur (2.0 songs per artist here), and a song-level split would let a model identify a language through its singers. It costs 1.2 points: 86.7% with a song-level split, 85.5% with the grouped one.</p>
+
+<p>The result is 85.5% balanced accuracy against 11.1% by chance (<a href="#fig-cm">Figure 6</a>). Arabic (95%) and Turkish (94%) are the easiest and Japanese (73%) the hardest. The mistakes are structured: Korean read as Mandarin (10%), Japanese as Korean (9%), English and Swedish confused in both directions (9% and 8%).</p>
+
+<figure id="fig-cm" aria-labelledby="cap-cm">
+  <div class="cm-wrap">
+    <div class="cm-axis" aria-hidden="true">Predicted language</div>
+    <div class="cm-body">
+      <div class="cm-side" aria-hidden="true">True language</div>
+      <div class="cm-main"><div class="table-wrap">
+      <table class="cm">
+        <caption class="sr-only">Confusion matrix: row-normalised recall of the nine-way language classifier. Cells under 3% are left blank.</caption>
+        <thead><tr><td></td><th scope="col"><abbr title="Mandarin">MAN</abbr></th><th scope="col"><abbr title="Arabic">ARA</abbr></th><th scope="col"><abbr title="Korean">KOR</abbr></th><th scope="col"><abbr title="French">FRE</abbr></th><th scope="col"><abbr title="Turkish">TUR</abbr></th><th scope="col"><abbr title="Hindi">HIN</abbr></th><th scope="col"><abbr title="Japanese">JAP</abbr></th><th scope="col"><abbr title="Swedish">SWE</abbr></th><th scope="col"><abbr title="English">ENG</abbr></th></tr></thead>
+        <tbody>
+<tr><th scope="row">MAN</th><td class="cell hi diag" style="--m:0.918" data-tip="True Mandarin, predicted Mandarin: 83%">83%</td><td class="z"><span class="sr-only">below 3%</span></td><td class="cell" style="--m:0.160" data-tip="True Mandarin, predicted Korean: 8%">8%</td><td class="z"><span class="sr-only">below 3%</span></td><td class="z"><span class="sr-only">below 3%</span></td><td class="cell" style="--m:0.148" data-tip="True Mandarin, predicted Hindi: 7%">7%</td><td class="z"><span class="sr-only">below 3%</span></td><td class="z"><span class="sr-only">below 3%</span></td><td class="z"><span class="sr-only">below 3%</span></td></tr>
+<tr><th scope="row">ARA</th><td class="z"><span class="sr-only">below 3%</span></td><td class="cell hi diag" style="--m:1.000" data-tip="True Arabic, predicted Arabic: 95%">95%</td><td class="z"><span class="sr-only">below 3%</span></td><td class="z"><span class="sr-only">below 3%</span></td><td class="z"><span class="sr-only">below 3%</span></td><td class="z"><span class="sr-only">below 3%</span></td><td class="z"><span class="sr-only">below 3%</span></td><td class="z"><span class="sr-only">below 3%</span></td><td class="z"><span class="sr-only">below 3%</span></td></tr>
+<tr><th scope="row">KOR</th><td class="cell" style="--m:0.184" data-tip="True Korean, predicted Mandarin: 10%">10%</td><td class="z"><span class="sr-only">below 3%</span></td><td class="cell hi diag" style="--m:0.925" data-tip="True Korean, predicted Korean: 84%">84%</td><td class="z"><span class="sr-only">below 3%</span></td><td class="z"><span class="sr-only">below 3%</span></td><td class="z"><span class="sr-only">below 3%</span></td><td class="cell" style="--m:0.136" data-tip="True Korean, predicted Japanese: 6%">6%</td><td class="z"><span class="sr-only">below 3%</span></td><td class="z"><span class="sr-only">below 3%</span></td></tr>
+<tr><th scope="row">FRE</th><td class="z"><span class="sr-only">below 3%</span></td><td class="z"><span class="sr-only">below 3%</span></td><td class="z"><span class="sr-only">below 3%</span></td><td class="cell hi diag" style="--m:0.966" data-tip="True French, predicted French: 90%">90%</td><td class="z"><span class="sr-only">below 3%</span></td><td class="z"><span class="sr-only">below 3%</span></td><td class="z"><span class="sr-only">below 3%</span></td><td class="cell" style="--m:0.124" data-tip="True French, predicted Swedish: 5%">5%</td><td class="z"><span class="sr-only">below 3%</span></td></tr>
+<tr><th scope="row">TUR</th><td class="z"><span class="sr-only">below 3%</span></td><td class="z"><span class="sr-only">below 3%</span></td><td class="z"><span class="sr-only">below 3%</span></td><td class="z"><span class="sr-only">below 3%</span></td><td class="cell hi diag" style="--m:0.993" data-tip="True Turkish, predicted Turkish: 94%">94%</td><td class="z"><span class="sr-only">below 3%</span></td><td class="z"><span class="sr-only">below 3%</span></td><td class="cell" style="--m:0.100" data-tip="True Turkish, predicted Swedish: 3%">3%</td><td class="z"><span class="sr-only">below 3%</span></td></tr>
+<tr><th scope="row">HIN</th><td class="z"><span class="sr-only">below 3%</span></td><td class="cell" style="--m:0.112" data-tip="True Hindi, predicted Arabic: 4%">4%</td><td class="z"><span class="sr-only">below 3%</span></td><td class="z"><span class="sr-only">below 3%</span></td><td class="cell" style="--m:0.100" data-tip="True Hindi, predicted Turkish: 3%">3%</td><td class="cell hi diag" style="--m:0.905" data-tip="True Hindi, predicted Hindi: 81%">81%</td><td class="cell" style="--m:0.112" data-tip="True Hindi, predicted Japanese: 4%">4%</td><td class="z"><span class="sr-only">below 3%</span></td><td class="cell" style="--m:0.100" data-tip="True Hindi, predicted English: 3%">3%</td></tr>
+<tr><th scope="row">JAP</th><td class="z"><span class="sr-only">below 3%</span></td><td class="z"><span class="sr-only">below 3%</span></td><td class="cell" style="--m:0.172" data-tip="True Japanese, predicted Korean: 9%">9%</td><td class="z"><span class="sr-only">below 3%</span></td><td class="z"><span class="sr-only">below 3%</span></td><td class="cell" style="--m:0.160" data-tip="True Japanese, predicted Hindi: 8%">8%</td><td class="cell hi diag" style="--m:0.850" data-tip="True Japanese, predicted Japanese: 73%">73%</td><td class="z"><span class="sr-only">below 3%</span></td><td class="cell" style="--m:0.112" data-tip="True Japanese, predicted English: 4%">4%</td></tr>
+<tr><th scope="row">SWE</th><td class="z"><span class="sr-only">below 3%</span></td><td class="z"><span class="sr-only">below 3%</span></td><td class="z"><span class="sr-only">below 3%</span></td><td class="cell" style="--m:0.160" data-tip="True Swedish, predicted French: 8%">8%</td><td class="z"><span class="sr-only">below 3%</span></td><td class="z"><span class="sr-only">below 3%</span></td><td class="z"><span class="sr-only">below 3%</span></td><td class="cell hi diag" style="--m:0.911" data-tip="True Swedish, predicted Swedish: 82%">82%</td><td class="cell" style="--m:0.160" data-tip="True Swedish, predicted English: 8%">8%</td></tr>
+<tr><th scope="row">ENG</th><td class="z"><span class="sr-only">below 3%</span></td><td class="z"><span class="sr-only">below 3%</span></td><td class="z"><span class="sr-only">below 3%</span></td><td class="z"><span class="sr-only">below 3%</span></td><td class="z"><span class="sr-only">below 3%</span></td><td class="z"><span class="sr-only">below 3%</span></td><td class="z"><span class="sr-only">below 3%</span></td><td class="cell" style="--m:0.172" data-tip="True English, predicted Swedish: 9%">9%</td><td class="cell hi diag" style="--m:0.945" data-tip="True English, predicted English: 87%">87%</td></tr>
+        </tbody>
+      </table>
+      </div></div>
+    </div>
+  </div>
+  <figcaption id="cap-cm"><b>Figure 6. Which language the classifier thinks it hears</b> (paper, Figure 3). Row-normalised recall, so each row is a true language and shows where its songs end up. Cells under 3% are left blank. Folds are grouped by artist. MAN Mandarin, ARA Arabic, KOR Korean, FRE French, TUR Turkish, HIN Hindi, JAP Japanese, SWE Swedish, ENG English. The cell values were read from the paper's figure.</figcaption>
+</figure>
+
+<p>Which half of the profile does the work? The 20 marker–control contrasts alone reach 79.4%. The 15 raw distribution statistics alone reach 55.7%. So most of the separability sits in the contrasts, and the distributions are worth 6.1 points on top (<a href="#fig-abl">Figure 7</a>).</p>
+
+<figure id="fig-abl" aria-labelledby="cap-abl">
+  <div class="hb" role="group" aria-label="Classification accuracy for different feature sets">
+    <ul>
+      <li class="key" data-tip="All 35 features, folds grouped by artist · 85.5%"><span class="hb-l">All 35 features, artist-grouped</span><span class="hb-t"><i aria-hidden="true" style="width:85.5%"></i><span class="hb-v">85.5%</span></span></li>
+      <li data-tip="All 35 features with a song-level split · 86.7%"><span class="hb-l">All 35, song-level split</span><span class="hb-t"><i aria-hidden="true" style="width:86.7%"></i><span class="hb-v">86.7%</span></span></li>
+      <li data-tip="20 marker-control difference statistics alone · 79.4%"><span class="hb-l">20 marker–control contrasts only</span><span class="hb-t"><i aria-hidden="true" style="width:79.4%"></i><span class="hb-v">79.4%</span></span></li>
+      <li data-tip="15 phoneme distribution statistics alone · 55.7%"><span class="hb-l">15 distribution statistics only</span><span class="hb-t"><i aria-hidden="true" style="width:55.7%"></i><span class="hb-v">55.7%</span></span></li>
+      <li class="chance" data-tip="Nine classes · 11.1%"><span class="hb-l">Chance</span><span class="hb-t"><i aria-hidden="true" style="width:11.1%"></i><span class="hb-v">11.1%</span></span></li>
+    </ul>
+    <div class="hb-axis" aria-hidden="true"><span></span><span class="hb-ax"><i style="left:0%">0</i><i style="left:25%">25</i><i style="left:50%">50</i><i style="left:75%">75</i><i style="left:100%">100</i></span></div>
+    <p class="hb-title" aria-hidden="true">Balanced accuracy, nine-way classification (%)</p>
+  </div>
+  <figcaption id="cap-abl"><b>Figure 7. What carries the language signal.</b> Same random forest, different feature sets (from the paper's text). Balanced across languages by undersampling to 289 songs each, over 1,323 artists.</figcaption>
+</figure>
+
+<h3>What this does not show</h3>
+<p>It would be tempting to say the small phoneme effects add up to the language's sound. The data do not say that. Neither marker rate nor effect magnitude predicts how well a language is recognised (Spearman <i>ρ</i> = +0.27 and +0.50, <i>p</i> = 0.49 and 0.17), so H2's prediction that bigger effects mean easier languages is unsupported at <i>n</i> = 9. We read it as unsupported, not refuted: with nine languages there is little power, and the classifier uses the whole profile (which dimensions move, in which direction, how consistently in a song) rather than any one large effect. What the paper establishes is that language is separable from these contrasts, not that it accumulates from them. A dark Arabic timbre, for instance, might come from cumulative pharyngeal articulation, from a tradition that grew up around it, or from both, and chart data cannot pull those apart. We treat H1 as established and H2 as demonstrated but causally open.</p>
+
+<p>Two takeaways for music information retrieval. Singing keeps what the tongue body must do and attenuates what it can negotiate. And language is an audible property of a vocal track that lives in phonation and spectral shape more than in the pitch and timing that singing-voice models are usually judged on.</p>
+
+<h2 id="limits"><span class="no" aria-hidden="true">07</span>Limitations</h2>
+
+<ul class="leadlist">
+  <li><b>Nine languages.</b> No click languages, no ejective-rich inventories, no richer tone systems.</li>
+  <li><b>Chart data.</b> The 2018 to 2024 corpus ties each language to one or two countries.</li>
+  <li><b>Boundary errors.</b> They propagate to every feature. Single-phone effects are recoverable only when onset error is well below phone duration.</li>
+  <li><b>Speech baselines.</b> They come from different corpora, speakers and protocols, so preservation ratios are order-of-magnitude comparisons and not matched contrasts.</li>
+  <li><b>Lyrics.</b> 46% of tracks fail the agreement gate, mostly in Arabic and Swedish. That calls for better lyrics, not a better aligner.</li>
+  <li><b>Residual accompaniment.</b> The vocals are separated, not recorded alone, and some accompaniment survives in the timbral and spectral channels, where our largest effects sit.</li>
+  <li><b>Acoustics, not audibility.</b> A perceptual test is the natural next probe, and cover songs and multilingual singers are the natural probe for H3.</li>
+</ul>
+
+<h2 id="cite"><span class="no" aria-hidden="true">08</span>Cite</h2>
+
+<div class="bib">
+<pre id="bibtex"><code>@inproceedings{kim2026phoneme,
+  title        = {Vocal Music under Phoneme-Conditional Analysis},
+  author       = {Kim, Hayoon and Lee, Kyogu},
+  booktitle    = {Proceedings of the International Society for Music Information Retrieval Conference (ISMIR)},
+  year         = {2026},
+  eprint       = {2608.30823},
+  archivePrefix = {arXiv}
+}</code></pre>
+<button class="btn" type="button" data-copy="#bibtex"><span class="label">Copy</span><span class="sr-only"> BibTeX</span></button>
+<p class="sr-only" role="status"></p>
+</div>
+
+<h3>Acknowledgments</h3>
+<p class="small muted">This work was partly supported by the Youlchon Foundation (Nongshim Corporation and affiliated companies), Korea [50%]; by the National Research Foundation of Korea (NRF) under grant No. RS-2025-24683892 [45%]; and by the Institute of Information &amp; communications Technology Planning &amp; Evaluation (IITP) grant No. RS-2021-II211343 [5%], funded by the Korea government (MSIT).</p>
+
+<h3 id="references">References</h3>
+<p class="small muted">Selected works mentioned on this page; the full list is in the paper.</p>
+<ol class="refs">
+  <li id="ref-hayes">Hayes, B. (2009). <b>Textsetting as constraint conflict.</b> In <i>Towards a typology of poetic forms</i>, 43&ndash;61.</li>
+  <li id="ref-kang">Kang, Y. (2014). <b>Voice onset time merger and development of tonal contrast in Seoul Korean stops: a corpus study.</b> Journal of Phonetics 45, 76&ndash;90.</li>
+  <li id="ref-patel">Patel, A. D. and Daniele, J. R. (2003). <b>An empirical comparison of rhythm in language and music.</b> Cognition 87(1), B35&ndash;B45.</li>
+  <li id="ref-temperley">Temperley, D. (2017). <b>Rhythmic variability in European vocal music.</b> Music Perception 35(2), 193&ndash;199.</li>
+  <li id="ref-wong">Wong, P. C. M. and Diehl, R. L. (2002). <b>How can the lyrics of a song in a tone language be understood?</b> Psychology of Music 30(2), 202&ndash;209.</li>
+</ol>
+
+</main>
