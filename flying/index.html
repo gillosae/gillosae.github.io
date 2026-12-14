@@ -352,7 +352,7 @@
     var cls = 'tile' + (big ? ' big' : '');
     var code = (o.iata || o.name.slice(0,2)).toUpperCase(), col = pal(o.iata || o.name);
     if (o.sq) {
-      return '<div class="' + cls + '" aria-hidden="true"><img src="logos/sq/' + encodeURIComponent(o.iata) + '.png" alt="" ' +
+      return '<div class="' + cls + '" aria-hidden="true"><img src="logos/sq/' + encodeURIComponent(o.logo || o.iata) + '.png" alt="" ' +
              'loading="lazy" decoding="async" onerror="__tf(this,\'' + col + '\',\'' + e(code) + '\')"></div>';
     }
     return '<div class="' + cls + '" aria-hidden="true"><div class="mg" style="background:' + col + '">' + e(code) + '</div></div>';
