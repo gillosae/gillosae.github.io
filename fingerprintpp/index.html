@@ -45,7 +45,7 @@
           </div>
           <h2>Articulatory Realization</h2>
           <p>
-            4-level hierarchical LMMs across <strong>241,569 sung syllables</strong> and <strong>225,780 speech syllables</strong> reveal <strong>15/19</strong> global channels and <strong>203/285 (71.2%)</strong> language &times; feature cells survive BH-FDR across all 15/15 languages: <strong>13 channels preserved</strong> (melisma <em>R</em> = 1.04, <em>F</em><sub>2</sub> <em>R</em> = 0.70, <em>F</em><sub>1</sub> <em>R</em> = 0.62), <strong>5 attenuated</strong> (duration <em>R</em> = 0.42), and <strong>1 reversed</strong> (pitch slope <em>R</em> = &minus;0.07).
+            4-level hierarchical LMMs across <strong>619,833 sung syllables</strong> and <strong>225,780 speech syllables</strong> reveal <strong>16/19</strong> global channels and <strong>225/285 (78.9%)</strong> language &times; feature cells survive BH-FDR across all 15/15 languages: <strong>11 channels preserved</strong> (melisma <em>R</em> = 1.16, MFCC<sub>4</sub> <em>R</em> = 0.87, <em>F</em><sub>2</sub> <em>R</em> = 0.73, <em>F</em><sub>1</sub> <em>R</em> = 0.63), <strong>7 attenuated</strong> (duration <em>R</em> = 0.40), and <strong>1 melody-overridden</strong> (pitch slope <em>R</em> = &minus;0.01).
           </p>
         </article>
 
@@ -56,7 +56,7 @@
           </div>
           <h2>Cumulative Counterfactual Profile</h2>
           <p>
-            Within-song CMN-debiased marker neutralization across <strong>4,540 L1 solo songs</strong> drops cross-linguistic accuracy from <strong>43.5% &rarr; 33.8%</strong> (LR) and <strong>46.0% &rarr; 34.8%</strong> (LightGBM; 10,000-perm excess <strong>+8.28% / +8.45%, <em>p</em> = 0.0001</strong>) and shrinks pairwise RBF MMD&sup2; <strong>6.6&times;</strong> more than matched random ablation.
+            Within-song CMN-debiased marker neutralization across <strong>10,575 L1 solo songs</strong> drops cross-linguistic accuracy from <strong>44.8% &rarr; 35.1%</strong> (LR) and <strong>47.9% &rarr; 37.8%</strong> (LightGBM; 10,000-perm excess <strong>+7.97% / +7.69%, <em>p</em> = 0.0001</strong>) and shrinks pairwise RBF MMD&sup2; <strong>6.0&times;</strong> more than matched random ablation.
           </p>
         </article>
 
@@ -67,7 +67,7 @@
           </div>
           <h2>Areal Autonomy Beyond Spillover</h2>
           <p>
-            Buffered non-marker syllables (<code>dist &ge; 2</code>, 105,019 syllables) retain <strong>34.4%</strong> separability (5.16&times; chance). MRM decouples phylogeny (<em>p</em> = 0.55) while tracking areal geography (&beta; = 0.62, <em>p</em> = 0.0002); traditional singing exceeds pop (<em>p</em> = 0.00031), and <strong>45 bilingual singers</strong> shift non-marker style cross-linguistically (80.9% concordance, <em>p</em> = 1.6&times;10<sup>&minus;8</sup>).
+            Buffered non-marker syllables (<code>dist &ge; 2</code>, 271,131 syllables) retain <strong>37.3%</strong> separability (5.59&times; chance). MRM (<em>R</em>&sup2; = 0.47, <em>p</em> = 0.0001) decouples phylogeny (<em>p</em> = 0.70) while tracking areal geography (&beta; = 0.70, <em>p</em> = 0.0001); Full profiles preserve both phylogeny (<em>p</em> = 0.001) and geography, and <strong>64 bilingual singers</strong> shift non-marker style cross-linguistically (78.8% concordance, <em>p</em> = 1.0&times;10<sup>&minus;8</sup>).
           </p>
         </article>
       </div>
@@ -81,18 +81,18 @@
         </div>
         <div class="metric-item">
           <span class="metric-label">Real L1 Singing Corpus</span>
-          <strong class="metric-value" id="metricSongsVal">4,540 L1 Songs · 2,353 Artists</strong>
-          <span class="metric-sub" id="metricSongsSub">241,569 GT-Verified Sung Syllables (100% L1 Solo)</span>
+          <strong class="metric-value" id="metricSongsVal">10,575 L1 Songs · 5,737 Artists</strong>
+          <span class="metric-sub" id="metricSongsSub">619,833 GT-Verified Sung Syllables (100% L1 Solo)</span>
         </div>
         <div class="metric-item">
           <span class="metric-label">Latent Space &amp; Prototypes</span>
-          <strong class="metric-value" id="metricSegsVal">16,569 Vocal Segments</strong>
-          <span class="metric-sub" id="metricSegsSub">121 Delexicalized Prototypes · 10 SLERP Geodesics</span>
+          <strong class="metric-value" id="metricSegsVal">19,279 Vocal Segments</strong>
+          <span class="metric-sub" id="metricSegsSub">138 Delexicalized Prototypes · 10 SLERP Geodesics</span>
         </div>
         <div class="metric-item">
           <span class="metric-label">Matched Speech &amp; Vocalise</span>
           <strong class="metric-value" id="metricSpeechVal">5,250 Speech Utterances</strong>
-          <span class="metric-sub" id="metricSpeechSub">225,780 Spoken Syllables · Mean Vocalise F0 r = 0.992</span>
+          <span class="metric-sub" id="metricSpeechSub">225,780 Spoken Syllables · Mean Vocalise F0 r = 0.997</span>
         </div>
       </div>
     </div>
@@ -108,7 +108,7 @@
             <h2 class="section-title">5-Stage Vocal Purification Pipeline &amp; Sample Attrition Transparency</h2>
           </div>
           <p class="section-desc">
-            Every statistical track passes an uncompromising 5-stage DSP and linguistic verification chain—from <strong>15,147 raw candidate recordings</strong> down to <strong>4,540 100%-L1 native soloists</strong> (plus <strong>218 paired L1+L2 bilingual control tracks</strong>)—with <strong>0% synthetic vocals</strong>, <strong>0% ASR-only lyric fallback</strong>, and <strong>0% super-resolution</strong> on statistical features.
+            Every statistical track passes an uncompromising 5-stage DSP and linguistic verification chain—from <strong>31,672 raw candidate recordings</strong> down to <strong>10,575 100%-L1 native soloists</strong> (uniformly <strong>672&ndash;735 songs/language</strong>, plus <strong>287 paired L1+L2 bilingual control tracks</strong>)—with <strong>0% synthetic vocals</strong>, <strong>0% duplicate songs/covers</strong>, <strong>0% ASR-only lyric fallback</strong>, and <strong>0% super-resolution</strong> on statistical features.
           </p>
         </div>
 
@@ -124,7 +124,7 @@
 
           <!-- Responsive Publication-Grade Vector SVG Flowchart -->
           <div class="arch-svg-wrap" aria-label="5-Stage Preprocessing Vector Flowchart">
-            <svg id="pipelineSvgFlow" class="arch-svg" viewBox="0 0 1180 164" role="img" aria-label="Five-stage preprocessing pipeline from 15,147 raw candidates to 4,540 L1 primary songs and 218 bilingual cohort tracks">
+            <svg id="pipelineSvgFlow" class="arch-svg" viewBox="0 0 1180 164" role="img" aria-label="Five-stage preprocessing pipeline from 31,672 raw candidates to 10,575 L1 primary songs and 287 bilingual cohort tracks">
               <defs>
                 <marker id="archArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                   <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#64748b" />
@@ -151,7 +151,7 @@
               <!-- Stage 4 Bifurcation to Bilingual Crossover Control Cohort -->
               <path d="M 1058 98 L 1058 132 L 1036 132" fill="none" stroke="#7c3aed" stroke-width="1.7" stroke-dasharray="4 3" marker-end="url(#archArrowPurple)" />
               <rect x="722" y="116" width="308" height="32" rx="6" fill="#f5f3ff" stroke="#ddd6fe" />
-              <text x="734" y="136" font-size="11" font-weight="700" fill="#6d28d9" id="svgBilingualLabel">Bilingual Control Cohort: 45 Soloists · 218 L1+L2 Songs</text>
+              <text x="734" y="136" font-size="11" font-weight="700" fill="#6d28d9" id="svgBilingualLabel">Bilingual Control Cohort: 64 Soloists · 287 L1+L2 Songs</text>
 
               <!-- Stage 0 Node -->
               <g class="svg-stage-node active" data-stage-idx="0" tabindex="0" role="button" aria-label="Stage 0: L1 Soloist and Official GT Lyric Harvest">
@@ -159,7 +159,7 @@
                 <text x="26" y="36" class="svg-node-kicker">STAGE 0 · HARVEST</text>
                 <text x="26" y="56" class="svg-node-title">L1 Catalog &amp; 3-Source GT</text>
                 <text x="26" y="74" class="svg-node-sub">44.1kHz · LRCLIB / 163 / OVH</text>
-                <text x="26" y="90" class="svg-node-count" id="svgCountStage0">15,147 raw candidates</text>
+                <text x="26" y="90" class="svg-node-count" id="svgCountStage0">31,672 raw candidates</text>
               </g>
 
               <!-- Stage 1 Node -->
@@ -168,7 +168,7 @@
                 <text x="262" y="36" class="svg-node-kicker">STAGE 1 · PURIFICATION</text>
                 <text x="262" y="56" class="svg-node-title">RoFormer &amp; Choir/BW Gate</text>
                 <text x="262" y="74" class="svg-node-sub">LBR&ge;4dB · &ge;7.5kHz · SDR&ge;3dB</text>
-                <text x="262" y="90" class="svg-node-count" id="svgCountStage1">11,685 vocal stems kept</text>
+                <text x="262" y="90" class="svg-node-count" id="svgCountStage1">19,580 vocal stems kept</text>
               </g>
 
               <!-- Stage 2 Node -->
@@ -177,7 +177,7 @@
                 <text x="498" y="36" class="svg-node-kicker">STAGE 2 · LYRIC GATE</text>
                 <text x="498" y="56" class="svg-node-title">GT Stanza &amp; &le;5% Loanword</text>
                 <text x="498" y="74" class="svg-node-sub">Whisper LID · Sim&ge;0.52 (0% ASR)</text>
-                <text x="498" y="90" class="svg-node-count" id="svgCountStage2">6,842 GT-verified songs</text>
+                <text x="498" y="90" class="svg-node-count" id="svgCountStage2">12,451 GT-verified songs</text>
               </g>
 
               <!-- Stage 3 Node -->
@@ -186,7 +186,7 @@
                 <text x="734" y="36" class="svg-node-kicker">STAGE 3 · DSP &amp; ALIGN</text>
                 <text x="734" y="56" class="svg-node-title">3-Tracker F0 &amp; Dual-CTC</text>
                 <text x="734" y="74" class="svg-node-sub">&Delta;&le;200ms · Anti-Rap &amp; Autotune</text>
-                <text x="734" y="90" class="svg-node-count" id="svgCountStage3">5,316 aligned vocals</text>
+                <text x="734" y="90" class="svg-node-count" id="svgCountStage3">12,200 aligned vocals</text>
               </g>
 
               <!-- Stage 4 Node -->
@@ -195,7 +195,7 @@
                 <text x="970" y="36" class="svg-node-kicker">STAGE 4 · L1 PRIMARY</text>
                 <text x="970" y="56" class="svg-node-title">100% L1 &amp; 5-Fold Disjoint</text>
                 <text x="970" y="74" class="svg-node-sub">&le;3 songs/artist · Zero leakage</text>
-                <text x="970" y="90" class="svg-node-count" id="svgCountStage4">4,540 L1 songs · 2,353 artists</text>
+                <text x="970" y="90" class="svg-node-count" id="svgCountStage4">10,575 L1 songs · 5,737 artists</text>
               </g>
             </svg>
           </div>
@@ -234,7 +234,7 @@
                   <span class="fp-eyebrow">Part B.1 · Candidate Survival Waterfall</span>
                   <h3 class="card-title">Stage-by-Stage Sample Attrition Funnel</h3>
                 </div>
-                <span id="funnelSummaryBadge" class="mono-pill">15,147 &rarr; 4,540 L1 (+218 L2)</span>
+                <span id="funnelSummaryBadge" class="mono-pill">31,672 &rarr; 10,575 L1 (+287 L1+L2)</span>
               </div>
               <p class="card-subtitle">
                 Click any stage row to expand its exact DSP and linguistic rejection subcategories.
@@ -249,7 +249,7 @@
                   <span class="fp-eyebrow">Part B.2 · Empirical Exclusion &amp; Signal Telemetry</span>
                   <h3 class="card-title">Cumulative Rejection Breakdown &amp; Quality Distributions</h3>
                 </div>
-                <span id="totalDroppedBadge" class="subtle-pill">10,607 Excluded / Routed</span>
+                <span id="totalDroppedBadge" class="subtle-pill">21,097 Excluded / Routed</span>
               </div>
               <div id="rejectionReasonsChart" class="reasons-bar-list"></div>
 
@@ -1044,20 +1044,20 @@
               <img src="assets/figures/h1_retention_forest.png" alt="H1 Speech-to-Singing Retention Ratio Forest Plot" loading="lazy" />
             </div>
             <figcaption>
-              <strong>Three-Tier Speech-to-Singing Retention Hierarchy:</strong> Comparing 241,569 sung syllables (4,540 L1 songs) against 225,780 matched FLEURS speech syllables reveals 13 preserved channels (melisma <em>R</em> = 1.04, MFCC<sub>6</sub> 0.89, <em>F</em><sub>0</sub> range 0.75, <em>F</em><sub>2</sub> 0.70, <em>F</em><sub>1</sub> 0.62), 5 attenuated channels (duration <em>R</em> = 0.42), and 1 melody-reversed channel (pitch slope <em>R</em> = &minus;0.07).
+              <strong>Three-Tier Speech-to-Singing Retention Hierarchy:</strong> Comparing 619,833 sung syllables (10,575 L1 songs) against 225,780 matched FLEURS speech syllables reveals 11 preserved channels (melisma <em>R</em> = 1.16, MFCC<sub>4</sub> 0.87, MFCC<sub>6</sub> 0.86, spectral centroid 0.79, <em>F</em><sub>2</sub> 0.73, <em>F</em><sub>1</sub> 0.63, <em>F</em><sub>0</sub> range 0.62), 7 attenuated channels (duration <em>R</em> = 0.40), and 1 melody-overridden channel (pitch slope <em>R</em> = &minus;0.01).
             </figcaption>
           </figure>
 
           <figure class="card fig-card" data-fig-idx="1" tabindex="0" role="button" aria-label="Zoom Figure 2: H1 Cross-Linguistic LMM Articulatory Realizations">
             <div class="fig-head">
-              <span class="step-tag step-h1">H1 Micro · 203/285 FDR Cells</span>
+              <span class="step-tag step-h1">H1 Micro · 225/285 FDR Cells</span>
               <span class="zoom-pill">&#10530; Click to Zoom</span>
             </div>
             <div class="fig-img-wrap">
               <img src="assets/figures/h1_lmm_heatmap.png" alt="H1 Per-Language Standardized LMM Marker Effects Heatmap" loading="lazy" />
             </div>
             <figcaption>
-              <strong>Language-Specific Articulatory Signatures in Song:</strong> Hierarchical LMMs (203/285 significant cells across 15/15 languages) confirm canonical shifts: Finnish/Hungarian/Japanese phonemic quantity (+duration, <em>q</em> &le; 10<sup>&minus;30</sup>), Arabic pharyngeals, Turkic vowel harmony, French uvulars/nasals, Korean laryngeal stops (+spectral centroid/tilt), and Cantonese/Vietnamese lexical tones.
+              <strong>Language-Specific Articulatory Signatures in Song:</strong> Hierarchical LMMs (16/19 global channels and 225/285 = 78.9% significant cells across 15/15 languages) confirm canonical shifts: Finnish/Hungarian/Japanese phonemic quantity (+duration, <em>q</em> &le; 10<sup>&minus;40</sup>), Arabic pharyngeals, Turkic vowel harmony, French uvulars/nasals, Korean laryngeal stops (+spectral centroid/tilt), and Cantonese/Vietnamese lexical tones.
             </figcaption>
           </figure>
 
@@ -1070,7 +1070,7 @@
               <img src="assets/figures/h2_counterfactual_ablation.png" alt="H2 Four-Condition Counterfactual Marker Neutralization" loading="lazy" />
             </div>
             <figcaption>
-              <strong>Counterfactual Marker Neutralization:</strong> Across 4,540 L1 solo songs (artist-disjoint 5-fold CV, within-song CMN debiasing), neutralizing H1 markers drops accuracy from 43.54% &rarr; 33.84% (LR) and 46.02% &rarr; 34.77% (LightGBM; 10,000-perm excess +8.28% / +8.45% over random ablation, <em>p</em> = 0.00010) and yields a 6.6&times; larger RBF MMD&sup2; drop (&minus;24.4% vs. &minus;3.7%).
+              <strong>Counterfactual Marker Neutralization:</strong> Across 10,575 L1 solo songs (artist-disjoint 5-fold CV, 5,737 soloists), neutralizing H1 markers drops accuracy from 44.79% &rarr; 35.10% (LR) and 47.92% &rarr; 37.79% (LightGBM; 10,000-perm excess +7.97% / +7.69% over random ablation, <em>p</em> = 0.00010) and yields a 6.0&times; larger RBF MMD&sup2; drop (&minus;22.1% vs. &minus;3.7%).
             </figcaption>
           </figure>
 
@@ -1083,20 +1083,20 @@
               <img src="assets/figures/h3_phylo_areal_mrm.png" alt="H3 Phylogenetic vs Geographic Distance MRM" loading="lazy" />
             </div>
             <figcaption>
-              <strong>Areal Contact, Genre &amp; Within-Singer Autonomy:</strong> Buffered non-marker syllables (<code>dist &ge; 2</code>) retain 34.42% separability (5.16&times; chance; open <code>/a/</code> only: 30.74%). MRM decouples phylogeny (<em>p</em> = 0.55) while tracking geographic proximity (&beta; = 0.625, <em>p</em> = 0.0002); traditional exceeds pop (<em>p</em> = 0.00031), and 45 bilingual singers shift non-marker style within-singer (80.9% concordance, <em>p</em> = 1.6&times;10<sup>&minus;8</sup>).
+              <strong>Areal Contact, Phylogeny &amp; Within-Singer Autonomy:</strong> Buffered non-marker syllables (<code>dist &ge; 2</code>, 271,131 syllables) retain 37.26% separability (5.59&times; chance; open <code>/a/</code> only: 35.09%). MRM shows Full Mahalanobis profiles reflect both phylogeny (<em>p</em> = 0.001) and geography (<em>p</em> = 0.0001, <em>R</em>&sup2; = 0.520), whereas H3 non-marker styles spread purely via areal contact (&beta; = 0.696, <em>p</em> = 0.0001; phylogeny <em>p</em> = 0.70), and 64 bilingual singers shift non-marker style within-singer (78.8% concordance, <em>p</em> = 1.0&times;10<sup>&minus;8</sup>).
             </figcaption>
           </figure>
 
           <figure class="card fig-card fig-card-wide" data-fig-idx="4" tabindex="0" role="button" aria-label="Zoom Figure 5: Root &amp; Tonic Harmony Control and Cross-Cultural Harmonic Ecology">
             <div class="fig-head">
-              <span class="step-tag step-h3">H1 &times; H3 Harmony Control · 238,019 Accompanied Syllables</span>
+              <span class="step-tag step-h3">H1 &times; H3 Harmony Control · 612,926 Accompanied Syllables</span>
               <span class="zoom-pill">&#10530; Click to Zoom</span>
             </div>
             <div class="fig-img-wrap">
               <img src="assets/figures/harmony_root_interaction.png" alt="Universal Bass-Root, Tonic &amp; Harmonic Flux Interaction Across 15 Languages" loading="lazy" />
             </div>
             <figcaption>
-              <strong>Universal Bass-Root, Tonic &amp; Harmonic Flux Control (<code>harm_*</code> Residual Accompaniment Analysis):</strong> Reconstructing isolated accompaniment residuals (<em>y</em><sub>acc</sub> = <em>y</em><sub>mix</sub> &minus; &alpha;&#770;<em>y</em><sub>voc</sub>) across 4,492 accompanied L1 songs confirms three findings: <strong>(A)</strong> H1 phoneme-marker effects are invariant to controlling for bass-root consonance, chord affinity, tonic stability, and chroma flux (<em>r</em> = 0.99997, 16/16 FDR channels retained), while root tension directly drives melisma and pitch excursion (<em>q</em> &lt; 10<sup>&minus;43</sup>); <strong>(B)</strong> Tonal singers (<code>cmn/yue/vie</code>) exhibit 2.1&times; stronger pitch-slope coupling to chord changes yet preserve marker contrasts via additive superposition; <strong>(C)</strong> Traditional modal/drone music shows higher tonic clarity (<em>q</em> = 10<sup>&minus;21</sup>) vs. higher bass-root entropy in Modern Pop (<em>q</em> = 5.4&times;10<sup>&minus;7</sup>), and out-of-fold residualization of all accompaniment harmony retains <strong>96.0% of H3 non-marker vocal autonomy</strong> (LightGBM 34.27% &rarr; 32.90%).
+              <strong>Universal Bass-Root, Tonic &amp; Harmonic Flux Control (<code>harm_*</code> Residual Accompaniment Analysis):</strong> Reconstructing isolated accompaniment residuals (<em>y</em><sub>acc</sub> = <em>y</em><sub>mix</sub> &minus; &alpha;&#770;<em>y</em><sub>voc</sub>) across 10,555 accompanied L1 songs confirms three findings: <strong>(A)</strong> H1 phoneme-marker effects are invariant to controlling for bass-root consonance, chord affinity, tonic stability, and chroma flux (<em>r</em> = 0.99996, 16/16 FDR channels retained), while root tension directly drives melisma and pitch excursion (<em>q</em> &lt; 10<sup>&minus;85</sup>); <strong>(B)</strong> Tonal singers (<code>cmn/yue/vie</code>) couple pitch slope to chord changes while preserving marker contrasts via additive superposition; <strong>(C)</strong> Traditional modal/drone music shows higher tonic clarity (<em>q</em> = 1.8&times;10<sup>&minus;20</sup>) vs. higher bass-root entropy in Modern Pop (<em>q</em> = 3.5&times;10<sup>&minus;8</sup>), and out-of-fold residualization of all accompaniment harmony retains <strong>93.5% of H3 non-marker vocal autonomy</strong> (LightGBM 37.26% &rarr; 34.84%).
             </figcaption>
           </figure>
 
@@ -1109,7 +1109,7 @@
               <img src="assets/figures/multiscale_phrase_emergence.png" alt="Multi-Scale Temporal Emergence and Sequential Phrase-Architecture Law" loading="lazy" />
             </div>
             <figcaption>
-              <strong>Dual-Timescale Emergence &amp; Sequential Phrase-Architecture Law:</strong> Evaluating strictly self-contained windows (zero song-level leakage, artist-disjoint 5-fold OOF CV) from 1 syllable (0.30s) to full 30s stanzas reveals: <strong>(A)</strong> 1-bar snippets (4.4s) capture only 66.8% of asymptotic vocal identity (<em>M&#770;</em><sub>&infin;</sub> = 52.8%, &tau;<sub>char</sub> = 5.19s, <em>R</em>&sup2; = 0.984), whereas <strong>2-phrase musical periods (12.0s) capture 92.3%</strong> (Top-3 Acc 75.2%) and <strong>30s stanzas reach 99.7% saturation</strong> (97.2% even on H3 non-markers, &tau;<sub>char</sub><sup>H3</sup> = 9.57s); <strong>(B)</strong> Sequential phrase-arch, cadential lengthening, rhythmic <em>n</em>PVI, and internal breath-pause dynamics contribute monotonically increasing gains (+1.73&nbsp;pp at 2.6s &rarr; +4.28&nbsp;pp at 12s &rarr; +6.28&nbsp;pp at 28.5s; +7.85&nbsp;pp on H3 non-markers, <em>p</em> = 0.0001); <strong>(C)</strong> Tonal and vowel-harmony/quantity traditions emerge fastest (&tau; = 5.6&ndash;6.1s) while European stress/syllabic phrasing requires multi-phrase horizons (&tau; = 6.8s).
+              <strong>Dual-Timescale Emergence &amp; Sequential Phrase-Architecture Law:</strong> Evaluating strictly self-contained windows (zero song-level leakage, artist-disjoint 5-fold OOF CV across 10,575 songs) from 1 syllable (0.28s) to full 30s stanzas reveals: <strong>(A)</strong> 1-bar snippets (4.4s) capture only 65.4% of asymptotic vocal identity (<em>M&#770;</em><sub>&infin;</sub> = 55.4%, &tau;<sub>char</sub> = 5.42s, <em>R</em>&sup2; = 0.980), whereas <strong>2-phrase musical periods (12.0s) capture 91.5%</strong> (48.14% Top-1) and <strong>30s stanzas reach 99.7% saturation</strong> (58.51% Top-1; 43.09% on H3 non-markers, &tau;<sub>char</sub><sup>H3</sup> = 8.69s); <strong>(B)</strong> Sequential phrase-arch, vowel-harmony flux, cadential lengthening, rhythmic <em>n</em>PVI, and internal breath-pause dynamics contribute monotonically increasing gains (+1.47&nbsp;pp at 2.6s &rarr; +4.10&nbsp;pp at 12s &rarr; +5.04&nbsp;pp at 28.7s, <em>p</em> = 0.0001).
             </figcaption>
           </figure>
         </div>

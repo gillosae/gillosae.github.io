@@ -657,13 +657,13 @@ function fmtInt(n) {
 function updateDynamicCorpusMetrics() {
   let nLangs = 15;
   let nFamilies = 8;
-  let nSongs = 4540;
-  let nArtists = 2353;
-  let nSyllables = 241569;
-  let nSegs = 16569;
-  let nProtos = 121;
+  let nSongs = 10575;
+  let nArtists = 5737;
+  let nSyllables = 619833;
+  let nSegs = 19279;
+  let nProtos = 138;
   let nSlerp = 10;
-  let meanF0Corr = 0.992;
+  let meanF0Corr = 0.997;
 
   const famSet = new Set();
 
@@ -847,23 +847,23 @@ const PIPELINE_STAGE_SPECS = [
 ];
 
 const FALLBACK_PIPELINE_AUDIT_BUNDLE = {
-  n_unique_l1_artists: 2353,
+  n_unique_l1_artists: 5737,
   audit_verdict: {
     all_invariants_passed: true,
     n_checks_passed: 12,
     n_checks_total: 12,
     checks: [
-      { id: "chk_real_only", title: "100% Real Human Vocal Provenance", passed: true, metric: "0% Synthetic (4,540 / 4,540)", detail: "Strict real solo human recordings verified; zero TTS/SVS tracks in corpus." },
-      { id: "chk_gt_lyrics", title: "Zero ASR-Only Lyric Fallback", passed: true, metric: "0.00% Whisper-Only · Med Sim 0.927", detail: "100% matched to official human GT lyrics (LRCLIB 97.1%, OVH 2.1%, Bench 0.6%, 163 0.2%)." },
-      { id: "chk_loanword", title: "Foreign Loanword & Code-Switch Gate", passed: true, metric: "Max 5.0% · Mean 0.41% Foreign", detail: "Script, Katakana, and cognate-disjoint loanword filter enforced on every stanza." },
-      { id: "chk_wideband", title: "Wideband Spectral Integrity (No 16kHz)", passed: true, metric: "Min 7.52 kHz · Med 10.08 kHz", detail: "Zero legacy narrowband stems; 95% spectral rolloff ≥ 7,515 Hz across all 4,540 songs." },
+      { id: "chk_real_only", title: "100% Real Human Vocal Provenance", passed: true, metric: "0% Synthetic (10,575 / 10,575)", detail: "Strict real solo human recordings verified; zero TTS/SVS tracks in corpus." },
+      { id: "chk_gt_lyrics", title: "Zero ASR-Only Lyric Fallback", passed: true, metric: "0.00% Whisper-Only · Med Sim 0.927", detail: "100% matched to official human GT lyrics (LRCLIB 97.9%, OVH 1.5%, 163 0.5%, Bench 0.2%)." },
+      { id: "chk_loanword", title: "Foreign Loanword & Code-Switch Gate", passed: true, metric: "Max 5.0% · 0 (en) Switch Tags", detail: "Script, Katakana, and cognate-disjoint loanword filter enforced on every stanza." },
+      { id: "chk_wideband", title: "Wideband Spectral Integrity (No 16kHz)", passed: true, metric: "Min 7.52 kHz · Med 10.25 kHz", detail: "Zero legacy narrowband stems; 95% spectral rolloff ≥ 7,515 Hz across all 10,575 songs." },
       { id: "chk_zero_sr_stats", title: "Dual-Policy Zero Super-Resolution on Stats", passed: true, metric: "apply_sr = False (100% Stats)", detail: "FlashSR 48 kHz strictly isolated to listening demo; 0% SR on statistical parquets." },
-      { id: "chk_choir_gate", title: "Choir Rejection & Lead-Vocal Isolation", passed: true, metric: "761 Choirs Dropped · 869 Lead-Iso", detail: "Non-integer harmonic comb detector + Karaoke lead isolation (LBR ≥ 4 dB, post_harm < 0.20)." },
-      { id: "chk_dereverb_denoise", title: "Dereverberation & Studio Denoising", passed: true, metric: "3,542 Dereverbed · 1,528 Denoised", detail: "RoFormer dereverb & denoise + 65 Hz HPF applied wherever room/noise floors triggered." },
-      { id: "chk_dual_ctc", title: "Dual-CTC Forced Alignment Agreement", passed: true, metric: "Med Δ = 42.3 ms (100% ≤ 200 ms)", detail: "Formant-detrended voicing-guided IPA vs. orthographic CTC boundary agreement." },
+      { id: "chk_choir_gate", title: "Zero Duplicate Songs, Covers & Choirs", passed: true, metric: "0 Dup Titles/Covers/N-grams · 2,452 Lead-Iso", detail: "4-layer dedup (remaster, cross-artist cover, phoneme 3-gram, acoustic) + Karaoke lead isolation." },
+      { id: "chk_dereverb_denoise", title: "Dereverberation & Studio Denoising", passed: true, metric: "8,219 Dereverbed · 4,008 Denoised", detail: "RoFormer dereverb & denoise + 65 Hz HPF applied wherever room/noise floors triggered." },
+      { id: "chk_dual_ctc", title: "Dual-CTC Forced Alignment Agreement", passed: true, metric: "100% Δ ≤ 200 ms (619,833 Syllables)", detail: "Formant-detrended voicing-guided IPA vs. orthographic CTC boundary agreement." },
       { id: "chk_autotune_rap", title: "Anti-Hard-Autotune & Anti-Rap Gates", passed: true, metric: "Entropy ≥ 2.2b · Rate ≤ 7.5 syl/s", detail: "Circular atan2 pitch-class entropy and active-phrase syllable density verified." },
-      { id: "chk_l1_split", title: "100% L1 Primary vs. Bilingual Cohort Split", passed: true, metric: "4,540 L1 · 218 Bilingual Control", detail: "All L2 tracks cleanly isolated into 45-artist paired bilingual crossover cohort." },
-      { id: "chk_artist_cap", title: "Soloist Cap & Demographic Balance", passed: true, metric: "Mean 1.93 / Max ≤ 3 Songs/Artist", detail: "2,353 L1 artists; 48.6% Female / 51.4% Male; 41.3% Traditional / 58.7% Modern Pop." },
+      { id: "chk_l1_split", title: "100% L1 Primary vs. Bilingual Cohort Split", passed: true, metric: "10,575 L1 · 287 Bilingual Control", detail: "All L2 tracks cleanly isolated into 64-artist paired bilingual crossover cohort." },
+      { id: "chk_artist_cap", title: "Soloist Cap & Demographic Balance", passed: true, metric: "672–735/Lang · Max ≤ 3 Songs/Artist", detail: "5,737 L1 artists; 46.4% Female / 53.6% Male; 52.1% Traditional / 47.9% Modern Pop." },
       { id: "chk_cv_leakage", title: "5-Fold Artist-Disjoint CV Integrity", passed: true, metric: "0 Shared Artists (15 / 15 Langs)", detail: "Exact zero artist overlap across all 5 stratified folds in every language." }
     ]
   },
@@ -921,11 +921,11 @@ const FALLBACK_PIPELINE_AUDIT_BUNDLE = {
       stage_id: "stage_4_l1_stratification",
       stage_num: 4,
       title: "Stage 4 · 100% L1 Nativeness Split & ≤3 Songs/Artist Quota",
-      input_count: 5481,
-      kept_count: 4540,
-      dropped_count: 941,
-      bilingual_separated_count: 218,
-      quota_trimmed_count: 723,
+      input_count: 12200,
+      kept_count: 10575,
+      dropped_count: 1625,
+      bilingual_separated_count: 141,
+      quota_trimmed_count: 1484,
       drop_reasons: [
         { reason_key: "artist_genre_quota", label: "Per-artist cap (> 3 songs/artist) & genre/gender balance trim", count: 723 },
         { reason_key: "bilingual_routed", label: "Routed to Dedicated Bilingual Crossover Control Cohort (45 soloists)", count: 218 }
@@ -1077,7 +1077,7 @@ function renderPipelineAuditSection() {
   const stages = audit.funnel_stages || [];
   const rawTotal = Math.max(1, Number(stages[0]?.input_count) || 15147);
   const finalStage = stages[stages.length - 1] || {};
-  const finalSongs = Number(finalStage.kept_count) || 4540;
+  const finalSongs = Number(finalStage.kept_count) || 10575;
   const bilingualCount =
     stages.reduce((acc, s) => acc + (Number(s.bilingual_separated_count) || 0), 0) || 218;
 
@@ -1087,7 +1087,7 @@ function renderPipelineAuditSection() {
     const svgTxt = document.getElementById(`svgCountStage${n}`);
     if (svgTxt) {
       if (n === 0) svgTxt.textContent = `${fmtInt(st.kept_count)} raw candidates`;
-      else if (n === 4) svgTxt.textContent = `${fmtInt(st.kept_count)} L1 songs · ${fmtInt(audit.n_unique_l1_artists || demoBundle?.n_artists || 2353)} artists`;
+      else if (n === 4) svgTxt.textContent = `${fmtInt(st.kept_count)} L1 songs · ${fmtInt(audit.n_unique_l1_artists || demoBundle?.n_artists || 5737)} artists`;
       else svgTxt.textContent = `${fmtInt(st.kept_count)} kept (−${fmtInt(st.dropped_count)})`;
     }
   });
