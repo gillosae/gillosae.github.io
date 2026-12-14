@@ -19,6 +19,7 @@
   "boarding": "Zone 2",       // 탑승 존/그룹, 탑승권에 적힌 그대로 (선택)
   "price": 117700,            // 낸 금액 합계, 1인 기준 (선택)
   "currency": "KRW",          // 통화 코드 KRW·USD·EUR·GBP·JPY… (price가 있으면, 기본 KRW)
+  "issuedBy": "WHYPAYMOR",    // 발행 점소(항공권을 발권한 곳, 영수증의 구입처) (선택)
   "notes": ""                 // 메모 (선택)
 }
 ```

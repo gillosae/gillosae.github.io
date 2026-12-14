@@ -672,6 +672,7 @@
       if (f.gate) b.push('게이트 ' + e(f.gate));
       if (f.boarding) b.push(e(f.boarding));
       if (typeof f.price === 'number') b.push(e(money(f.price, f.currency)));
+      if (f.issuedBy) b.push('발행점소 ' + e(f.issuedBy));
       return '<li><div class="d">' + e(f.date||'') + (f.time ? ' ' + e(f.time) : '') + (o.dir ? ' · ' + (f.from===o.dir?'출발':'도착') : '') + '</div>' +
         '<div class="r">' + e(f.from||'?') + '<i>→</i>' + e(f.to||'?') + '</div>' +
         (b.length ? '<div class="m"><span>' + b.join('</span><span>') + '</span></div>' : '') +
