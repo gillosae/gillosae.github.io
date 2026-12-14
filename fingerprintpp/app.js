@@ -629,6 +629,7 @@ function updateDynamicCorpusMetrics() {
     }
 
     if (demoBundle.n_artists) nArtists = demoBundle.n_artists;
+    if (demoBundle.n_syllables) nSyllables = demoBundle.n_syllables;
 
     const corrs = (demoBundle.prototypes || [])
       .map(p => Number(p.f0_pitch_corr))
@@ -674,10 +675,10 @@ function updateDynamicCorpusMetrics() {
 
   document.getElementById("metricLangsVal").textContent = `${fmtInt(nLangs)} Languages · ${fmtInt(nFamilies)} Families`;
   document.getElementById("metricSongsVal").textContent =
-    nArtists > 0 && nSongs <= 600
-      ? `${fmtInt(nSongs)} Solo Songs · ${fmtInt(nArtists)} Artists`
-      : `${fmtInt(nSongs)} Real Vocal Songs`;
-  document.getElementById("metricSongsSub").textContent = `${fmtInt(nSyllables)} Aligned Sung Syllables (0% Synthetic)`;
+    nArtists > 0
+      ? `${fmtInt(nSongs)} L1 Songs · ${fmtInt(nArtists)} Artists`
+      : `${fmtInt(nSongs)} L1 Vocal Songs`;
+  document.getElementById("metricSongsSub").textContent = `${fmtInt(nSyllables)} GT-Verified Sung Syllables (100% L1 Solo)`;
   document.getElementById("metricSegsVal").textContent = `${fmtInt(nSegs)} Vocal Segments`;
   document.getElementById("metricSegsSub").textContent = `${fmtInt(nProtos)} Delexicalized Prototypes · ${fmtInt(nSlerp)} SLERP Geodesics`;
   document.getElementById("metricSpeechVal").textContent = `${fmtInt(speechUtts)} Speech Utterances`;

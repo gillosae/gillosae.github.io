@@ -46,7 +46,7 @@
           </div>
           <h2>Articulatory Realization</h2>
           <p>
-            4-level hierarchical LMMs and matched speech-to-singing retention ratios (<em>R<sub>c</sub> = d<sub>sing</sub> / d<sub>speech</sub></em>) show vocal-tract formants survive musical pitch (F1 <em>R</em> = 1.11; 61/285 BH-FDR cells), whereas meter compresses duration (<em>R</em> = 0.24) and melody overrides pitch slope (<em>R</em> = &minus;0.81).
+            4-level hierarchical LMMs across <strong>241,569 sung syllables</strong> and <strong>225,780 speech syllables</strong> reveal <strong>15/19</strong> global channels and <strong>203/285 (71.2%)</strong> language &times; feature cells survive BH-FDR across all 15/15 languages: <strong>13 channels preserved</strong> (melisma <em>R</em> = 1.04, <em>F</em><sub>2</sub> <em>R</em> = 0.70, <em>F</em><sub>1</sub> <em>R</em> = 0.62), <strong>5 attenuated</strong> (duration <em>R</em> = 0.42), and <strong>1 reversed</strong> (pitch slope <em>R</em> = &minus;0.07).
           </p>
         </article>
 
@@ -57,7 +57,7 @@
           </div>
           <h2>Cumulative Counterfactual Profile</h2>
           <p>
-            Within-song CMN-debiased marker neutralization replaces typological markers (rate <em>p<sub>i</sub></em>) with matched neutral baselines, dropping cross-linguistic identification from <strong>34.6% &rarr; 25.6%</strong> (<em>p</em> = 0.0466) and shrinking pairwise RBF MMD&sup2; <strong>10.2&times;</strong> more than random syllable ablation.
+            Within-song CMN-debiased marker neutralization across <strong>4,540 L1 solo songs</strong> drops cross-linguistic accuracy from <strong>43.5% &rarr; 33.8%</strong> (LR) and <strong>46.0% &rarr; 34.8%</strong> (LightGBM; 10,000-perm excess <strong>+8.28% / +8.45%, <em>p</em> = 0.0001</strong>) and shrinks pairwise RBF MMD&sup2; <strong>6.6&times;</strong> more than matched random ablation.
           </p>
         </article>
 
@@ -68,7 +68,7 @@
           </div>
           <h2>Areal Autonomy Beyond Spillover</h2>
           <p>
-            Restricting strictly to coarticulatory-buffered non-marker syllables (<code>dist &ge; 2</code>) still preserves <strong>27.6%</strong> separability (4.13&times; chance). Multiple Regression on Distance Matrices decouples language-family phylogeny (<em>p</em> = 0.29) while retaining geographic contact (&beta; = 0.31, <em>p</em> = 0.0022).
+            Buffered non-marker syllables (<code>dist &ge; 2</code>, 105,019 syllables) retain <strong>34.4%</strong> separability (5.16&times; chance). MRM decouples phylogeny (<em>p</em> = 0.55) while tracking areal geography (&beta; = 0.62, <em>p</em> = 0.0002); traditional singing exceeds pop (<em>p</em> = 0.00031), and <strong>45 bilingual singers</strong> shift non-marker style cross-linguistically (80.9% concordance, <em>p</em> = 1.6&times;10<sup>&minus;8</sup>).
           </p>
         </article>
       </div>
@@ -81,9 +81,9 @@
           <span class="metric-sub" id="metricLangsSub">Balanced Traditional &amp; Modern Pop Strata</span>
         </div>
         <div class="metric-item">
-          <span class="metric-label">Real Singing Corpus</span>
-          <strong class="metric-value" id="metricSongsVal">295 Solo Songs · 258 Artists</strong>
-          <span class="metric-sub" id="metricSongsSub">16,393 Aligned Sung Syllables (0% Synthetic)</span>
+          <span class="metric-label">Real L1 Singing Corpus</span>
+          <strong class="metric-value" id="metricSongsVal">4,540 L1 Songs · 2,353 Artists</strong>
+          <span class="metric-sub" id="metricSongsSub">241,569 GT-Verified Sung Syllables (100% L1 Solo)</span>
         </div>
         <div class="metric-item">
           <span class="metric-label">Latent Space &amp; Prototypes</span>
@@ -771,20 +771,20 @@
               <img src="assets/figures/h1_retention_forest.png" alt="H1 Speech-to-Singing Retention Ratio Forest Plot" loading="lazy" />
             </div>
             <figcaption>
-              <strong>Three-Tier Speech-to-Singing Retention Hierarchy:</strong> Comparing within-song singing contrasts against matched FLEURS speech utterances reveals 10 preserved vocal-tract channels (vowel height <em>F</em><sub>1</sub> <em>R</em> = 1.11), 7 rhythm-attenuated channels (syllable duration <em>R</em> = 0.24), and 2 melody-reversed channels (directed pitch slope <em>R</em> = &minus;0.81).
+              <strong>Three-Tier Speech-to-Singing Retention Hierarchy:</strong> Comparing 241,569 sung syllables (4,540 L1 songs) against 225,780 matched FLEURS speech syllables reveals 13 preserved channels (melisma <em>R</em> = 1.04, MFCC<sub>6</sub> 0.89, <em>F</em><sub>0</sub> range 0.75, <em>F</em><sub>2</sub> 0.70, <em>F</em><sub>1</sub> 0.62), 5 attenuated channels (duration <em>R</em> = 0.42), and 1 melody-reversed channel (pitch slope <em>R</em> = &minus;0.07).
             </figcaption>
           </figure>
 
           <figure class="card fig-card" data-fig-idx="1" tabindex="0" role="button" aria-label="Zoom Figure 2: H1 Cross-Linguistic LMM Articulatory Realizations">
             <div class="fig-head">
-              <span class="step-tag step-h1">H1 Micro · 61/285 FDR Cells</span>
+              <span class="step-tag step-h1">H1 Micro · 203/285 FDR Cells</span>
               <span class="zoom-pill">&#10530; Click to Zoom</span>
             </div>
             <div class="fig-img-wrap">
               <img src="assets/figures/h1_lmm_heatmap.png" alt="H1 Per-Language Standardized LMM Marker Effects Heatmap" loading="lazy" />
             </div>
             <figcaption>
-              <strong>Language-Specific Articulatory Signatures in Song:</strong> Hierarchical LMMs controlling for pitch, tempo, phrase position, gender, and recording era confirm canonical acoustic-phonetic shifts: Arabic pharyngeals (+<em>F</em><sub>1</sub> / &minus;<em>F</em><sub>2</sub>), Turkish &amp; Vietnamese back unrounded vowels (&minus;<em>F</em><sub>1</sub>), French uvulars/nasals (&minus;<em>F</em><sub>2</sub>), and Finnish phonemic quantity (+duration).
+              <strong>Language-Specific Articulatory Signatures in Song:</strong> Hierarchical LMMs (203/285 significant cells across 15/15 languages) confirm canonical shifts: Finnish/Hungarian/Japanese phonemic quantity (+duration, <em>q</em> &le; 10<sup>&minus;30</sup>), Arabic pharyngeals, Turkic vowel harmony, French uvulars/nasals, Korean laryngeal stops (+spectral centroid/tilt), and Cantonese/Vietnamese lexical tones.
             </figcaption>
           </figure>
 
@@ -797,7 +797,7 @@
               <img src="assets/figures/h2_counterfactual_ablation.png" alt="H2 Four-Condition Counterfactual Marker Neutralization" loading="lazy" />
             </div>
             <figcaption>
-              <strong>Counterfactual Marker Neutralization:</strong> Under within-song CMN debiasing and artist-disjoint 5-fold CV, neutralizing true H1 markers reduces cross-linguistic accuracy from 34.57% to 25.61% (10,000-permutation excess attribution +4.06% over matched random syllable ablation, <em>p</em> = 0.0466) and yields a 10.2&times; larger RBF MMD&sup2; drop (&minus;20.4% vs. &minus;2.0%).
+              <strong>Counterfactual Marker Neutralization:</strong> Across 4,540 L1 solo songs (artist-disjoint 5-fold CV, within-song CMN debiasing), neutralizing H1 markers drops accuracy from 43.54% &rarr; 33.84% (LR) and 46.02% &rarr; 34.77% (LightGBM; 10,000-perm excess +8.28% / +8.45% over random ablation, <em>p</em> = 0.00010) and yields a 6.6&times; larger RBF MMD&sup2; drop (&minus;24.4% vs. &minus;3.7%).
             </figcaption>
           </figure>
 
@@ -810,7 +810,7 @@
               <img src="assets/figures/h3_phylo_areal_mrm.png" alt="H3 Phylogenetic vs Geographic Distance MRM" loading="lazy" />
             </div>
             <figcaption>
-              <strong>Phylogenetic Decoupling &amp; Geographic Contact:</strong> Restricting strictly to coarticulatory-buffered non-marker syllables (<code>dist &ge; 2</code>) retains 27.6% language separability (4.13&times; chance). Multiple Regression on Distance Matrices shows vocal style decouples from language-family phylogeny (<em>p</em> = 0.29) while tracking geographic proximity (&beta; = 0.31, <em>p</em> = 0.0022).
+              <strong>Areal Contact, Genre &amp; Within-Singer Autonomy:</strong> Buffered non-marker syllables (<code>dist &ge; 2</code>) retain 34.42% separability (5.16&times; chance; open <code>/a/</code> only: 30.74%). MRM decouples phylogeny (<em>p</em> = 0.55) while tracking geographic proximity (&beta; = 0.625, <em>p</em> = 0.0002); traditional exceeds pop (<em>p</em> = 0.00031), and 45 bilingual singers shift non-marker style within-singer (80.9% concordance, <em>p</em> = 1.6&times;10<sup>&minus;8</sup>).
             </figcaption>
           </figure>
         </div>
