@@ -1,6 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAudio } from '../AudioContext';
+import { useDialogA11y } from '../useDialogA11y';
 
 interface GalleryPageProps {
   folderName: string;
@@ -26,6 +27,26 @@ const GalleryPage = ({ folderName, title }: GalleryPageProps) => {
   
   // Minimum swipe distance (in px)
   const minSwipeDistance = 50;
+
+  // 모달 접근성 (포커스 이동·Esc·포커스 되돌리기)
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const prevRef = useRef<HTMLButtonElement>(null);
+  const nextRef = useRef<HTMLButtonElement>(null);
+  useDialogA11y(modalOpen && !!modalImg, () => setModalOpen(false), dialogRef, closeRef);
+
+  // 처음/마지막 사진에서 이전·다음 버튼이 사라지면 포커스를 남은 버튼으로 옮긴다
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!modalOpen || !dialog || dialog.contains(document.activeElement)) return;
+    (prevRef.current ?? nextRef.current ?? closeRef.current)?.focus({ preventScroll: true });
+  }, [modalOpen, currentImageIndex]);
+
+  // 화면 전환(라우팅) 뒤 화면낭독기가 새 페이지를 알 수 있게 제목으로 포커스를 옮긴다
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    titleRef.current?.focus({ preventScroll: true });
+  }, [folderName]);
 
   // Natural sort function for numeric filenames
   const naturalSort = (a: string, b: string) => {
@@ -178,7 +199,7 @@ const GalleryPage = ({ folderName, title }: GalleryPageProps) => {
           <div className="flex flex-col items-center">
             <img 
               src={`${import.meta.env.BASE_URL}heart.gif`}
-              alt="Loading" 
+              alt="로딩 중" 
               className="w-8 h-8 animate-heartbeat"
             />
           </div>
@@ -190,9 +211,10 @@ const GalleryPage = ({ folderName, title }: GalleryPageProps) => {
         <div className="max-w-2xl mx-auto px-4 py-4 flex items-center justify-between">
           <button
             onClick={() => navigate('/')}
+            aria-label="뒤로 가기"
             className="flex items-center justify-center w-10 h-10 bg-white rounded-full shadow-md hover:shadow-lg text-gray-600 hover:text-blue-400 transition-all"
           >
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
             </svg>
           </button>
@@ -200,6 +222,8 @@ const GalleryPage = ({ folderName, title }: GalleryPageProps) => {
           {/* Sound toggle button */}
           <button 
             onClick={toggleAudio}
+            aria-label="배경 음악"
+            aria-pressed={isPlaying}
             className="bg-white bg-opacity-90 backdrop-blur-sm rounded-full w-12 h-12 flex items-center justify-center shadow-lg hover:bg-opacity-100 hover:shadow-xl hover:scale-105 transition-all duration-300 group"
           >
             {isPlaying ? (
@@ -207,6 +231,7 @@ const GalleryPage = ({ folderName, title }: GalleryPageProps) => {
                 className="w-5 h-5 text-gray-600 group-hover:text-blue-400 transition-colors duration-300" 
                 fill="currentColor" 
                 viewBox="0 0 24 24"
+                aria-hidden="true"
               >
                 <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
               </svg>
@@ -215,6 +240,7 @@ const GalleryPage = ({ folderName, title }: GalleryPageProps) => {
                 className="w-5 h-5 text-gray-600 group-hover:text-blue-400 transition-colors duration-300" 
                 fill="currentColor" 
                 viewBox="0 0 24 24"
+                aria-hidden="true"
               >
                 <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>
               </svg>
@@ -232,7 +258,7 @@ const GalleryPage = ({ folderName, title }: GalleryPageProps) => {
         }}
       >
         <h2 className="text-sm font-light mb-4 text-blue-400 tracking-widest">GALLERY</h2>
-        <h3 className="text-2xl font-light mb-12 text-blue-400">{title}</h3>
+        <h3 ref={titleRef} tabIndex={-1} className="text-2xl font-light mb-12 text-blue-400">{title}</h3>
         
         {galleryImages.length === 0 ? (
           <div className="text-gray-500">이미지를 불러오는 중...</div>
@@ -242,6 +268,7 @@ const GalleryPage = ({ folderName, title }: GalleryPageProps) => {
             {(folderName === 'studio' || folderName === 'outing2') && galleryImages.length > 0 && (
               <button
                 type="button"
+                aria-haspopup="dialog"
                 className="w-full block focus:outline-none mb-2"
                 onClick={() => { 
                   setModalImg(galleryImages[0]); 
@@ -251,7 +278,7 @@ const GalleryPage = ({ folderName, title }: GalleryPageProps) => {
               >
                 <img
                   src={galleryImages[0]}
-                  alt="Gallery 1"
+                  alt="사진 1"
                   className="w-full shadow-md hover:scale-105 transition-transform duration-200"
                   loading="lazy"
                 />
@@ -266,6 +293,7 @@ const GalleryPage = ({ folderName, title }: GalleryPageProps) => {
                   <button
                     key={actualIdx}
                     type="button"
+                    aria-haspopup="dialog"
                     className={`w-full block focus:outline-none ${folderName === 'fourcut' || folderName === 'outing2' || folderName === 'daily' || folderName === 'snapshot' ? 'mb-2 break-inside-avoid' : ''}`}
                     onClick={() => { 
                       setModalImg(src); 
@@ -275,7 +303,7 @@ const GalleryPage = ({ folderName, title }: GalleryPageProps) => {
                   >
                     <img
                       src={src}
-                      alt={`Gallery ${actualIdx + 1}`}
+                      alt={`사진 ${actualIdx + 1}`}
                       className="w-full shadow-md hover:scale-105 transition-transform duration-200"
                       loading="lazy"
                     />
@@ -288,15 +316,16 @@ const GalleryPage = ({ folderName, title }: GalleryPageProps) => {
 
         {/* Modal */}
         {modalOpen && modalImg && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-90">
+          <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="사진 크게 보기" className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-90">
             <div className="relative max-w-4xl w-full mx-4">
               {/* 닫기 버튼 */}
               <button
+                ref={closeRef}
                 className="absolute -top-12 right-0 w-10 h-10 flex items-center justify-center text-white hover:text-gray-300 transition-colors z-10"
                 onClick={() => setModalOpen(false)}
-                aria-label="Close"
+                aria-label="닫기"
               >
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                   <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                 </svg>
               </button>
@@ -304,6 +333,7 @@ const GalleryPage = ({ folderName, title }: GalleryPageProps) => {
               {/* 이전 버튼 */}
               {currentImageIndex > 0 && (
                 <button
+                  ref={prevRef}
                   className="absolute left-4 top-1/2 transform -translate-y-1/2 w-12 h-12 flex items-center justify-center text-white hover:text-gray-300 transition-colors z-10 bg-black bg-opacity-50 rounded-full"
                   onClick={(e) => {
                     e.stopPropagation();
@@ -311,9 +341,9 @@ const GalleryPage = ({ folderName, title }: GalleryPageProps) => {
                     setCurrentImageIndex(newIndex);
                     setModalImg(galleryImages[newIndex]);
                   }}
-                  aria-label="Previous image"
+                  aria-label="이전 사진"
                 >
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                     <path d="M15 18L9 12L15 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                   </svg>
                 </button>
@@ -322,6 +352,7 @@ const GalleryPage = ({ folderName, title }: GalleryPageProps) => {
               {/* 다음 버튼 */}
               {currentImageIndex < galleryImages.length - 1 && (
                 <button
+                  ref={nextRef}
                   className="absolute right-4 top-1/2 transform -translate-y-1/2 w-12 h-12 flex items-center justify-center text-white hover:text-gray-300 transition-colors z-10 bg-black bg-opacity-50 rounded-full"
                   onClick={(e) => {
                     e.stopPropagation();
@@ -329,9 +360,9 @@ const GalleryPage = ({ folderName, title }: GalleryPageProps) => {
                     setCurrentImageIndex(newIndex);
                     setModalImg(galleryImages[newIndex]);
                   }}
-                  aria-label="Next image"
+                  aria-label="다음 사진"
                 >
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                     <path d="M9 18L15 12L9 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                   </svg>
                 </button>
@@ -340,7 +371,7 @@ const GalleryPage = ({ folderName, title }: GalleryPageProps) => {
               {/* 이미지 */}
               <img
                 src={modalImg}
-                alt="Gallery large view"
+                alt={`사진 ${currentImageIndex + 1}`}
                 className="w-full max-h-[90vh] object-contain"
                 onTouchStart={onTouchStart}
                 onTouchMove={onTouchMove}
@@ -348,7 +379,7 @@ const GalleryPage = ({ folderName, title }: GalleryPageProps) => {
               />
               
               {/* 이미지 인덱스 표시 */}
-              <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 text-white text-sm bg-black bg-opacity-50 px-3 py-1 rounded-full">
+              <div aria-live="polite" aria-atomic="true" className="absolute bottom-4 left-1/2 transform -translate-x-1/2 text-white text-sm bg-black bg-opacity-50 px-3 py-1 rounded-full">
                 {currentImageIndex + 1} / {galleryImages.length}
               </div>
               

@@ -146,3 +146,11 @@
 .animate-heartbeat {
   animation: heartbeat 1.5s ease-in-out infinite;
 }
+
+/* 움직임 줄이기를 켠 사용자에게는 물결·하트 애니메이션을 멈춘다 (기본 화면은 그대로) */
+@media (prefers-reduced-motion: reduce) {
+  .parallax > use,
+  .animate-heartbeat {
+    animation: none;
+  }
+}

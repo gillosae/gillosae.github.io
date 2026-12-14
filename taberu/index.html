@@ -65,6 +65,32 @@
         }
         :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
         .jp { font-family: var(--jp); }
+        /* 화면낭독기 전용 글: 자리를 차지하지 않고 보이지 않는다. 건너뛰기 링크는 키보드로 왔을 때만 보인다 */
+        .sr-only, .skip:not(:focus) {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            margin: -1px;
+            padding: 0;
+            overflow: hidden;
+            clip: rect(0 0 0 0);
+            clip-path: inset(50%);
+            white-space: nowrap;
+            border: 0;
+        }
+        .skip:focus {
+            position: fixed;
+            top: 12px;
+            left: 12px;
+            z-index: 1100;
+            padding: 8px 14px;
+            border-radius: 12px;
+            background: var(--ink);
+            color: var(--bg);
+            font-size: .9rem;
+            text-decoration: none;
+            box-shadow: var(--shadow);
+        }
 
         /* 앱 기둥: 상단바 · 통계 · 카드 · 힌트 */
         .app {
@@ -567,7 +593,8 @@
     </style>
 </head>
 <body class="click-mode">
-    <div class="particles" id="particles"></div>
+    <a class="skip" href="#main">본문으로 건너뛰기</a>
+    <div class="particles" id="particles" aria-hidden="true"></div>
 
     <aside class="controls" id="controls" aria-label="설정">
         <div class="sheet-head">
@@ -575,31 +602,31 @@
             <button class="sheet-close" id="sheet-close">완료</button>
         </div>
         <div>
-            <div class="toggle-label">문자</div>
-            <div class="toggle-group">
+            <div class="toggle-label" id="lab-script">문자</div>
+            <div class="toggle-group" role="group" aria-labelledby="lab-script">
                 <button class="toggle-btn active" id="btn-script-hiragana">히라가나</button>
                 <button class="toggle-btn" id="btn-script-katakana">가타카나</button>
                 <button class="toggle-btn" id="btn-script-mixed">혼용</button>
             </div>
         </div>
         <div>
-            <div class="toggle-label">모드</div>
-            <div class="toggle-group">
+            <div class="toggle-label" id="lab-mode">모드</div>
+            <div class="toggle-group" role="group" aria-labelledby="lab-mode">
                 <button class="toggle-btn active" id="btn-mode-click">클릭</button>
                 <button class="toggle-btn" id="btn-mode-typing">타이핑</button>
             </div>
         </div>
         <div>
-            <div class="toggle-label">글자 수</div>
-            <div class="toggle-group">
+            <div class="toggle-label" id="lab-count">글자 수</div>
+            <div class="toggle-group" role="group" aria-labelledby="lab-count">
                 <button class="toggle-btn active" id="btn-char-1">한 글자</button>
                 <button class="toggle-btn" id="btn-char-2">두 글자</button>
                 <button class="toggle-btn" id="btn-char-3">세 글자</button>
             </div>
         </div>
         <div>
-            <div class="toggle-label">글꼴</div>
-            <div class="toggle-group font-group">
+            <div class="toggle-label" id="lab-font">글꼴</div>
+            <div class="toggle-group font-group" role="group" aria-labelledby="lab-font">
                 <button class="toggle-btn active" data-font="'Noto Sans JP', sans-serif" style="font-family:'Noto Sans JP', sans-serif">Sans</button>
                 <button class="toggle-btn" data-font="'Noto Serif JP', serif" style="font-family:'Noto Serif JP', serif">Serif</button>
                 <button class="toggle-btn" data-font="'Zen Maru Gothic', sans-serif" style="font-family:'Zen Maru Gothic', sans-serif">Zen</button>
@@ -616,15 +643,15 @@
             </select>
         </div>
     </aside>
-    <div class="mobile-overlay" id="mobile-overlay"></div>
+    <div class="mobile-overlay" id="mobile-overlay" aria-hidden="true"></div>
 
     <div class="app">
         <header class="topbar">
-            <button class="mobile-menu-toggle" id="mobile-menu-toggle" aria-label="설정">☰</button>
+            <button class="mobile-menu-toggle" id="mobile-menu-toggle" aria-label="설정" aria-controls="controls" aria-expanded="false">☰</button>
             <h1 class="title" id="main-title">히라가나 훈련</h1>
             <div class="chart-buttons">
-                <button class="chart-btn" id="btn-hiragana-chart"><span class="jp">ひ</span>표</button>
-                <button class="chart-btn" id="btn-katakana-chart"><span class="jp">カ</span>표</button>
+                <button class="chart-btn" id="btn-hiragana-chart" aria-label="ひ표 (히라가나 표)" aria-haspopup="dialog"><span class="jp">ひ</span>표</button>
+                <button class="chart-btn" id="btn-katakana-chart" aria-label="カ표 (가타카나 표)" aria-haspopup="dialog"><span class="jp">カ</span>표</button>
             </div>
         </header>
 
@@ -635,12 +662,13 @@
             <span class="chip round-info">라운드 <b id="round">1</b> · <b id="remaining">71</b>개 남음</span>
         </div>
 
-        <main class="container">
+        <main class="container" id="main">
             <div class="card" id="card">
+                <div class="sr-only" id="sr-live" aria-live="polite" aria-atomic="true"></div>
                 <div class="hiragana" id="hiragana">あ</div>
-                <div class="pronunciation" id="pronunciation">아</div>
+                <div class="pronunciation" id="pronunciation" aria-hidden="true">아</div>
                 <div class="typing-area" id="typing-area">
-                    <input type="text" class="typing-input" id="typing-input" placeholder="발음 입력" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
+                    <input type="text" class="typing-input" id="typing-input" placeholder="발음 입력" aria-label="발음 입력" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
                 </div>
                 <button class="listen-btn" id="listen-btn">
                     <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -662,7 +690,7 @@
             <div class="modal-header">
                 <h2 class="modal-title">히라가나 표</h2>
                 <div class="modal-controls">
-                    <button class="modal-reset" id="reset-hiragana">리셋</button>
+                    <button class="modal-reset" id="reset-hiragana" aria-label="리셋: 흐리게 한 글자 되돌리기">리셋</button>
                     <button class="modal-close" id="close-hiragana" aria-label="닫기">&times;</button>
                 </div>
             </div>
@@ -676,7 +704,7 @@
             <div class="modal-header">
                 <h2 class="modal-title">가타카나 표</h2>
                 <div class="modal-controls">
-                    <button class="modal-reset" id="reset-katakana">리셋</button>
+                    <button class="modal-reset" id="reset-katakana" aria-label="리셋: 흐리게 한 글자 되돌리기">리셋</button>
                     <button class="modal-close" id="close-katakana" aria-label="닫기">&times;</button>
                 </div>
             </div>
@@ -939,6 +967,26 @@
         const typingInputEl = document.getElementById('typing-input');
         const listenBtn = document.getElementById('listen-btn');
 
+        // 화면낭독기 알림: 비웠다가 잠시 뒤에 채워야 같은 글자도 다시 읽어 준다
+        const srLiveEl = document.getElementById('sr-live');
+        let srLiveTimer;
+        function announce(html) {
+            clearTimeout(srLiveTimer);
+            srLiveEl.textContent = '';
+            srLiveTimer = setTimeout(() => { srLiveEl.innerHTML = html; }, 150);
+        }
+        const jaSpan = text => `<span lang="ja">${text}</span>`;
+
+        // 키보드(Tab)로 포커스한 컨트롤인지. 마우스로 누른 버튼은 아니다
+        function hasKeyboardFocus(el) {
+            try { return !!el && el !== document.body && el.matches(':focus-visible'); } catch (e) { return false; }
+        }
+
+        // 발음은 보이기 전엔 opacity만 0이라 화면낭독기가 미리 읽어 버린다 → 보일 때만 읽게 한다
+        new MutationObserver(() => {
+            pronunciationEl.setAttribute('aria-hidden', !pronunciationEl.classList.contains('visible'));
+        }).observe(pronunciationEl, { attributeFilter: ['class'] });
+
         // TTS (Text-to-Speech) 설정
         let japaneseVoices = [];
         let currentVoiceIndex = 0;
@@ -1161,6 +1209,7 @@
             hiraganaEl.style.fontFamily = getFont();
             pronunciationEl.textContent = generated.pron;
             isRevealed = false;
+            announce(jaSpan(generated.chars));
 
             // 타이핑 모드면 입력 초기화 및 포커스
             if (inputMode === 'typing') {
@@ -1177,7 +1226,8 @@
             
             cardEl.classList.add('correct');
             pronunciationEl.classList.add('visible');
-            
+            announce('정답');
+
             setTimeout(() => {
                 showNewCharacter();
             }, 500);
@@ -1194,7 +1244,8 @@
             
             cardEl.classList.add('wrong');
             pronunciationEl.classList.add('visible');
-            
+            announce(`오답. 정답은 ${currentItem.pron}`);
+
             // 틀린 경우 잠시 후 입력 초기화
             if (inputMode === 'typing') {
                 setTimeout(() => {
@@ -1210,6 +1261,7 @@
                 pronunciationEl.classList.add('visible');
                 cardEl.classList.add('revealed');
                 isRevealed = true;
+                announce(currentItem.pron);
             } else {
                 count++;
                 countEl.textContent = count;
@@ -1234,7 +1286,7 @@
         // 클릭 이벤트 (클릭 모드용)
         document.body.addEventListener('click', (e) => {
             if (inputMode !== 'click') return;
-            if (e.target.closest('.controls, .mobile-overlay, .modal-overlay')) return;
+            if (e.target.closest('.controls, .mobile-overlay, .modal-overlay, .skip')) return;
             handleClickMode();
         });
 
@@ -1242,6 +1294,8 @@
         document.addEventListener('keydown', (e) => {
             if (inputMode === 'click') {
                 if (e.code === 'Space' || e.code === 'Enter') {
+                    // Tab으로 고른 버튼·칸이면 그 컨트롤이 키를 쓴다 (마우스로 누른 뒤엔 예전처럼 카드 넘기기)
+                    if (hasKeyboardFocus(e.target)) return;
                     e.preventDefault();
                     handleClickMode();
                 }
@@ -1480,6 +1534,8 @@
             const sectionTitle = document.createElement('div');
             sectionTitle.className = 'chart-section-title';
             sectionTitle.textContent = title;
+            sectionTitle.setAttribute('role', 'heading');
+            sectionTitle.setAttribute('aria-level', '3');
             section.appendChild(sectionTitle);
 
             const grid = document.createElement('div');
@@ -1497,6 +1553,7 @@
                         const charSpan = document.createElement('span');
                         charSpan.className = 'chart-char';
                         charSpan.textContent = char;
+                        charSpan.lang = 'ja';
                         charSpan.style.fontFamily = currentFont;
                         cell.appendChild(charSpan);
 
@@ -1505,10 +1562,23 @@
                         pronSpan.textContent = pronRows[rowIdx][colIdx];
                         cell.appendChild(pronSpan);
 
+                        // 키보드·화면낭독기로도 누를 수 있는 토글 버튼 (흐리게 = 눌림)
+                        cell.setAttribute('role', 'button');
+                        cell.setAttribute('aria-pressed', 'false');
+                        cell.tabIndex = 0;
+                        cell.addEventListener('keydown', (e) => {
+                            if ((e.code === 'Space' || e.code === 'Enter') && hasKeyboardFocus(cell)) {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                cell.click();
+                            }
+                        });
+
                         // 클릭 이벤트 - 페이드아웃 토글
                         cell.addEventListener('click', (e) => {
                             e.stopPropagation();
                             cell.classList.toggle('clicked');
+                            cell.setAttribute('aria-pressed', cell.classList.contains('clicked'));
                         });
                     }
                     
@@ -1531,15 +1601,37 @@
             container.appendChild(dakutenSection);
         }
 
+        // 표를 연 버튼. 닫으면 포커스를 돌려준다
+        let modalOpener = null;
+
         function openModal(modal) {
+            modalOpener = document.activeElement;
             modal.classList.add('visible');
             document.body.style.overflow = 'hidden';
+            modal.querySelector('.modal-close').focus({ preventScroll: true });
         }
 
         function closeModal(modal) {
+            const wasOpen = modal.classList.contains('visible');
+            const a = document.activeElement;
             modal.classList.remove('visible');
             document.body.style.overflow = '';
+            if (wasOpen && (modal.contains(a) || a === document.body) && modalOpener && modalOpener.isConnected) {
+                modalOpener.focus({ preventScroll: true });
+            }
         }
+
+        // 표가 열려 있는 동안 Tab이 표 밖으로 나가지 않게 한다
+        document.addEventListener('keydown', (e) => {
+            if (e.key !== 'Tab') return;
+            const modal = [hiraganaModal, katakanaModal].find(m => m.classList.contains('visible'));
+            if (!modal) return;
+            const items = [...modal.querySelectorAll('button, [tabindex="0"]')];
+            const first = items[0], last = items[items.length - 1];
+            if (!modal.contains(document.activeElement)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+            else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+            else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        });
 
         btnHiraganaChart.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -1563,7 +1655,10 @@
         function resetChartClicks(containerId) {
             const container = document.getElementById(containerId);
             const clickedCells = container.querySelectorAll('.chart-cell.clicked');
-            clickedCells.forEach(cell => cell.classList.remove('clicked'));
+            clickedCells.forEach(cell => {
+                cell.classList.remove('clicked');
+                cell.setAttribute('aria-pressed', 'false');
+            });
         }
 
         resetHiragana.addEventListener('click', (e) => {
@@ -1584,11 +1679,12 @@
             if (e.target === katakanaModal) closeModal(katakanaModal);
         });
 
-        // ESC 키로 모달 닫기
+        // ESC 키로 모달 닫기 (휴대폰 설정 시트도)
         document.addEventListener('keydown', (e) => {
             if (e.code === 'Escape') {
                 closeModal(hiraganaModal);
                 closeModal(katakanaModal);
+                if (controlsEl.classList.contains('open')) closeMobileMenu();
             }
         });
 
@@ -1615,13 +1711,20 @@
             mobileOverlay.classList.add('visible');
             mobileMenuToggle.classList.add('active');
             mobileMenuToggle.textContent = '✕';
+            mobileMenuToggle.setAttribute('aria-expanded', 'true');
+            // 시트는 문서 앞쪽에 있어 Tab으로는 닿지 않으므로 포커스를 시트 안으로 옮긴다
+            document.getElementById('sheet-close').focus({ preventScroll: true });
         }
 
         function closeMobileMenu() {
+            const inside = controlsEl.contains(document.activeElement);
             controlsEl.classList.remove('open');
             mobileOverlay.classList.remove('visible');
             mobileMenuToggle.classList.remove('active');
             mobileMenuToggle.textContent = '☰';
+            mobileMenuToggle.setAttribute('aria-expanded', 'false');
+            // 닫힌 시트 안에 포커스가 남지 않게 여는 버튼으로 돌려준다
+            if (inside && mobileMenuToggle.offsetParent) mobileMenuToggle.focus({ preventScroll: true });
         }
 
         mobileMenuToggle.addEventListener('click', (e) => {
@@ -1648,6 +1751,13 @@
                 setTimeout(() => closeMobileMenu(), 200);
             }
         }
+
+        // 설정 버튼의 선택 상태(.active)를 화면낭독기에도 알린다
+        const syncPressed = () => document.querySelectorAll('.toggle-btn').forEach(b => {
+            b.setAttribute('aria-pressed', b.classList.contains('active'));
+        });
+        new MutationObserver(syncPressed).observe(controlsEl, { subtree: true, attributeFilter: ['class'] });
+        syncPressed();
 
         // 초기화
         initTTS();

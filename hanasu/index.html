@@ -47,6 +47,11 @@
   :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
   a { color:var(--accent); }
   .jp { font-family:var(--jp); }
+  /* 화면낭독기 전용 글: 자리를 차지하지 않고 보이지 않는다. 건너뛰기 링크는 키보드로 왔을 때만 보인다 */
+  .sr-only, .skip:not(:focus) { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden;
+    clip:rect(0 0 0 0); clip-path:inset(50%); white-space:nowrap; border:0; }
+  .skip:focus { position:fixed; top:12px; left:12px; z-index:30; padding:8px 14px; border-radius:12px;
+    background:var(--ink); color:var(--bg); font-size:.9rem; text-decoration:none; box-shadow:var(--shadow); }
   ruby rt { font-size:.5em; color:var(--ink3); font-weight:400; }
   body.no-furi rt { display:none; }
   body.no-pron .pr { display:none; }
@@ -302,9 +307,10 @@
 </head>
 <body>
 <div class="wrap">
+  <a class="skip" href="#lesson">본문으로 건너뛰기</a>
   <header class="top">
     <div class="brand">
-      <h1>はなす<b>。</b></h1>
+      <h1 lang="ja">はなす<b>。</b></h1>
       <p>듣고, 따라 말하고, 바로 채점받는 일본어 속성 코스</p>
     </div>
     <div class="side">
@@ -337,10 +343,11 @@
   </footer>
 </div>
 
-<div class="drill" id="drill" hidden role="dialog" aria-modal="true" aria-labelledby="d-label">
+<div class="drill" id="drill" hidden role="dialog" aria-modal="true" aria-labelledby="d-label" tabindex="-1">
   <div class="drill-inner">
+    <div class="sr-only" id="d-live" aria-live="polite" aria-atomic="true"></div>
     <div class="drill-top">
-      <button class="icon-btn" id="d-close" aria-label="닫기"></button>
+      <button class="icon-btn" id="d-close" aria-label="닫기" aria-keyshortcuts="Escape"></button>
       <div class="lab" id="d-label"></div>
       <div class="cnt" id="d-count"></div>
     </div>
@@ -355,14 +362,14 @@
         <button class="link" id="d-hint">힌트 보기</button>
       </div>
       <div class="audio-row" id="d-audio">
-        <button class="btn" id="d-listen"></button>
-        <button class="btn" id="d-slow"></button>
+        <button class="btn" id="d-listen" aria-keyshortcuts="P"></button>
+        <button class="btn" id="d-slow" aria-label="천천히 듣기"></button>
       </div>
       <div class="mic-area">
-        <button class="mic" id="d-mic"></button>
+        <button class="mic" id="d-mic" aria-keyshortcuts="Space"></button>
         <div class="mic-cap" id="d-cap"></div>
       </div>
-      <div class="heard" id="d-heard" aria-live="polite"></div>
+      <div class="heard" id="d-heard"></div>
       <div class="result" id="d-result" hidden>
         <svg class="ring" viewBox="0 0 72 72" aria-hidden="true">
           <circle class="track" cx="36" cy="36" r="30"/>
@@ -372,7 +379,7 @@
         <div class="verdict" id="d-verdict"></div>
       </div>
       <div class="drill-foot">
-        <button class="btn" id="d-next"></button>
+        <button class="btn" id="d-next" aria-keyshortcuts="ArrowRight"></button>
       </div>
       <div class="keys"><kbd>Space</kbd> 말하기 · <kbd>P</kbd> 듣기 · <kbd>→</kbd> 다음 · <kbd>Esc</kbd> 닫기</div>
     </div>
@@ -382,6 +389,7 @@
 </div>
 
 <div class="toast" id="toast" hidden></div>
+<div class="sr-only" id="sr-live" aria-live="polite" aria-atomic="true"></div>
 
 <script>
 // ---------- 커리큘럼 ----------
@@ -887,8 +895,36 @@ const store = (() => {
 const prefs = store.data.prefs;
 const best = p => store.data.best[p.id];
 const passed = p => (best(p) ?? -1) >= PASS;
-const badge = b => (b == null ? '<span class="badge">–</span>' : `<span class="badge ${b >= PASS ? 'pass' : 'fail'}">${b}</span>`);
+const badge = b => (b == null ? '<span class="badge"><span aria-hidden="true">–</span><span class="sr-only">점수 없음</span></span>'
+  : `<span class="badge ${b >= PASS ? 'pass' : 'fail'}">${b}<span class="sr-only">점</span></span>`);
 const pad = n => String(n).padStart(2, '0');
+
+// ----- 화면낭독기 -----
+// 알림: 비웠다가 잠시 뒤에 채워야 같은 문장도 다시 읽어 준다
+function announce(html, sel = '#sr-live') {
+  const r = $(sel);
+  clearTimeout(r.timer);
+  r.textContent = '';
+  r.timer = setTimeout(() => { r.innerHTML = html; }, 150);
+}
+// 한국어 문장 속 가나·한자에 lang="ja"를 달아 일본어 음성으로 읽게 한다 (문장부호는 그대로 둔다).
+// Noto Sans KR로 그리는 본문에 쓰면 뒤따르는 글자가 미세하게 밀리므로 알림과 일본어 글꼴 칸에만 쓴다
+const JA_RUN = new RegExp(`[\\u3041-\\u3096\\u309D-\\u309F\\u30A1-\\u30FA\\u30FC-\\u30FF${KANJI}]+`, 'gu');
+const markJa = html => html.replace(/(<[^>]*>)|([^<]+)/g, (m, tag, text) => tag || text.replace(JA_RUN, '<span lang="ja">$&</span>'));
+// 다시 그려도 같은 컨트롤을 찾을 수 있게 id나 data-* 속성으로 선택자를 만든다
+function focusSel(el) {
+  if (!el || el === document.body) return null;
+  if (el.id) return `#${el.id}`;
+  const [k, v] = Object.entries(el.dataset)[0] || [];
+  return k ? `[data-${k.replace(/[A-Z]/g, c => `-${c.toLowerCase()}`)}="${v}"]` : null;
+}
+// root 안을 다시 그린 뒤 키보드 포커스가 있던 자리로 돌려놓는다
+function keepFocus(root, render) {
+  const a = document.activeElement, sel = root && root.contains(a) ? focusSel(a) : null;
+  render();
+  if (sel && !a.isConnected) root.querySelector(sel)?.focus({ preventScroll: true });
+}
+const smooth = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
 
 let toastTimer;
 function toast(msg) {
@@ -896,6 +932,7 @@ function toast(msg) {
   t.textContent = msg; t.hidden = false;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { t.hidden = true; }, 2600);
+  announce(esc(msg));
 }
 
 // ----- TTS -----
@@ -978,7 +1015,7 @@ function renderNav() {
     const done = u.phrases.filter(passed).length, all = u.phrases.length;
     return `<button class="unit-btn${done === all ? ' done' : ''}" data-ui="${ui}"${view === 'lesson' && ui === cur ? ' aria-current="true"' : ''}>
       <span class="n">${pad(ui + 1)}</span>
-      <span class="t">${esc(u.title)}<span class="s">${esc(u.ja)}</span></span>
+      <span class="t">${esc(u.title)}<span class="s" lang="ja">${esc(u.ja)}</span></span>
       <span class="p">${done === all ? '✓' : `${done}/${all}`}</span></button>`;
   }).join('');
   const total = ALL.filter(passed).length;
@@ -988,9 +1025,11 @@ function renderNav() {
 
 const noteHTML = html => html.replace(/<j>([\s\S]*?)<\/j>/g, (_, s) => `<span class="jp" lang="ja">${rubyHTML(parse(s))}</span>`);
 
+// .txt 버튼은 뜻으로 이름이 붙어 일본어가 읽히지 않으므로, 문장을 화면낭독기용으로 한 번 더 둔다
 function phraseRow(p) {
   return `<li class="phrase" data-pi="${p.pi}">
     <button class="icon-btn" data-play aria-label="듣기">${ICON.play}</button>
+    <span class="sr-only" lang="ja">${esc(p.text)}</span>
     <div class="txt" data-open role="button" tabindex="0" aria-label="${esc(p.k)} 연습하기">
       <div class="ja" lang="ja">${rubyHTML(p.segs)}</div>
       <div class="pr">${esc(p.pron)}</div>
@@ -1007,7 +1046,7 @@ function renderLesson() {
   $('#lesson').innerHTML = `
     <div class="unit-head">
       <div>
-        <div class="eyebrow">UNIT ${pad(cur + 1)} · <span class="jp">${esc(u.ja)}</span></div>
+        <div class="eyebrow">UNIT ${pad(cur + 1)} · <span class="jp" lang="ja">${esc(u.ja)}</span></div>
         <h2>${esc(u.title)}</h2>
         <p class="goal">${esc(u.goal)}</p>
       </div>
@@ -1020,27 +1059,32 @@ function renderLesson() {
       </div>
     </div>
     <details class="note"${noteOpen ? ' open' : ''}><summary>핵심 문법</summary><div class="note-body">${noteHTML(u.note)}</div></details>
-    <ol class="phrases">${u.phrases.map(phraseRow).join('')}</ol>`;
+    <ol class="phrases" role="list">${u.phrases.map(phraseRow).join('')}</ol>`;
 }
 
 const renderMain = () => (view === 'talk' ? renderTalk() : renderLesson());
 
+// 단원 목록은 통째로 다시 그려지므로, 키보드로 고른 단원 버튼에 포커스를 다시 둔다
 function selectUnit(ui) {
+  const navFocus = $('#units').contains(document.activeElement);
   cur = ui;
   view = prefs.view = 'lesson';
   prefs.unit = ui;
   store.save();
   renderNav();
   renderLesson();
-  $('.layout').scrollIntoView({ block: 'start', behavior: 'smooth' });
+  if (navFocus) $(`#units [data-ui="${ui}"]`).focus({ preventScroll: true });
+  $('.layout').scrollIntoView({ block: 'start', behavior: smooth() });
 }
 
 function selectTalk() {
+  const navFocus = $('#units').contains(document.activeElement);
   view = prefs.view = 'talk';
   store.save();
   renderNav();
   renderTalk();
-  $('.layout').scrollIntoView({ block: 'start', behavior: 'smooth' });
+  if (navFocus) $('#units [data-view="talk"]').focus({ preventScroll: true });
+  $('.layout').scrollIntoView({ block: 'start', behavior: smooth() });
 }
 
 // ----- 연습 -----
@@ -1048,13 +1092,24 @@ const drill = { items: [], i: 0, mode: 'shadow', title: '', unit: null, results:
 const item = () => drill.items[drill.i];
 const answerShown = () => drill.mode === 'shadow' || drill.state === 'graded';
 
+// 연습 창을 연 버튼. 닫을 때 포커스를 돌려준다 (목록은 다시 그려지므로 행 번호로도 찾는다)
+function openerOf(el) {
+  if (!el || el === document.body) return null;
+  const row = el.closest('.phrase');
+  return { el, sel: row ? `.phrase[data-pi="${row.dataset.pi}"] ${el.matches('.txt') ? '.txt' : '.mic-sm'}` : focusSel(el) };
+}
+
 function openDrill({ items, mode, title, unit = null }) {
   Object.assign(drill, { items, mode, title, unit, i: 0, results: items.map(() => null) });
   drill.token++;
-  $('#drill').hidden = false;
-  $('#drill').scrollTop = 0;
+  const d = $('#drill');
+  if (d.hidden) drill.opener = openerOf(document.activeElement);
+  d.hidden = false;
+  d.scrollTop = 0;
   document.body.classList.add('drilling');
+  $('.wrap').inert = true; // 뒤쪽 페이지로 Tab이 빠져나가지 않게
   renderCard();
+  d.focus({ preventScroll: true });
 }
 
 function closeDrill() {
@@ -1063,8 +1118,13 @@ function closeDrill() {
   if ('speechSynthesis' in window) speechSynthesis.cancel();
   $('#drill').hidden = true;
   document.body.classList.remove('drilling');
+  $('.wrap').inert = false;
   renderNav();
   renderMain();
+  const o = drill.opener;
+  drill.opener = null;
+  const el = o && (o.el.isConnected ? o.el : o.sel && $(o.sel));
+  el?.focus({ preventScroll: true });
 }
 
 function paintAnswer(status) {
@@ -1112,6 +1172,7 @@ function renderCard() {
   paintAnswer(null);
   setMic(false);
   setNext(false);
+  announce(`${drill.i + 1} / ${drill.items.length}. ${esc(item().k)}`, '#d-live');
   if (drill.mode === 'shadow') speak(item().text, { btn: $('#d-listen') });
 }
 
@@ -1132,6 +1193,7 @@ function onMic() {
         setMic(false);
         heard.className = 'heard err';
         heard.textContent = SR_ERR[error] || SR_ERR['no-speech'];
+        announce(esc(heard.textContent), '#d-live');
         return;
       }
       showGrade(p, grade(p, transcripts));
@@ -1154,15 +1216,17 @@ function showGrade(p, r) {
   if (score > (best(p) ?? -1)) { store.data.best[p.id] = score; store.save(); }
   paintAnswer(r.status);
   $('#d-heard').className = 'heard';
-  $('#d-heard').innerHTML = `<span class="lab">들은 말</span>${esc(r.heard)}`;
+  $('#d-heard').innerHTML = `<span class="lab">들은 말</span><span lang="ja">${esc(r.heard)}</span>`;
   const C = 2 * Math.PI * 30, ring = $('#ring-val');
   ring.style.stroke = score >= PASS ? 'var(--ok)' : score >= 60 ? 'var(--mid)' : 'var(--bad)';
   ring.style.strokeDasharray = C;
   ring.style.strokeDashoffset = C;
   $('#ring-num').textContent = score;
   const [, title, sub] = VERDICT.find(([min]) => score >= min);
-  $('#d-verdict').innerHTML = `<b>${title}</b><small>${sub}</small>`;
+  // 점수는 그림(aria-hidden) 안에만 있으므로 글로도 둔다
+  $('#d-verdict').innerHTML = `<span class="sr-only">${score}점</span><b>${title}</b><small>${sub}</small>`;
   $('#d-result').hidden = false;
+  announce(`${score}점. ${title} ${sub}. 들은 말: <span lang="ja">${esc(r.heard)}</span>`, '#d-live');
   requestAnimationFrame(() => requestAnimationFrame(() => { ring.style.strokeDashoffset = C * (1 - score / 100); }));
   setNext(true);
 }
@@ -1181,20 +1245,24 @@ function showSummary() {
   const hasNext = drill.unit != null && drill.unit < UNITS.length - 1;
   $('#d-bar').style.width = '100%';
   $('#d-count').textContent = `${drill.items.length} / ${drill.items.length}`;
+  const lost = $('#d-play').contains(document.activeElement);
   $('#d-play').hidden = true;
   const s = $('#d-summary');
   s.hidden = false;
+  const skipped = tried.length < drill.items.length ? ` · ${drill.items.length - tried.length}문장 건너뜀` : '';
   s.innerHTML = `
     <div class="sum-head">
       <div class="sum-big">${pass}<span>/ ${drill.items.length}</span></div>
-      <p>통과 · 평균 ${avg}점${tried.length < drill.items.length ? ` · ${drill.items.length - tried.length}문장 건너뜀` : ''}</p>
+      <p>통과 · 평균 ${avg}점${skipped}</p>
     </div>
-    <ol class="sum-list">${drill.items.map((p, i) => `<li><span class="jp" lang="ja">${esc(p.text)}</span>${badge(res[i])}</li>`).join('')}</ol>
+    <ol class="sum-list" role="list">${drill.items.map((p, i) => `<li><span class="jp" lang="ja">${esc(p.text)}</span>${badge(res[i])}</li>`).join('')}</ol>
     <div class="drill-foot">
       ${drill.weak.length ? `<button class="btn primary" data-sum="weak">통과 못 한 ${drill.weak.length}문장 다시</button>` : ''}
       ${hasNext ? `<button class="btn${drill.weak.length ? '' : ' primary'}" data-sum="next">다음 단원 →</button>` : ''}
       <button class="btn" data-sum="close">닫기</button>
     </div>`;
+  if (lost) $('#drill').focus({ preventScroll: true });
+  announce(`결과: ${drill.items.length}문장 중 ${pass}문장 통과, 평균 ${avg}점${skipped}`, '#d-live');
 }
 
 function startReview() {
@@ -1641,6 +1709,12 @@ function finishTurn() {
   talk.busy = false;
   renderChat();
   setComposer();
+  // 화면낭독기 알림. 자동 재생이 켜져 있으면 대답은 음성으로 들리고 곧 마이크가 켜지므로 겹치지 않게 알리지 않는다
+  const last = talk.log[talk.log.length - 1];
+  if (last?.who === 'err') announce(esc(last.text));
+  else if (last?.who === 'ai' && prefs.talkAuto === false) {
+    announce(`<span lang="ja">ゆき</span>: <span lang="ja">${esc(last.text)}</span>${prefs.talkTrans !== false && last.ko ? ` ${esc(last.ko)}` : ''}`);
+  }
   if (talk.listenAfter) { talk.listenAfter = false; autoListen(); }
 }
 
@@ -1747,6 +1821,7 @@ function talkListen(lang) {
       if (!transcripts.length) {
         $('#talk-live').classList.add('err');
         $('#talk-live').textContent = SR_ERR[error] || SR_ERR['no-speech'];
+        announce(esc($('#talk-live').textContent));
         return;
       }
       userSay(transcripts[0], lang === 'ko' ? 'mix' : 'ja');
@@ -1781,6 +1856,7 @@ function tryCorrection(i) {
       }
       renderChat(false);
       setComposer();
+      announce(`${transcripts.length ? `${e.fb.score}점. ` : ''}${markJa(esc(e.tryMsg))}`);
     },
   });
 }
@@ -1806,13 +1882,16 @@ brew services restart ollama</pre>
     </details>`;
 }
 
-function renderTalk() {
+// 엔진 확인·키 저장 등으로 화면을 통째로 다시 그려도 키보드 포커스는 제자리에 둔다
+function renderTalk() { keepFocus($('#lesson'), drawTalk); }
+
+function drawTalk() {
   const auto = prefs.talkAuto !== false, trans = prefs.talkTrans !== false, local = prefs.talkEngine !== 'claude';
   if (local && ollama.status === 'idle') checkOllama();
   $('#lesson').innerHTML = `
     <div class="unit-head">
       <div>
-        <div class="eyebrow">FREE TALK · <span class="jp">ゆきと話そう</span></div>
+        <div class="eyebrow">FREE TALK · <span class="jp" lang="ja">ゆきと話そう</span></div>
         <h2>프리토킹</h2>
         <p class="goal">배운 문형을 섞어서 AI 친구 ゆき와 자유롭게 대화해요. 어색한 말은 바로 고쳐 줘요.</p>
       </div>
@@ -1845,8 +1924,8 @@ function renderTalk() {
       <div class="live" id="talk-live"></div>
       <div class="comp-row">
         <button class="side-btn" id="talk-ko" aria-label="한국어와 일본어 섞어서 말하기"><span class="icon-btn">${ICON.mic}</span>섞어서</button>
-        <button class="mic talk" id="talk-mic"></button>
-        <button class="side-btn" id="talk-type"><span class="icon-btn">${ICON.keyboard}</span>입력</button>
+        <button class="mic talk" id="talk-mic" aria-keyshortcuts="Space"></button>
+        <button class="side-btn" id="talk-type" aria-controls="talk-form" aria-expanded="${!!talk.typing}"><span class="icon-btn">${ICON.keyboard}</span>입력</button>
       </div>
       <form class="typebox" id="talk-form"${talk.typing || !SR ? '' : ' hidden'}>
         <input id="talk-input" placeholder="일본어로 입력 (모르는 말은 한국어로 섞어도 돼요)" autocomplete="off" aria-label="메시지 입력">
@@ -1865,11 +1944,11 @@ function entryHTML(e, i, last) {
   if (e.who === 'ai') {
     const sugs = last && e.sugs.length ? `<div class="sugs"><div class="sugs-lab">이렇게 대답해 볼까요? (누르면 들려줘요)</div>${
       e.sugs.map((s, j) => `<button class="sug" data-sug="${i}.${j}"><span class="ja" lang="ja">${rubyHTML(s.segs)}</span><span class="pr">${esc(s.pron)}</span><span class="ko">${esc(s.ko)}</span></button>`).join('')}</div>` : '';
-    return `<div class="msg ai"><div class="who">ゆき</div><div class="bubble">
+    return `<div class="msg ai"><div class="who" lang="ja">ゆき</div><div class="bubble">
       <div class="ja" lang="ja">${rubyHTML(e.segs)}</div>
       <div class="pr">${esc(e.pron)}</div>
       ${e.ko ? `<div class="ko">${esc(e.ko)}</div>` : ''}
-      <div class="acts"><button class="icon-btn sm" data-say="${i}" aria-label="듣기">${ICON.play}</button><button class="btn sm" data-say-slow="${i}">천천히</button></div>
+      <div class="acts"><button class="icon-btn sm" data-say="${i}" aria-label="듣기">${ICON.play}</button><button class="btn sm" data-say-slow="${i}" aria-label="천천히 듣기">천천히</button></div>
     </div>${sugs}${e.fbPending ? '<div class="sugs-lab">고칠 점·대답 후보 정리하는 중…</div>' : ''}</div>`;
   }
   const f = e.fb;
@@ -1892,7 +1971,7 @@ function entryHTML(e, i, last) {
         <button class="btn sm${e.trying ? ' on' : ''}" data-fb-try="${i}"${SR ? '' : ' disabled'}>${e.trying ? ICON.stop : ICON.mic} ${e.trying ? '듣는 중' : '따라 말하기'}</button>
         ${f.score != null ? badge(f.score) : ''}
       </div>
-      ${e.tryMsg ? `<div class="heard">${esc(e.tryMsg)}</div>` : ''}
+      ${e.tryMsg ? `<div class="heard">${markJa(esc(e.tryMsg))}</div>` : ''}
     </div>`;
   }
   const hangul = /[가-힣]/.test(e.text);
@@ -1909,19 +1988,23 @@ function renderChat(scroll = true) {
   const chat = $('#chat');
   if (!chat) return;
   if (!talk.log.length && !talk.busy) {
-    chat.innerHTML = `<div class="empty">
+    keepFocus(chat, () => {
+      chat.innerHTML = `<div class="empty">
       <p>장면을 고르고 시작하면 ゆき가 먼저 말을 걸어요.<br>마이크를 누르고 일본어로 대답하세요. 모르는 단어가 있으면 <b>섞어서</b> 버튼을 누르고<br>그 부분만 한국어로 말해도 돼요. 일본어로 뭐라고 하는지 알려 줘요.</p>
       <button class="btn primary" data-talk="start"${engineReady() ? '' : ' disabled'}>${ICON.chat} 대화 시작</button></div>`;
+    });
     return;
   }
   const lastAi = talk.log.map(e => e.who).lastIndexOf('ai');
   const p = talk.busy && talk.pending;
-  chat.innerHTML = talk.log.map((e, i) => entryHTML(e, i, i === lastAi && i === talk.log.length - 1 && !talk.busy)).join('')
-    + (p ? `<div class="msg ai"><div class="who">ゆき</div><div class="bubble">
+  keepFocus(chat, () => {
+    chat.innerHTML = talk.log.map((e, i) => entryHTML(e, i, i === lastAi && i === talk.log.length - 1 && !talk.busy)).join('')
+    + (p ? `<div class="msg ai"><div class="who" lang="ja">ゆき</div><div class="bubble">
         <div class="ja" lang="ja">${rubyHTML(p.segs)}</div><div class="pr">${esc(p.pron)}</div>${p.ko ? `<div class="ko">${esc(p.ko)}</div>` : ''}
         </div></div>`
-      : talk.busy ? '<div class="msg ai"><div class="who">ゆき</div><div class="bubble typing" aria-label="입력 중"><span></span><span></span><span></span></div></div>' : '');
-  if (scroll) $('#composer')?.scrollIntoView({ block: 'end', behavior: 'smooth' });
+      : talk.busy ? '<div class="msg ai"><div class="who" lang="ja">ゆき</div><div class="bubble typing" role="img" aria-label="ゆき가 생각하는 중"><span></span><span></span><span></span></div></div>' : '');
+  });
+  if (scroll) $('#composer')?.scrollIntoView({ block: 'end', behavior: smooth() });
 }
 
 function setComposer() {
@@ -1935,6 +2018,7 @@ function setComposer() {
   mic.setAttribute('aria-label', on ? '그만 듣기' : '일본어로 말하기');
   const ko = $('#talk-ko');
   ko.classList.toggle('on', talk.listening === 'ko');
+  ko.setAttribute('aria-pressed', talk.listening === 'ko');
   ko.disabled = !ready || (talk.listening && talk.listening !== 'ko');
   ko.hidden = !SR;
   mic.hidden = !SR;
@@ -1962,7 +2046,7 @@ function onTalkClick(e) {
   else if (ds.fbTry != null) tryCorrection(+ds.fbTry);
   else if (t.id === 'talk-mic') talkListen('ja');
   else if (t.id === 'talk-ko') talkListen('ko');
-  else if (t.id === 'talk-type') { talk.typing = !talk.typing; $('#talk-form').hidden = !talk.typing; if (talk.typing) $('#talk-input').focus(); }
+  else if (t.id === 'talk-type') { talk.typing = !talk.typing; $('#talk-form').hidden = !talk.typing; t.setAttribute('aria-expanded', talk.typing); if (talk.typing) $('#talk-input').focus(); }
   else if (t.id === 'talk-trans') { prefs.talkTrans = prefs.talkTrans === false; store.save(); applyPrefs(); t.setAttribute('aria-pressed', prefs.talkTrans); }
   else if (t.id === 'talk-auto') { prefs.talkAuto = prefs.talkAuto === false; store.save(); t.setAttribute('aria-pressed', prefs.talkAuto); }
   else if (t.id === 'talk-hands') { prefs.talkHands = prefs.talkHands === false; store.save(); t.setAttribute('aria-pressed', prefs.talkHands); }
@@ -2031,11 +2115,22 @@ $('#d-mic').addEventListener('click', onMic);
 $('#d-next').addEventListener('click', next);
 $('#d-listen').addEventListener('click', e => speak(item().text, { btn: e.currentTarget }));
 $('#d-slow').addEventListener('click', e => speak(item().text, { slow: true, btn: e.currentTarget }));
-$('#d-hint').addEventListener('click', () => { drill.hinted = true; paintAnswer(null); });
+$('#d-hint').addEventListener('click', e => {
+  drill.hinted = true;
+  paintAnswer(null);
+  // 힌트 버튼은 사라지므로 포커스를 새로 나타난 듣기 버튼으로 옮기고 힌트를 읽어 준다
+  if (document.activeElement === e.currentTarget) $('#d-listen').focus({ preventScroll: true });
+  announce(`힌트: ${esc(item().pron)}`, '#d-live');
+});
 $('#d-summary').addEventListener('click', e => {
   const act = e.target.closest('[data-sum]')?.dataset.sum;
   if (act === 'weak') openDrill({ items: drill.weak, mode: drill.mode, unit: drill.unit, title: `${drill.title.replace(/ · 다시$/, '')} · 다시` });
-  else if (act === 'next') { const ui = drill.unit + 1; closeDrill(); selectUnit(ui); }
+  else if (act === 'next') {
+    const ui = drill.unit + 1;
+    closeDrill();
+    selectUnit(ui);
+    $('#lesson [data-start]').focus({ preventScroll: true });
+  }
   else if (act === 'close') closeDrill();
 });
 
@@ -2054,7 +2149,8 @@ document.addEventListener('keydown', e => {
   if (e.code === 'Space') {
     e.preventDefault();
     if (e.repeat) return;
-    document.activeElement?.blur?.();
+    // 버튼에서 포커스를 거두되 연습 창 밖(body)으로 빠지지 않게 창 자체에 둔다
+    $('#drill').focus({ preventScroll: true });
     onMic();
   } else if (e.key === 'ArrowRight' || (e.key === 'Enter' && drill.state === 'graded' && !(e.target instanceof HTMLButtonElement))) {
     next();

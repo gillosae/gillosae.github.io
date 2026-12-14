@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import './App.css'
 import { WEDDING_CONFIG } from './config';
 import { useAudio } from './AudioContext';
+import { useDialogA11y } from './useDialogA11y';
 
 // Kakao Maps API 타입 선언
 interface KakaoLatLng {
@@ -286,6 +287,27 @@ function App() {
   
   // Use the dynamically loaded images
   const galleryImages = galleryImageUrls;
+
+  // 모달 접근성 (포커스 이동·Esc·포커스 되돌리기)
+  const galleryDialogRef = useRef<HTMLDivElement>(null);
+  const galleryCloseRef = useRef<HTMLButtonElement>(null);
+  const galleryPrevRef = useRef<HTMLButtonElement>(null);
+  const galleryNextRef = useRef<HTMLButtonElement>(null);
+  const contactDialogRef = useRef<HTMLDivElement>(null);
+  const contactCloseRef = useRef<HTMLButtonElement>(null);
+  useDialogA11y(modalOpen && !!modalImg, () => setModalOpen(false), galleryDialogRef, galleryCloseRef);
+  useDialogA11y(contactModalOpen, () => setContactModalOpen(false), contactDialogRef, contactCloseRef);
+
+  // 처음/마지막 사진에서 이전·다음 버튼이 사라지면 포커스가 길을 잃지 않게 남은 버튼으로 옮긴다
+  useEffect(() => {
+    const dialog = galleryDialogRef.current;
+    if (!modalOpen || !dialog || dialog.contains(document.activeElement)) return;
+    (galleryPrevRef.current ?? galleryNextRef.current ?? galleryCloseRef.current)?.focus({ preventScroll: true });
+  }, [modalOpen, currentImageIndex]);
+
+  // 달력: 화면낭독기에는 칸 하나하나 대신 한 문장으로 알려 준다
+  const [weddingYear, weddingMonth, weddingDay] = WEDDING_CONFIG.wedding.date.split('-').map(Number);
+  const calendarLabel = `${weddingYear}년 ${weddingMonth}월 달력, ${weddingDay}일 ${WEDDING_CONFIG.wedding.dayOfWeek} 결혼식`;
   
   // Add keyboard event listener
   useEffect(() => {
@@ -355,7 +377,7 @@ function App() {
           <div className="flex flex-col items-center">
             <img 
               src={`${import.meta.env.BASE_URL}heart.gif`}
-              alt="Loading" 
+              alt="로딩 중" 
               className="w-8 h-8 animate-heartbeat"
             />
           </div>
@@ -377,7 +399,7 @@ function App() {
       >
         {/* Top Wave Background */}
         <div className="absolute top-0 left-0 right-0 z-10">
-          <svg className="waves" xmlns="http://www.w3.org/2000/svg" xmlnsXlink="http://www.w3.org/1999/xlink"
+          <svg className="waves" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" xmlnsXlink="http://www.w3.org/1999/xlink"
             viewBox="0 0 150 100" preserveAspectRatio="none" shapeRendering="auto" style={{transform: 'rotate(180deg)', height: '200px'}}>
             <defs>
               <linearGradient id="topWaveGradient" x1="0%" y1="100%" x2="0%" y2="0%">
@@ -399,7 +421,7 @@ function App() {
 
         {/* Bottom Wave Background */}
         <div className="absolute bottom-0 left-0 right-0 z-10">
-          <svg className="waves-bottom" xmlns="http://www.w3.org/2000/svg" xmlnsXlink="http://www.w3.org/1999/xlink"
+          <svg className="waves-bottom" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" xmlnsXlink="http://www.w3.org/1999/xlink"
             viewBox="0 0 150 100" preserveAspectRatio="none" shapeRendering="auto" style={{height: '200px'}}>
             <defs>
               <linearGradient id="bottomWaveGradient" x1="0%" y1="100%" x2="0%" y2="0%">
@@ -441,6 +463,8 @@ function App() {
         {WEDDING_CONFIG.audio.enabled && (
           <button 
             onClick={toggleAudio}
+            aria-label="배경 음악"
+            aria-pressed={isPlaying}
             className="fixed top-4 right-4 z-50 bg-white bg-opacity-90 backdrop-blur-sm rounded-full w-12 h-12 flex items-center justify-center shadow-lg hover:bg-opacity-100 hover:shadow-xl hover:scale-105 transition-all duration-300 group"
           >
           {isPlaying ? (
@@ -448,6 +472,7 @@ function App() {
               className="w-5 h-5 text-gray-600 group-hover:text-blue-400 transition-colors duration-300" 
               fill="currentColor" 
               viewBox="0 0 24 24"
+              aria-hidden="true"
             >
               <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
             </svg>
@@ -456,6 +481,7 @@ function App() {
               className="w-5 h-5 text-gray-600 group-hover:text-blue-400 transition-colors duration-300" 
               fill="currentColor" 
               viewBox="0 0 24 24"
+              aria-hidden="true"
             >
               <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>
             </svg>
@@ -468,7 +494,7 @@ function App() {
       <div className="flex flex-col" style={{backgroundColor: '#E8F4F8'}}>
         {/* Invitation Wave - Transition */}
         <div className="relative flex-shrink-0">
-          <svg className="waves-invitation" xmlns="http://www.w3.org/2000/svg" xmlnsXlink="http://www.w3.org/1999/xlink"
+          <svg className="waves-invitation" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" xmlnsXlink="http://www.w3.org/1999/xlink"
             viewBox="0 0 150 100" preserveAspectRatio="none" shapeRendering="auto" style={{height: '200px'}}>
             <defs>
               <linearGradient id="invitationWaveGradient" x1="0%" y1="0%" x2="0%" y2="100%">
@@ -522,6 +548,7 @@ function App() {
             
             <button 
               onClick={() => setContactModalOpen(true)}
+              aria-haspopup="dialog"
               className="mt-8 mb-16 bg-white text-gray-600 px-8 py-3 rounded-full shadow-sm hover:shadow-md hover:bg-gray-50 transition-all duration-300"
             >
               연락하기
@@ -569,6 +596,7 @@ function App() {
                 <button
                   key={idx}
                   type="button"
+                  aria-haspopup="dialog"
                   className="w-full block focus:outline-none"
                   onClick={() => { 
                     setModalImg(src); 
@@ -578,7 +606,7 @@ function App() {
                 >
                   <img
                     src={src}
-                    alt={`Gallery ${idx + 1}`}
+                    alt={`사진 ${idx + 1}`}
                     className="w-full shadow-md hover:scale-105 transition-transform duration-200"
                     loading="lazy"
                   />
@@ -595,6 +623,7 @@ function App() {
                     <button
                       key={actualIdx}
                       type="button"
+                      aria-haspopup="dialog"
                       className="w-full block focus:outline-none overflow-hidden"
                       onClick={() => { 
                         setModalImg(src); 
@@ -604,7 +633,7 @@ function App() {
                     >
                       <img
                         src={src}
-                        alt={`Gallery ${actualIdx + 1}`}
+                        alt={`사진 ${actualIdx + 1}`}
                         className="w-full h-full object-cover shadow-md hover:scale-105 transition-transform duration-200"
                         style={{ aspectRatio: '3/4' }}
                         loading="lazy"
@@ -724,15 +753,16 @@ function App() {
         </div>
 
         {modalOpen && modalImg && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-90">
+          <div ref={galleryDialogRef} role="dialog" aria-modal="true" aria-label="사진 크게 보기" className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-90">
             <div className="relative max-w-4xl w-full mx-4">
               {/* 닫기 버튼 */}
               <button
+                ref={galleryCloseRef}
                 className="absolute -top-12 right-0 w-10 h-10 flex items-center justify-center text-white hover:text-gray-300 transition-colors z-10"
                 onClick={() => setModalOpen(false)}
-                aria-label="Close"
+                aria-label="닫기"
               >
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                   <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                 </svg>
               </button>
@@ -740,6 +770,7 @@ function App() {
               {/* 이전 버튼 */}
               {currentImageIndex > 0 && (
                 <button
+                  ref={galleryPrevRef}
                   className="absolute left-4 top-1/2 transform -translate-y-1/2 w-12 h-12 flex items-center justify-center text-white hover:text-gray-300 transition-colors z-10 bg-black bg-opacity-50 rounded-full"
                   onClick={(e) => {
                     e.stopPropagation();
@@ -747,9 +778,9 @@ function App() {
                     setCurrentImageIndex(newIndex);
                     setModalImg(galleryImages[newIndex]);
                   }}
-                  aria-label="Previous image"
+                  aria-label="이전 사진"
                 >
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                     <path d="M15 18L9 12L15 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                   </svg>
                 </button>
@@ -758,6 +789,7 @@ function App() {
               {/* 다음 버튼 */}
               {currentImageIndex < galleryImages.length - 1 && (
                 <button
+                  ref={galleryNextRef}
                   className="absolute right-4 top-1/2 transform -translate-y-1/2 w-12 h-12 flex items-center justify-center text-white hover:text-gray-300 transition-colors z-10 bg-black bg-opacity-50 rounded-full"
                   onClick={(e) => {
                     e.stopPropagation();
@@ -765,9 +797,9 @@ function App() {
                     setCurrentImageIndex(newIndex);
                     setModalImg(galleryImages[newIndex]);
                   }}
-                  aria-label="Next image"
+                  aria-label="다음 사진"
                 >
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                     <path d="M9 18L15 12L9 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                   </svg>
                 </button>
@@ -776,7 +808,7 @@ function App() {
               {/* 이미지 */}
               <img
                 src={modalImg}
-                alt="Gallery large view"
+                alt={`사진 ${currentImageIndex + 1}`}
                 className="w-full max-h-[90vh] object-contain"
                 onTouchStart={onTouchStart}
                 onTouchMove={onTouchMove}
@@ -784,7 +816,7 @@ function App() {
               />
               
               {/* 이미지 인덱스 표시 */}
-              <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 text-white text-sm bg-black bg-opacity-50 px-3 py-1 rounded-full">
+              <div aria-live="polite" aria-atomic="true" className="absolute bottom-4 left-1/2 transform -translate-x-1/2 text-white text-sm bg-black bg-opacity-50 px-3 py-1 rounded-full">
                 {currentImageIndex + 1} / {galleryImages.length}
               </div>
               
@@ -805,21 +837,22 @@ function App() {
 
         {/* Contact Modal */}
         {contactModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+          <div ref={contactDialogRef} role="dialog" aria-modal="true" aria-labelledby="contact-title" className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
             <div className="relative bg-white rounded-2xl p-8 mx-4 max-w-md w-full shadow-2xl">
               {/* 닫기 버튼 */}
               <button
+                ref={contactCloseRef}
                 className="absolute top-4 right-4 w-8 h-8 flex items-center justify-center text-gray-400 hover:text-gray-600 transition-colors"
                 onClick={() => setContactModalOpen(false)}
-                aria-label="Close"
+                aria-label="닫기"
               >
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                   <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                 </svg>
               </button>
               
               {/* 제목 */}
-              <h3 className="text-xl font-medium text-gray-800 mb-6 text-center">연락하기</h3>
+              <h3 id="contact-title" className="text-xl font-medium text-gray-800 mb-6 text-center">연락하기</h3>
               
               {/* 연락처 정보 */}
               <div className="space-y-3">
@@ -871,7 +904,7 @@ function App() {
           </div>
 
           {/* Calendar */}
-          <div className="bg-white p-6 shadow-sm mb-8 max-w-sm mx-auto">
+          <div role="img" aria-label={calendarLabel} className="bg-white p-6 shadow-sm mb-8 max-w-sm mx-auto">
             {/* Calendar Header */}
             <div className="grid grid-cols-7 gap-2 mb-4">
               <div className="text-blue-400 text-sm font-medium">일</div>
@@ -934,7 +967,7 @@ function App() {
 
           {/* Countdown Timer */}
           <div className="mb-6">
-            <div className="flex justify-center items-end gap-6 mb-2">
+            <div className="flex justify-center items-end gap-6 mb-2" aria-hidden="true">
               <div className="text-center">
                 <div className="text-xs text-gray-500 mb-1">DAYS</div>
               </div>
@@ -949,9 +982,11 @@ function App() {
               </div>
             </div>
             
-            <div className="text-4xl font-light text-gray-700 tracking-wider">
+            <div className="text-4xl font-light text-gray-700 tracking-wider" aria-hidden="true">
               {String(timeLeft.days).padStart(2, '0')} : {String(timeLeft.hours).padStart(2, '0')} : {String(timeLeft.minutes).padStart(2, '0')} : {String(timeLeft.seconds).padStart(2, '0')}
             </div>
+            {/* 화면낭독기용 남은 시간 (매초 바뀌므로 aria-live는 달지 않는다) */}
+            <span className="sr-only">남은 시간 {timeLeft.days}일 {timeLeft.hours}시간 {timeLeft.minutes}분 {timeLeft.seconds}초</span>
         </div>
 
           {/* Message */}
@@ -1127,7 +1162,7 @@ function App() {
         
       {/* Bottom Wave Section - Inverted */}
       <div className="relative" style={{backgroundColor: '#E8F4F8'}}>
-        <svg className="waves-bottom" xmlns="http://www.w3.org/2000/svg" xmlnsXlink="http://www.w3.org/1999/xlink"
+        <svg className="waves-bottom" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" xmlnsXlink="http://www.w3.org/1999/xlink"
           viewBox="0 0 150 100" preserveAspectRatio="none" shapeRendering="auto" style={{height: '200px'}}>
           <defs>
             <linearGradient id="bottomWaveGradient" x1="0%" y1="0%" x2="0%" y2="100%">
