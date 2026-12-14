@@ -1,60 +1,149 @@
 ---
 layout: default
-intro: "I study how machines process speech, music, and multimodal signals and where they break compared to human perception. My work spans physical vocal modeling, diagnostic benchmarks (from auditory illusions to emergent protocols), and practical systems for accessibility and creative media."
 ---
 <style>
-  /* research matrix: the homepage's monospace, set as a grid of soft cards, wider than the text column */
+  /* research page: header, filters, the approach x domain matrix and a details panel, all wider than the text column */
   .rm-wrap {
-    --card: #f5f5f2; --card-hover: #efefea; --line: rgba(0,0,0,.08); --muted: #6b6b66;
+    --card: #f5f5f2; --card-hover: #efefea; --line: rgba(0,0,0,.08); --line-2: rgba(0,0,0,.17); --muted: #6b6b66; --ink-2: #3a3a37;
     --d1: #2563d9; --d2: #7c4ad6; --d3: #a3560b;
-    position: relative; left: 50%; transform: translateX(-50%); width: min(1800px, 96vw); margin: 2.6rem 0 1.5rem;
+    --d1-hl: rgba(37,99,217,.10); --d2-hl: rgba(124,74,214,.10); --d3-hl: rgba(163,86,11,.11);
+    position: relative; left: 50%; transform: translateX(-50%); width: min(1800px, 96vw); margin: 0 0 1.5rem;
   }
   /* the theme darkens the page by inverting it; turn the hues back so the domain colours stay blue/violet/amber */
   @media (prefers-color-scheme: dark) { body[a="auto"] .rm-wrap { filter: hue-rotate(180deg); } }
   body[a="dark"] .rm-wrap { filter: hue-rotate(180deg); }
-  .rm { border: 0; width: 100%; border-collapse: separate; border-spacing: 10px; table-layout: fixed; font-size: .8rem; line-height: 1.55; margin: -10px; width: calc(100% + 20px); }
+  .rm-wrap .c1 { --dot: var(--d1); --hl: var(--d1-hl); }
+  .rm-wrap .c2 { --dot: var(--d2); --hl: var(--d2-hl); }
+  .rm-wrap .c3 { --dot: var(--d3); --hl: var(--d3-hl); }
+  :where(.rm-wrap) button { font: inherit; color: inherit; }
+  .rm-wrap :focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+  /* header */
+  .rh { padding-bottom: 1.3rem; border-bottom: 1px solid var(--line); }
+  .rh-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .4rem 2rem; }
+  .rh h1 { margin: 0; }
+  .rh-links { font-size: .88rem; }
+  .rh-links a { color: inherit; text-underline-offset: 3px; }
+  .rh-links .sep { color: var(--muted); margin: 0 .5rem; }
+  .rh-tag { margin: .8rem 0 0; color: var(--ink-2); font-size: .92rem; line-height: 1.6; }
+
+  /* filters: shown once the script runs */
+  .rf { display: none; padding: 1rem 0; border-bottom: 1px solid var(--line); }
+  .rm-wrap.js .rf { display: grid; gap: .55rem; }
+  .rf-row { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+  .rf-k { width: 4.8rem; font-size: .72rem; letter-spacing: .04em; color: var(--muted); }
+  .chip { font-size: .76rem; line-height: 1.2; padding: .4rem .78rem; border: 0; border-radius: 99px; background: transparent; box-shadow: inset 0 0 0 1px var(--line-2); cursor: pointer; transition: background .15s, color .15s; }
+  .chip:hover { background: var(--card); }
+  .chip[aria-pressed="true"] { background: #1c1c1a; color: #fff; box-shadow: none; }
+  .chip .n { color: var(--muted); margin-left: .35rem; }
+  .chip[aria-pressed="true"] .n { color: rgba(255,255,255,.7); }
+  .g { display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; box-sizing: border-box; margin-right: .45rem; vertical-align: .02rem; }
+  .g.pub { background: currentColor; }
+  .g.ongo { border: 1.5px solid currentColor; }
+
+  /* matrix + details panel */
+  .rx { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.6rem; margin-top: 1.5rem; align-items: start; }
+  .rx-side { display: none; }
+  @media (min-width: 1240px) {
+    .rm-wrap.js .rx { grid-template-columns: minmax(0, 1fr) clamp(250px, 21vw, 340px); }
+    .rm-wrap.js .rx-side { display: block; position: sticky; top: 1.25rem; }
+  }
+  .rm { border: 0; border-collapse: separate; border-spacing: 10px; table-layout: fixed; font-size: .8rem; line-height: 1.5; margin: -10px; width: calc(100% + 20px); }
   .rm th, .rm td { border: 0; text-align: left; vertical-align: top; }
   .rm thead th { padding: .3rem .25rem .2rem 1.1rem; font-weight: 700; letter-spacing: -.01em; }
-  .rm thead th .dot { display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; margin-right: .5rem; vertical-align: .05rem; }
+  .rm thead th .dot { display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; margin-right: .5rem; vertical-align: .05rem; background: var(--dot); }
   .rm .axis { width: 16%; padding: .3rem .25rem .2rem 0; font-weight: 400; color: var(--muted); font-size: .72rem; letter-spacing: .04em; }
   .rm .axis span { display: block; }
-  /* wide screens: the row-label column keeps a set width so the extra room goes to the cards */
-  @media (min-width: 1200px) { .rm .axis { width: 12rem; } }
-  .rm tbody th { padding: 1.05rem .5rem 0 0; font-weight: 700; font-size: .84rem; letter-spacing: -.01em; }
-  .rm td { background: var(--card); border-radius: 16px; padding: 1.05rem 1.1rem 1.1rem; box-shadow: inset 0 0 0 1px var(--line); transition: background .18s; }
+  @media (min-width: 1100px) { .rm .axis { width: 9.5rem; } }
+  .rm tbody th { padding: 1.05rem .75rem 0 0; font-weight: 700; font-size: .84rem; letter-spacing: -.01em; }
+  .rm td { background: var(--card); border-radius: 16px; padding: .75rem .65rem .8rem; box-shadow: inset 0 0 0 1px var(--line); transition: background .18s; }
   .rm td:hover { background: var(--card-hover); }
   .rm ul { margin: 0; padding: 0; list-style: none; }
-  .rm li { position: relative; margin: 0 0 .7rem; padding-left: 1.05rem; }
+  .rm li { margin: 0 0 .15rem; }
   .rm li:last-child { margin-bottom: 0; }
-  .rm li::before { content: ""; position: absolute; left: 0; top: .52em; width: .4rem; height: .4rem; border-radius: 50%; background: var(--dot); opacity: .85; }
-  .rm .c1 { --dot: var(--d1); } .rm .c2 { --dot: var(--d2); } .rm .c3 { --dot: var(--d3); }
-  .rm thead .c1 .dot { background: var(--d1); } .rm thead .c2 .dot { background: var(--d2); } .rm thead .c3 .dot { background: var(--d3); }
-  .rm a { color: inherit; text-decoration: underline; text-decoration-color: var(--dot); text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
-  .rm a:hover { color: var(--dot); }
+  .it { position: relative; display: block; width: 100%; margin: 0; padding: .32rem .45rem .32rem 1.5rem; border: 0; border-radius: 10px; background: none; text-align: left; line-height: 1.5; cursor: pointer; transition: background .15s, opacity .2s, box-shadow .15s; }
+  .it::before { content: ""; position: absolute; left: .5rem; top: calc(.32rem + .75em - .25rem); width: .5rem; height: .5rem; border-radius: 50%; box-sizing: border-box; }
+  .it.pub::before { background: var(--dot); }
+  .it.ongo::before { border: 1.5px solid var(--dot); }
+  .it:hover { background: var(--hl); }
+  .it[aria-pressed="true"] { background: var(--hl); box-shadow: inset 0 0 0 1.5px var(--dot); }
+  .it.dim { opacity: .26; }
+  .it.dim:hover, .it.dim[aria-pressed="true"] { opacity: .65; }
   .rm .v { display: inline-block; margin-left: .35rem; padding: 0 .45rem; border-radius: 99px; font-size: .68rem; line-height: 1.45rem; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); white-space: nowrap; vertical-align: .05rem; }
   .rm .cl { display: none; }
+
+  /* details panel */
+  .ins { position: relative; background: #fff; border-radius: 16px; box-shadow: inset 0 0 0 1px var(--line-2); padding: 1.1rem 1.2rem 1.25rem; font-size: .8rem; line-height: 1.55; text-align: left; }
+  .ins[hidden] { display: none; }
+  .ins-k { margin: 0 2rem .6rem 0; font-size: .68rem; letter-spacing: .03em; color: var(--muted); }
+  .ins-k .dot { display: inline-block; width: .5rem; height: .5rem; border-radius: 50%; margin-right: .45rem; background: var(--dot); }
+  .ins-t { margin: 0; font-size: 1rem; line-height: 1.4; letter-spacing: -.01em; }
+  .ins-y { color: var(--muted); font-weight: 400; }
+  .ins-m { margin: .5rem 0 0; font-size: .74rem; color: var(--muted); }
+  .ins-m .g { color: var(--dot); }
+  .ins-sep { margin: .95rem 0; border-top: 1px solid var(--line); }
+  .ins-d { margin: 0; color: var(--ink-2); }
+  .smp { margin-top: 1rem; }
+  .smp-b { display: inline-flex; align-items: center; gap: .5rem; padding: .36rem .8rem .36rem .65rem; border: 0; border-radius: 99px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line-2); font-size: .74rem; cursor: pointer; }
+  .smp-b:hover { background: var(--card-hover); }
+  .smp-i { display: inline-flex; }
+  .smp-i svg { width: .7rem; height: .7rem; fill: var(--dot); }
+  .smp-w { display: block; width: 100%; height: 30px; margin-top: .6rem; }
+  .smp-w rect { fill: rgba(0,0,0,.18); transition: fill .1s; }
+  .smp-w rect.on { fill: var(--dot); }
+  .smp-c { margin: .3rem 0 0; font-size: .7rem; color: var(--muted); }
+  .ins-l { display: flex; flex-wrap: wrap; gap: .4rem; margin: 1.05rem 0 0; }
+  .ins-l a { padding: .32rem .75rem; border-radius: 99px; box-shadow: inset 0 0 0 1px var(--line-2); color: inherit; text-decoration: none; font-size: .74rem; }
+  .ins-l a:hover { background: var(--card); }
+  .ins-x { display: none; position: absolute; top: .5rem; right: .5rem; width: 2rem; height: 2rem; border: 0; border-radius: 50%; background: none; font-size: 1.15rem; line-height: 1; color: var(--muted); cursor: pointer; }
+  .ins-x:hover { background: var(--card); }
+  .rm .ins { margin: .35rem 0 .45rem; }
+  .rm .ins-x { display: block; }
+
   /* phones: one card per approach, domains listed inside it */
   @media (max-width: 760px) {
-    .rm-wrap { left: auto; transform: none; width: auto; margin-top: 2rem; }
+    .rm-wrap { left: auto; transform: none; width: auto; }
+    .rh-top { display: block; }
+    .rh-links { margin-top: .55rem; }
+    .rf-k { width: 100%; }
     .rm, .rm tbody, .rm tr, .rm th, .rm td { display: block; width: auto; }
     .rm { margin: 0; }
     .rm thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
-    .rm tr { background: var(--card); border-radius: 18px; box-shadow: inset 0 0 0 1px var(--line); padding: 1.1rem 1.1rem .4rem; margin-bottom: .9rem; }
-    .rm tbody th { padding: 0 0 .2rem; font-size: .92rem; }
+    .rm tr { background: var(--card); border-radius: 18px; box-shadow: inset 0 0 0 1px var(--line); padding: 1.1rem .8rem .4rem; margin-bottom: .9rem; }
+    .rm tbody th { padding: 0 .3rem .2rem; font-size: .92rem; }
     .rm td { background: none; box-shadow: none; border-radius: 0; padding: .7rem 0 .75rem; border-top: 1px solid var(--line); }
     .rm tbody th + td { border-top: 0; }
     .rm td:hover { background: none; }
-    .rm .cl { display: block; font-weight: 700; font-size: .74rem; color: var(--muted); margin-bottom: .45rem; }
+    .rm .cl { display: block; font-weight: 700; font-size: .74rem; color: var(--muted); margin: 0 .3rem .35rem; }
     .rm .cl .dot { display: inline-block; width: .5rem; height: .5rem; border-radius: 50%; margin-right: .45rem; background: var(--dot); }
   }
 </style>
 
-<header>
-  <h1>Hayoon Kim</h1>
-  <p>{{ page.intro }}</p>
-</header>
+<div class="rm-wrap" id="research">
+  <header class="rh">
+    <div class="rh-top">
+      <h1>Hayoon Kim</h1>
+      <nav class="rh-links" aria-label="Profiles">
+        <a href="/assets/pdfs/Hayoon_Kim_CV.pdf">CV<span class="sr-only"> (PDF)</span></a><span class="sep" aria-hidden="true">·</span><a href="https://scholar.google.com/citations?user=zYOzjfQAAAAJ">Scholar</a><span class="sep" aria-hidden="true">·</span><a href="https://github.com/gillosae">GitHub</a><span class="sep" aria-hidden="true">·</span><a href="mailto:hyway@snu.ac.kr">Email</a>
+      </nav>
+    </div>
+    <p class="rh-tag">Audio, multimodal perception, and practical ML systems.<br>From physical vocal models &amp; illusion benchmarks to accessible tools.</p>
+  </header>
 
-<div class="rm-wrap">
+  <div class="rf">
+    <div class="rf-row" role="group" aria-labelledby="rf-lens">
+      <span class="rf-k" id="rf-lens">Lens</span>
+      <button type="button" class="chip" data-lens="all" aria-pressed="true">All<span class="n">24</span></button><button type="button" class="chip" data-lens="audio" aria-pressed="false">Audio &amp; Music<span class="n">11</span></button><button type="button" class="chip" data-lens="access" aria-pressed="false">Accessibility<span class="n">7</span></button><button type="button" class="chip" data-lens="media" aria-pressed="false">Media<span class="n">6</span></button>
+    </div>
+    <div class="rf-row" role="group" aria-labelledby="rf-status">
+      <span class="rf-k" id="rf-status">Status</span>
+      <button type="button" class="chip" data-status="pub" aria-pressed="true"><span class="g pub" aria-hidden="true"></span>Published / Preprint</button><button type="button" class="chip" data-status="ongo" aria-pressed="true"><span class="g ongo" aria-hidden="true"></span>Ongoing</button>
+    </div>
+    <p class="sr-only" id="rf-live" aria-live="polite"></p>
+  </div>
+
+  <div class="rx">
+    <div class="rx-main">
   <table class="rm" role="table">
     <caption class="sr-only">Research by approach (rows) and domain (columns)</caption>
     <thead role="rowgroup">
@@ -71,26 +160,26 @@ intro: "I study how machines process speech, music, and multimodal signals and w
         <td class="c1" role="cell">
           <span class="cl" aria-hidden="true"><span class="dot"></span>Speech &amp; Audio Signal</span>
           <ul>
-            <li>Pneuma: Differentiable Physical Modeling of Vocal Apparatus</li>
-            <li>Out-of-Distribution Vocal Dataset via Physical Vocal Modeling</li>
-            <li><a href="/phoneme_conditional">Vocal Music under Phoneme-Conditional Analysis</a><span class="v">ISMIR 26</span></li>
-            <li><a href="/fingerprintpp/">Linguistic Fingerprints of Vocal Music</a></li>
-            <li>Conditional Foley Sound Synthesis with Limited Data<span class="v">DCASE 23</span></li>
-            <li>KLEC: A Korean Lip and EMG Corpus for Multimodal Silent Speech Synthesis</li>
-            <li>Solving Blind Non-linear Forward and Inverse Problem for Audio Applications</li>
+            <li><button type="button" class="it ongo" data-id="pneuma"><span class="sr-only">Ongoing: </span>Pneuma: Differentiable Physical Modeling of Vocal Apparatus</button></li>
+            <li><button type="button" class="it ongo" data-id="ood"><span class="sr-only">Ongoing: </span>Out-of-Distribution Vocal Dataset via Physical Vocal Modeling</button></li>
+            <li><button type="button" class="it pub" data-id="phoneme"><span class="sr-only">Published: </span>Vocal Music under Phoneme-Conditional Analysis<span class="v">ISMIR 26</span></button></li>
+            <li><button type="button" class="it ongo" data-id="fingerprints"><span class="sr-only">Ongoing: </span>Linguistic Fingerprints of Vocal Music</button></li>
+            <li><button type="button" class="it pub" data-id="foley"><span class="sr-only">Published: </span>Conditional Foley Sound Synthesis with Limited Data<span class="v">DCASE 23</span></button></li>
+            <li><button type="button" class="it ongo" data-id="klec"><span class="sr-only">Ongoing: </span>KLEC: A Korean Lip and EMG Corpus for Multimodal Silent Speech Synthesis</button></li>
+            <li><button type="button" class="it pub" data-id="blind"><span class="sr-only">Preprint: </span>Solving Blind Non-linear Forward and Inverse Problem for Audio Applications</button></li>
           </ul>
         </td>
         <td class="c2" role="cell">
           <span class="cl" aria-hidden="true"><span class="dot"></span>Perception &amp; Language</span>
           <ul>
-            <li>Emergent Vocal Communication</li>
-            <li>The Impact of Visual Information in Speech Perception for Individuals with Hearing Loss: A Mini Review<span class="v">Frontiers in Psychology 24</span></li>
+            <li><button type="button" class="it ongo" data-id="evc"><span class="sr-only">Ongoing: </span>Emergent Vocal Communication</button></li>
+            <li><button type="button" class="it pub" data-id="j1"><span class="sr-only">Published: </span>The Impact of Visual Information in Speech Perception for Individuals with Hearing Loss: A Mini Review<span class="v">Frontiers in Psychology 24</span></button></li>
           </ul>
         </td>
         <td class="c3" role="cell">
           <span class="cl" aria-hidden="true"><span class="dot"></span>Media &amp; Interaction</span>
           <ul>
-            <li><a href="/emosical">Emosical: An Emotion-Annotated Musical Theatre Dataset</a><span class="v">EMNLP Findings 24</span></li>
+            <li><button type="button" class="it pub" data-id="emosical"><span class="sr-only">Published: </span>Emosical: An Emotion-Annotated Musical Theatre Dataset<span class="v">EMNLP Findings 24</span></button></li>
           </ul>
         </td>
       </tr>
@@ -99,21 +188,21 @@ intro: "I study how machines process speech, music, and multimodal signals and w
         <td class="c1" role="cell">
           <span class="cl" aria-hidden="true"><span class="dot"></span>Speech &amp; Audio Signal</span>
           <ul>
-            <li>PAW: Production-Aware Watermark Attribution for Musical Stems</li>
+            <li><button type="button" class="it ongo" data-id="paw"><span class="sr-only">Ongoing: </span>PAW: Production-Aware Watermark Attribution for Musical Stems</button></li>
           </ul>
         </td>
         <td class="c2" role="cell">
           <span class="cl" aria-hidden="true"><span class="dot"></span>Perception &amp; Language</span>
           <ul>
-            <li><a href="/aib">Auditory Illusion Benchmark for Large Audio Language Models</a><span class="v">ICASSP 26</span></li>
-            <li>Multimodal Illusion Benchmark for Large Language Models</li>
-            <li>Six Linguistic Branches as Diagnostics of Emergent Protocol</li>
+            <li><button type="button" class="it pub" data-id="aib"><span class="sr-only">Published: </span>Auditory Illusion Benchmark for Large Audio Language Models<span class="v">ICASSP 26</span></button></li>
+            <li><button type="button" class="it ongo" data-id="mib"><span class="sr-only">Ongoing: </span>Multimodal Illusion Benchmark for Large Language Models</button></li>
+            <li><button type="button" class="it ongo" data-id="six"><span class="sr-only">Ongoing: </span>Six Linguistic Branches as Diagnostics of Emergent Protocol</button></li>
           </ul>
         </td>
         <td class="c3" role="cell">
           <span class="cl" aria-hidden="true"><span class="dot"></span>Media &amp; Interaction</span>
           <ul>
-            <li>The Condescension Trap in Language Models</li>
+            <li><button type="button" class="it ongo" data-id="condescension"><span class="sr-only">Ongoing: </span>The Condescension Trap in Language Models</button></li>
           </ul>
         </td>
       </tr>
@@ -122,28 +211,148 @@ intro: "I study how machines process speech, music, and multimodal signals and w
         <td class="c1" role="cell">
           <span class="cl" aria-hidden="true"><span class="dot"></span>Speech &amp; Audio Signal</span>
           <ul>
-            <li>Actionable Pronunciation Feedback via Disentangled Speech Representations</li>
-            <li>Clear Speech for Visually Impaired Individuals</li>
+            <li><button type="button" class="it ongo" data-id="actionable"><span class="sr-only">Ongoing: </span>Actionable Pronunciation Feedback via Disentangled Speech Representations</button></li>
+            <li><button type="button" class="it ongo" data-id="clear"><span class="sr-only">Ongoing: </span>Clear Speech for Visually Impaired Individuals</button></li>
           </ul>
         </td>
         <td class="c2" role="cell">
           <span class="cl" aria-hidden="true"><span class="dot"></span>Perception &amp; Language</span>
           <ul>
-            <li>Universal Braille-to-Text Translation</li>
-            <li>Towards Universal Document-to-Braille Translation</li>
-            <li><a href="/lipcoder">LipCoder: Voice-Enabled Coding Toolkit</a><span class="v">ASSETS 26</span></li>
+            <li><button type="button" class="it ongo" data-id="ubt"><span class="sr-only">Ongoing: </span>Universal Braille-to-Text Translation</button></li>
+            <li><button type="button" class="it ongo" data-id="d2b"><span class="sr-only">Ongoing: </span>Towards Universal Document-to-Braille Translation</button></li>
+            <li><button type="button" class="it pub" data-id="lipcoder"><span class="sr-only">Published: </span>LipCoder: Voice-Enabled Coding Toolkit<span class="v">ASSETS 26</span></button></li>
           </ul>
         </td>
         <td class="c3" role="cell">
           <span class="cl" aria-hidden="true"><span class="dot"></span>Media &amp; Interaction</span>
           <ul>
-            <li>Mudogen: Korean Variety Show-Style Video Subtitle Generation</li>
-            <li>Multimodal Spatio-Temporal Detection and Inpainting of Synthetic Overlays</li>
-            <li>Emotion and Context-Aware Video Moment Retrieval</li>
-            <li>Interactive Dramaturgy for Accessible Musical Theatre</li>
+            <li><button type="button" class="it ongo" data-id="mudogen"><span class="sr-only">Ongoing: </span>Mudogen: Korean Variety Show-Style Video Subtitle Generation</button></li>
+            <li><button type="button" class="it ongo" data-id="overlay"><span class="sr-only">Ongoing: </span>Multimodal Spatio-Temporal Detection and Inpainting of Synthetic Overlays</button></li>
+            <li><button type="button" class="it ongo" data-id="vmr"><span class="sr-only">Ongoing: </span>Emotion and Context-Aware Video Moment Retrieval</button></li>
+            <li><button type="button" class="it ongo" data-id="dramaturgy"><span class="sr-only">Ongoing: </span>Interactive Dramaturgy for Accessible Musical Theatre</button></li>
           </ul>
         </td>
       </tr>
     </tbody>
   </table>
+    </div>
+    <aside class="rx-side" aria-label="Details of the selected work">
+      <section class="ins" id="ins" aria-labelledby="ins-t" hidden></section>
+    </aside>
+  </div>
+  <p class="sr-only" id="ins-live" aria-live="polite"></p>
 </div>
+
+<script type="application/json" id="research-data">{"rows":{"m":"Modeling & Analysis","e":"Evaluation & Diagnostics","s":"Systems & Interfaces"},"cols":{"c1":"Speech & Audio Signal","c2":"Perception & Language","c3":"Media & Interaction"},"status":{"pub":"Published","pre":"Preprint","ongo":"Ongoing"},"first":"fingerprints","works":{"pneuma":{"row":"m","col":"c1","title":"Pneuma: Differentiable Physical Modeling of Vocal Apparatus","st":"ongo","year":2027,"venue":"","lens":["audio"],"desc":"A differentiable, GPU-batched simulator of the whole vocal apparatus, from lung pressure and vocal folds to the vocal and nasal tract, used to fit and edit voices by gradient-based analysis-by-synthesis.","links":[],"sample":null},"ood":{"row":"m","col":"c1","title":"Out-of-Distribution Vocal Dataset via Physical Vocal Modeling","st":"ongo","year":2027,"venue":"","lens":["audio"],"desc":null,"links":[],"sample":null},"phoneme":{"row":"m","col":"c1","title":"Vocal Music under Phoneme-Conditional Analysis","st":"pub","year":2026,"venue":"ISMIR","lens":["audio"],"desc":"Compares syllables built around a rare phoneme with matched syllables from the same song, so singer, melody and genre cancel out, to ask whether a language's singing sound traces to specific phonemes.","links":[["Paper","https://arxiv.org/abs/2608.30823"],["Code","https://github.com/gillosae/phoneme-conditional-singing-analysis"],["Demo","/phoneme_conditional"],["Poster","/assets/pdfs/phoneme_conditional_poster.pdf"],["Video","https://www.youtube.com/watch?v=IFFw7LRZ-Y8"]],"sample":null},"fingerprints":{"row":"m","col":"c1","title":"Linguistic Fingerprints of Vocal Music","st":"ongo","year":2027,"venue":"","lens":["audio"],"desc":"Asks how much of a culture's singing sound comes from the articulatory physics of its spoken phoneme inventory versus autonomous musical convention, testing three causal scales across many languages.","links":[["Demo","/fingerprintpp/"]],"sample":{"src":"/fingerprintpp/assets/average_songs/avg_eng_full.mp3","dur":6.53,"label":"Language-average song, English","peaks":[0.0,0.85,0.99,0.94,0.42,0.44,0.69,0.82,0.71,0.74,0.7,0.52,0.7,0.67,0.46,0.38,0.54,0.55,0.95,1.0,0.53,0.3,0.0,0.0,0.33,0.41,0.7,0.7,0.59,0.68,0.64,0.63,0.66,0.41,0.59,0.59,0.53,0.48,0.72,0.89,0.81,0.77,0.44,0.64,0.69,0.73,0.16,0.0]}},"foley":{"row":"m","col":"c1","title":"Conditional Foley Sound Synthesis with Limited Data","st":"pub","year":2023,"venue":"DCASE","lens":["audio"],"desc":"A conditional Foley sound synthesis system for limited training data, combining waveform augmentation with StyleGAN2-ADA's adaptive discriminator augmentation to curb discriminator overfitting.","links":[["Paper","https://dcase.community/documents/challenge2023/technical_reports/DCASE2023_Lee_115_t7.pdf"]],"sample":null},"klec":{"row":"m","col":"c1","title":"KLEC: A Korean Lip and EMG Corpus for Multimodal Silent Speech Synthesis","st":"ongo","year":2027,"venue":"","lens":["audio"],"desc":"A multimodal Korean dataset of synchronized EMG, lip video, audio and text, used to ask whether lip video can make up for fewer EMG electrodes in silent speech synthesis.","links":[],"sample":null},"blind":{"row":"m","col":"c1","title":"Solving Blind Non-linear Forward and Inverse Problem for Audio Applications","st":"pre","year":2025,"venue":"","lens":["audio"],"desc":null,"links":[["OpenReview","https://openreview.net/forum?id=mlPTNEIsgb"]],"sample":null},"evc":{"row":"m","col":"c2","title":"Emergent Vocal Communication","st":"ongo","year":2027,"venue":"","lens":["audio"],"desc":"Agents speak through a physically simulated vocal tract and hear through a cochlear model in a fully differentiable setup, and the work asks whether their emergent protocols become compositional and speech-like.","links":[],"sample":null},"j1":{"row":"m","col":"c2","title":"The Impact of Visual Information in Speech Perception for Individuals with Hearing Loss: A Mini Review","st":"pub","year":2024,"venue":"Frontiers in Psychology","lens":["access"],"desc":"A mini review of how visual information supports speech perception in people with hearing loss, and how age, stimulus type and hearing-loss factors shape that benefit.","links":[["Paper","https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2024.1399084/full"]],"sample":null},"emosical":{"row":"m","col":"c3","title":"Emosical: An Emotion-Annotated Musical Theatre Dataset","st":"pub","year":2024,"venue":"EMNLP Findings","lens":["media"],"desc":"A multimodal dataset of musical films pairing video, vocal audio, text and character identity with emotion tags that a language model infers from each character's background story and scene context.","links":[["Paper","https://aclanthology.org/2024.findings-emnlp.241/"],["Demo","/emosical"]],"sample":null},"paw":{"row":"e","col":"c1","title":"PAW: Production-Aware Watermark Attribution for Musical Stems","st":"ongo","year":null,"venue":"","lens":["media"],"desc":null,"links":[],"sample":null},"aib":{"row":"e","col":"c2","title":"Auditory Illusion Benchmark for Large Audio Language Models","st":"pub","year":2026,"venue":"ICASSP","lens":["audio"],"desc":"Turns classic auditory illusions into forced-choice trials that pair what is physically in a sound with what people hear, and asks whether large audio language models share human misperceptions.","links":[["Paper","https://arxiv.org/abs/2609.02277"],["Code","https://github.com/gillosae/aib"],["Demo","/aib"],["Poster","/assets/pdfs/aib_poster.pdf"]],"sample":null},"mib":{"row":"e","col":"c2","title":"Multimodal Illusion Benchmark for Large Language Models","st":"ongo","year":2027,"venue":"","lens":["audio"],"desc":"A benchmark for perceptual illusions in audio, static vision, video and audio-visual stimuli, probing multimodal models with procedurally generated stimuli, matched controls and psychometric sweeps.","links":[],"sample":null},"six":{"row":"e","col":"c2","title":"Six Linguistic Branches as Diagnostics of Emergent Protocol","st":"ongo","year":2027,"venue":"","lens":[],"desc":"Diagnostics drawn from six branches of linguistics, from phonetics to pragmatics, probe emergent vocal protocols using causal interventions on the signal, each scored against a matched non-linguistic control.","links":[],"sample":null},"condescension":{"row":"e","col":"c3","title":"The Condescension Trap in Language Models","st":"ongo","year":2027,"venue":"","lens":["access"],"desc":"Studies a failure mode in which a language model treats some users as less capable than their request indicates while seeming considerate, tested as a feedback loop using stated user age and compared with elderspeak.","links":[["OpenReview","https://openreview.net/forum?id=DEIMxlPhEG"]],"sample":null},"actionable":{"row":"s","col":"c1","title":"Actionable Pronunciation Feedback via Disentangled Speech Representations","st":"ongo","year":2027,"venue":"","lens":["audio"],"desc":"An analysis-synthesis framework that splits speech into pitch, accent, phonation and speaker identity, so a learner hears corrected pronunciation in their own voice and gets coaching text on how to produce it.","links":[],"sample":null},"clear":{"row":"s","col":"c1","title":"Clear Speech for Visually Impaired Individuals","st":"ongo","year":null,"venue":"","lens":["access"],"desc":null,"links":[],"sample":null},"ubt":{"row":"s","col":"c2","title":"Universal Braille-to-Text Translation","st":"ongo","year":2027,"venue":"","lens":["access"],"desc":"Infers the transcription code and reads braille back into text across many codes and languages, by fine-tuning an LLM on pairs from a deterministic text-to-braille transcriber and checking candidates by re-transcription.","links":[["OpenReview","https://openreview.net/forum?id=raHKHeKtLs"]],"sample":null},"d2b":{"row":"s","col":"c2","title":"Towards Universal Document-to-Braille Translation","st":"ongo","year":2027,"venue":"","lens":["access"],"desc":"An end-to-end framework that converts full document pages with graphics and tables into braille, jointly choosing tactile strategies for figures and allocating pages with vision-language models and a layout algorithm.","links":[],"sample":null},"lipcoder":{"row":"s","col":"c2","title":"LipCoder: Voice-Enabled Coding Toolkit","st":"pub","year":2026,"venue":"ASSETS Poster & Demo","lens":["access"],"desc":"A VSCode extension that moves the coding loop into sound, so blind and low-vision programmers navigate, edit and run code by speech with spoken summaries and earcons.","links":[["Paper","https://arxiv.org/abs/2608.30793"],["Demo","/lipcoder"]],"sample":null},"mudogen":{"row":"s","col":"c3","title":"Mudogen: Korean Variety Show-Style Video Subtitle Generation","st":"ongo","year":null,"venue":"","lens":["media"],"desc":null,"links":[],"sample":null},"overlay":{"row":"s","col":"c3","title":"Multimodal Spatio-Temporal Detection and Inpainting of Synthetic Overlays","st":"ongo","year":null,"venue":"","lens":["media"],"desc":"Detects audio and video synthetic overlays with separate detectors and removes them with a diffusion-based multimodal inpainting network guided by the detection masks.","links":[],"sample":null},"vmr":{"row":"s","col":"c3","title":"Emotion and Context-Aware Video Moment Retrieval","st":"ongo","year":null,"venue":"","lens":["media"],"desc":"Retrieves moments in long videos from composite queries that combine emotion, context and relation, using separate encoders for each and soft temporal boundaries.","links":[],"sample":null},"dramaturgy":{"row":"s","col":"c3","title":"Interactive Dramaturgy for Accessible Musical Theatre","st":"ongo","year":null,"venue":"","lens":["media","access"],"desc":null,"links":[],"sample":null}}}</script>
+<script>
+(function () {
+  var wrap = document.getElementById('research');
+  if (!wrap || !window.matchMedia || !wrap.closest) return;
+  var D = JSON.parse(document.getElementById('research-data').textContent), W = D.works;
+  var items = [].slice.call(wrap.querySelectorAll('.it')), byId = {};
+  items.forEach(function (b) { byId[b.dataset.id] = b; b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-controls', 'ins'); });
+  var ins = document.getElementById('ins'), side = wrap.querySelector('.rx-side');
+  var liveF = document.getElementById('rf-live'), liveI = document.getElementById('ins-live');
+  var wide = matchMedia('(min-width: 1240px)');
+  var lens = 'all', show = { pub: true, ongo: true }, sel = null, cur = null, raf = 0;
+  var PLAY = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1l7 4-7 4z"/></svg>';
+  var PAUSE = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1h2.2v8H2zM5.8 1H8v8H5.8z"/></svg>';
+  var ENT = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return ENT[c]; }); }
+  function fmt(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+
+  function filter(quiet) {
+    var n = 0;
+    items.forEach(function (b) {
+      var w = W[b.dataset.id];
+      var on = (lens === 'all' || w.lens.indexOf(lens) >= 0) && show[w.st === 'ongo' ? 'ongo' : 'pub'];
+      b.classList.toggle('dim', !on);
+      if (on) n++;
+    });
+    if (!quiet) liveF.textContent = 'Showing ' + n + ' of ' + items.length + ' works.';
+  }
+
+  function paint(c, f) { var n = c.r.length; c.r.forEach(function (r, i) { r.classList.toggle('on', (i + 0.5) / n <= f); }); }
+  function setBtn(c, on) { c.b.setAttribute('aria-pressed', on ? 'true' : 'false'); c.b.querySelector('.smp-i').innerHTML = on ? PAUSE : PLAY; }
+  function tick() { if (!cur) return; paint(cur, cur.a.currentTime / (cur.a.duration || cur.d)); if (!cur.a.paused) raf = requestAnimationFrame(tick); }
+  function stop() { if (cur) { cur.a.pause(); cancelAnimationFrame(raf); cur = null; } }
+  function start(c) {
+    var p = c.a.play();
+    setBtn(c, true); tick();
+    if (p && p.catch) p.catch(function () { setBtn(c, false); });
+  }
+  function play(btn) {
+    var box = btn.closest('.smp'), a = box.querySelector('audio');
+    if (cur && cur.a === a) {
+      if (a.paused) start(cur); else { a.pause(); setBtn(cur, false); }
+      return;
+    }
+    stop();
+    var c = cur = { a: a, b: btn, r: [].slice.call(box.querySelectorAll('rect')), d: +box.getAttribute('data-dur') };
+    a.onended = function () { setBtn(c, false); paint(c, 0); };
+    start(c);
+  }
+
+  function render(id) {
+    var w = W[id], h = '';
+    ins.className = 'ins ' + w.col;
+    h += '<button type="button" class="ins-x" aria-label="Close details">×</button>';
+    h += '<p class="ins-k"><span class="dot" aria-hidden="true"></span>' + esc(D.cols[w.col] + ' · ' + D.rows[w.row]) + '</p>';
+    h += '<h2 class="ins-t" id="ins-t">' + esc(w.title) + (w.year ? ' <span class="ins-y">(' + w.year + ')</span>' : '') + '</h2>';
+    h += '<p class="ins-m"><span class="g ' + (w.st === 'ongo' ? 'ongo' : 'pub') + '" aria-hidden="true"></span>' + esc(D.status[w.st] + (w.venue ? ' · ' + w.venue : '')) + '</p>';
+    if (w.desc || w.sample || w.links.length) h += '<div class="ins-sep" aria-hidden="true"></div>';
+    if (w.desc) h += '<p class="ins-d">' + esc(w.desc) + '</p>';
+    if (w.sample) {
+      var s = w.sample, n = s.peaks.length, bars = '';
+      s.peaks.forEach(function (p, i) { var hh = Math.max(2, p * 26); bars += '<rect x="' + (i * 3) + '" y="' + (15 - hh / 2).toFixed(1) + '" width="2" height="' + hh.toFixed(1) + '" rx="1"></rect>'; });
+      h += '<div class="smp" data-dur="' + s.dur + '"><button type="button" class="smp-b" aria-pressed="false"><span class="smp-i">' + PLAY + '</span><span>' + fmt(s.dur) + ' Sample</span><span class="sr-only">: ' + esc(s.label) + '</span></button>'
+        + '<svg class="smp-w" viewBox="0 0 ' + (n * 3 - 1) + ' 30" preserveAspectRatio="none" aria-hidden="true">' + bars + '</svg>'
+        + '<p class="smp-c">' + esc(s.label) + '</p><audio preload="none" src="' + esc(s.src) + '"></audio></div>';
+    }
+    if (w.links.length) h += '<p class="ins-l">' + w.links.map(function (l) { return '<a href="' + esc(l[1]) + '">' + esc(l[0]) + '<span class="sr-only">: ' + esc(w.title) + '</span></a>'; }).join('') + '</p>';
+    ins.innerHTML = h;
+  }
+
+  function place() {
+    if (wide.matches) { if (ins.parentNode !== side) side.appendChild(ins); }
+    else if (sel) { var li = byId[sel].parentNode; if (ins.parentNode !== li) li.appendChild(ins); }
+    ins.hidden = !sel;
+  }
+  function select(id, say) {
+    stop(); sel = id;
+    items.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.id === id ? 'true' : 'false'); });
+    if (id) render(id);
+    place();
+    if (id && say && wide.matches) liveI.textContent = 'Details: ' + W[id].title;
+  }
+
+  wrap.addEventListener('click', function (ev) {
+    var t = ev.target.closest('button');
+    if (!t || !wrap.contains(t)) return;
+    if (t.classList.contains('it')) {
+      if (!wide.matches && sel === t.dataset.id) select(null); else select(t.dataset.id, true);
+    } else if (t.hasAttribute('data-lens')) {
+      lens = t.getAttribute('data-lens');
+      [].forEach.call(wrap.querySelectorAll('[data-lens]'), function (c) { c.setAttribute('aria-pressed', c === t ? 'true' : 'false'); });
+      filter();
+    } else if (t.hasAttribute('data-status')) {
+      var k = t.getAttribute('data-status'); show[k] = !show[k];
+      t.setAttribute('aria-pressed', show[k] ? 'true' : 'false');
+      filter();
+    } else if (t.classList.contains('smp-b')) {
+      play(t);
+    } else if (t.classList.contains('ins-x')) {
+      var b = byId[sel]; select(null); if (b) b.focus();
+    }
+  });
+  wrap.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape' && sel && !wide.matches && ins.contains(document.activeElement)) { var b = byId[sel]; select(null); b.focus(); }
+  });
+  function onWide() { if (wide.matches && !sel) select(D.first); else place(); }
+  if (wide.addEventListener) wide.addEventListener('change', onWide); else wide.addListener(onWide);
+
+  wrap.classList.add('js');
+  filter(true);
+  if (wide.matches) select(D.first); else place();
+})();
+</script>
