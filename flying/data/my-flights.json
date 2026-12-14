@@ -56,7 +56,7 @@
     { "airline": "LX", "date": "2026-08-16", "time": "17:00", "from": "ZRH", "to": "LHR", "flightNumber": "LX0326", "seat": "30F", "boarding": "Group 5" },
     { "airline": "VS", "date": "2026-08-24", "time": "13:25", "from": "LHR", "to": "ICN", "flightNumber": "VS208", "aircraft": "B789", "terminal": "3", "boarding": "Group 9", "notes": "기체 이름: Pin Up Girl (G-VFAN)" },
     { "airline": "RF", "date": "2026-12-03", "time": "15:50", "from": "CJJ", "to": "NRT", "flightNumber": "RF324", "aircraft": "A320", "seat": "27E", "gate": "5B", "boarding": "Zone B", "notes": "같이 간 사람: ho" },
-    { "airline": "ZE", "date": "2026-12-06", "time": "18:45", "from": "NRT", "to": "ICN", "flightNumber": "ZE604", "notes": "같이 탄 사람: ho" }
+    { "airline": "ZE", "date": "2026-12-06", "time": "18:45", "from": "NRT", "to": "ICN", "flightNumber": "ZE604", "seat": "28F", "boarding": "Zone 1", "notes": "같이 탄 사람: ho" }
   ],
   "hiddenAirlines": [
   ],
