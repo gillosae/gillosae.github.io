@@ -12,6 +12,7 @@
     ctl.slider({ id: 'u', label: 'OHC가 밀어주는 정도 (1 = 조용, 0 = 큰 소리)', min: 0, max: 1, step: 0.01, value: 1, fmt: function (v) { return v.toFixed(2); }, on: function (v) { st.u = v; draw(); } });
     ctl.slider({ id: 'ch', label: '어느 칸', min: 1, max: 71, step: 1, value: st.ch, fmt: function (v) { return '채널 ' + v + ' (극점 ' + K.fmt.hzLong(D.poleFreqs[v - 1]) + ')'; }, on: function (v) { st.ch = Math.round(v); draw(); } });
     var stage = api.stage(W, H);
+    var sr = api.srNote();
 
     function draw() {
       var T = K.theme(), s = '', ch = st.ch - 1, k;
@@ -61,6 +62,7 @@
         s += K.text(bx, by, r[0], { size: 11 }) + K.text(bx + K.textW(r[0], 11) + 8, by, r[1], { size: 11.5, fill: T.ink, weight: 650, nums: true });
       });
       stage.setBase(s);
+      sr.textContent = '채널 ' + st.ch + ': ' + rows.map(function (r) { return r[0].replace(/_\{([^}]*)\}/g, '$1') + ' ' + r[1]; }).join(', ') + '.';
     }
     api.redraw = draw; draw();
   });

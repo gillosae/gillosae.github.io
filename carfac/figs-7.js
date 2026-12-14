@@ -15,6 +15,7 @@
     ctl.button({ id: 'reset', label: '처음부터', kind: 'ghost', on: function () { reset(); draw(); } });
     ctl.slider({ id: 'ch', label: '지켜볼 채널', min: 1, max: 71, step: 1, value: st.ch, fmt: function (v) { return v + ' (CF ' + K.fmt.hzLong(cf[v - 1]) + ')'; }, on: function (v) { st.ch = Math.round(v); reset(); draw(); } });
     var stage = api.stage(W, H);
+    var sr = api.srNote();
     var amp = LAB.amp(60), buf = new Float32Array(1);
 
     function reset() {
@@ -94,6 +95,7 @@
       });
       s += K.text(vx + vw, 596, '최근 240샘플 (약 11 ms)', { size: 10.5, anchor: 'end' });
       stage.setBase(s);
+      if (L) sr.textContent = '채널 ' + st.ch + ', ' + (st.t - 1) + '번째 샘플 (' + ((st.t - 1) / fs * 1000).toFixed(2) + ' ms): 반지름 r ' + L.r.toFixed(5) + ', 피드백 b ' + f4(L.b) + ', 나간 y ' + f4(L.y) + ', NAP ' + f4(L.nap) + ', AGC 누적 ' + (L.phase === 0 ? 8 : L.phase) + '/8' + (L.updated ? ', 이번 샘플에 b 갱신.' : '.');
     }
     api.redraw = draw;
     reset(); step(47); draw();          // open a little way in, so there is something to look at

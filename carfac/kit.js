@@ -557,6 +557,11 @@
     if (o.minWidth) this.el.style.minWidth = o.minWidth + 'px';
     this.baseEl = el('div', 'stage-layer');
     this.dynEl = el('div', 'stage-layer stage-dyn');
+    // Screen readers get one stable image node per figure (named by the figure's data-label);
+    // the SVGs inside are redrawn freely, often every animation frame, and stay hidden.
+    if (this.label) { this.baseEl.setAttribute('role', 'img'); this.baseEl.setAttribute('aria-label', this.label); }
+    else this.baseEl.setAttribute('aria-hidden', 'true');
+    this.dynEl.setAttribute('aria-hidden', 'true');
     this.el.appendChild(this.baseEl);
     this.el.appendChild(this.dynEl);
     var wrap = el('div', 'stage-scroll');
@@ -566,7 +571,7 @@
     this.figId = o.figId || '';
     KIT._stages.push(this);
   }
-  Stage.prototype.setBase = function (inner) { this.baseStr = inner; this.baseEl.innerHTML = KIT.svgWrap(this.w, this.h, inner, this.label); };
+  Stage.prototype.setBase = function (inner) { this.baseStr = inner; this.baseEl.innerHTML = KIT.svgWrap(this.w, this.h, inner, ''); };
   Stage.prototype.setDyn = function (inner) { this.dynStr = inner; this.dynEl.innerHTML = KIT.svgWrap(this.w, this.h, inner, ''); };
   Stage.prototype.toSVG = function () { return KIT.svgWrap(this.w, this.h, this.baseStr + this.dynStr, '', true); };
   // fn({x, y, inside, type}) in viewBox units.
@@ -596,19 +601,24 @@
     var name = el('span', 'ctl-name', o.label), out = el('span', 'ctl-val');
     var input = el('input');
     input.type = 'range'; input.id = id;
+    // Name = the visible label only (the value is spoken through aria-valuetext, so the name stays put).
+    name.id = id + '-name';
+    input.setAttribute('aria-labelledby', name.id);
     var steps = 1000;
     if (o.log) { input.min = 0; input.max = steps; input.step = 1; }
     else { input.min = o.min; input.max = o.max; input.step = o.step || 'any'; }
     var fmt = o.fmt || String;
     function toRaw(v) { return o.log ? Math.round(steps * Math.log(v / o.min) / Math.log(o.max / o.min)) : v; }
     function fromRaw(r) { return o.log ? o.min * Math.pow(o.max / o.min, r / steps) : +r; }
+    // Log sliders run 0…1000 internally; screen readers should hear the same text as the readout.
+    function show(v) { var t = fmt(v); out.textContent = t; input.setAttribute('aria-valuetext', t); }
     var h = {
       el: wrap, input: input, value: o.value, kind: 'slider', id: o.id, opts: o,
-      set: function (v, silent) { h.value = v; input.value = toRaw(v); out.textContent = fmt(v); if (!silent && o.on) o.on(v); }
+      set: function (v, silent) { h.value = v; input.value = toRaw(v); show(v); if (!silent && o.on) o.on(v); }
     };
     input.value = toRaw(o.value);
-    out.textContent = fmt(o.value);
-    input.addEventListener('input', function () { h.value = fromRaw(input.value); out.textContent = fmt(h.value); if (o.on) o.on(h.value); });
+    show(o.value);
+    input.addEventListener('input', function () { h.value = fromRaw(input.value); show(h.value); if (o.on) o.on(h.value); });
     var top = el('span', 'ctl-top');
     top.appendChild(name); top.appendChild(out);
     wrap.appendChild(top); wrap.appendChild(input);
@@ -676,6 +686,70 @@
   };
   KIT.Controls = Controls;
 
+  /* ---- screen-reader announcements ---- */
+
+  // One polite live region for the page; created at boot so it exists before anything is said.
+  var liveEl = null, liveTimer = 0;
+  function liveRegion() {
+    if (!liveEl && doc.body) {
+      liveEl = el('div', 'sr-only');
+      liveEl.setAttribute('aria-live', 'polite');
+      liveEl.setAttribute('aria-atomic', 'true');
+      doc.body.appendChild(liveEl);
+    }
+    return liveEl;
+  }
+  KIT.announce = function (text) {
+    var r = liveRegion();
+    if (!r || !text) return;
+    r.textContent = '';
+    root.clearTimeout(liveTimer);
+    liveTimer = root.setTimeout(function () { r.textContent = text; }, 60);
+  };
+
+  // After the reader changes a figure's control, say the figure's note (and its screen-reader
+  // twin) once the words have stopped changing: not on every slider step or animation frame,
+  // and never for changes the reader did not cause.
+  function watchNotes(api) {
+    var host = api.host, armed = false, base = '', seen = '', last = 0, first = 0, timer = 0;
+    function nodes() { return host.querySelectorAll('.fig-note, .fig-sr'); }
+    if (!nodes().length || !root.MutationObserver) return;
+    function words() {
+      var out = [];
+      Array.prototype.forEach.call(nodes(), function (nd) { var t = nd.textContent.replace(/\s+/g, ' ').trim(); if (t) out.push(t); });
+      return out.join(' ');
+    }
+    function speak() {
+      timer = 0;
+      if (!armed) return;
+      armed = false;
+      var t = words();
+      if (t && t !== base) KIT.announce(t);
+    }
+    function arm(ev) {
+      if (!ev.target || !ev.target.closest || !ev.target.closest('.controls')) return;
+      var now = Date.now();
+      if (!armed || now - last > 8000) { base = seen = words(); first = 0; }
+      armed = true; last = now;
+    }
+    host.addEventListener('input', arm, true);
+    host.addEventListener('change', arm, true);
+    host.addEventListener('click', arm, true);
+    var mo = new root.MutationObserver(function () {
+      if (!armed) return;
+      var now = Date.now();
+      if (now - last > 8000) { armed = false; return; }
+      var t = words();
+      if (t === seen) return;        // same words written again (animation frames do this)
+      seen = t; last = now;
+      root.clearTimeout(timer);
+      if (/계산 중/.test(t)) { first = 0; return; }   // still computing: wait for the result
+      if (!first) first = now;
+      timer = root.setTimeout(speak, now - first > 2500 ? 0 : 900);
+    });
+    Array.prototype.forEach.call(nodes(), function (nd) { mo.observe(nd, { childList: true, characterData: true, subtree: true }); });
+  }
+
   /* ---- figure registry ---- */
 
   KIT.figs = {};
@@ -695,6 +769,8 @@
       controls: function () { var c = new Controls(host, id); KIT._controls.push(c); return c; },
       stage: function (w, h, o) { o = o || {}; o.figId = id; if (!o.label) o.label = host.getAttribute('data-label') || ''; return new Stage(host, w, h, o); },
       note: function (cls) { var n = el('p', 'fig-note' + (cls ? ' ' + cls : '')); host.appendChild(n); return n; },
+      // Screen-reader-only twin of numbers that the figure shows only inside the SVG.
+      srNote: function () { var n = el('p', 'fig-sr sr-only'); host.appendChild(n); return n; },
       div: function (cls) { var n = el('div', cls); host.appendChild(n); return n; },
       // fn(dt, t): called every animation frame while the figure is on screen and playing.
       loop: function (fn2, o) {
@@ -719,7 +795,7 @@
       },
       // Table-view twin for a chart: fn() → {head:[…], rows:[[…]…]}
       table: function (ctl, fn2) {
-        var box = el('div', 'fig-table'); box.hidden = true;
+        var box = el('div', 'fig-table'); box.hidden = true; box.id = id + '-tableview';
         host.appendChild(box);
         function fill() {
           var t = fn2(), tb = el('table'), tr = el('tr'), i, j;
@@ -731,14 +807,19 @@
           while (box.firstChild) box.removeChild(box.firstChild);
           box.appendChild(tb);
         }
-        var h = ctl.button({ id: 'table', label: '표로 보기', kind: 'ghost', on: function () { box.hidden = !box.hidden; h.setLabel(box.hidden ? '표로 보기' : '표 닫기'); if (!box.hidden) fill(); } });
+        var h = ctl.button({ id: 'table', label: '표로 보기', kind: 'ghost', on: function () { box.hidden = !box.hidden; h.setLabel(box.hidden ? '표로 보기' : '표 닫기'); h.el.setAttribute('aria-expanded', String(!box.hidden)); if (!box.hidden) fill(); } });
+        h.el.setAttribute('aria-expanded', 'false');
+        h.el.setAttribute('aria-controls', box.id);
         return { refresh: function () { if (!box.hidden) fill(); }, fill: fill, box: box };
       }
     };
+    // The stand-in image name set at boot (see below) gives way to the figure's own image and controls.
+    if (host.getAttribute('role') === 'img') { host.removeAttribute('role'); host.removeAttribute('aria-label'); }
     host.classList.add('fig-on');
     try {
       fn(api);
       KIT.mounted[id] = api;
+      try { watchNotes(api); } catch (e2) { if (root.console) root.console.error(e2); }
     } catch (e) {
       var msg = el('p', 'fig-error', '이 그림을 그리는 중 오류가 났습니다: ' + (e && e.message ? e.message : e));
       host.appendChild(msg);
@@ -760,6 +841,7 @@
   };
 
   KIT.boot = function () {
+    liveRegion();
     var mq = root.matchMedia ? root.matchMedia('(prefers-color-scheme: dark)') : null;
     KIT.setMode(mq && mq.matches ? 'dark' : 'light');
     if (mq) {
@@ -767,6 +849,11 @@
       if (mq.addEventListener) mq.addEventListener('change', onChange); else if (mq.addListener) mq.addListener(onChange);
     }
     var hosts = Array.prototype.slice.call(doc.querySelectorAll('[data-fig]'));
+    // Until a figure is drawn (they mount lazily near the viewport), screen readers still get its description.
+    hosts.forEach(function (h) {
+      var lab = h.getAttribute('data-label');
+      if (lab && !KIT.mounted[h.getAttribute('data-fig')]) { h.setAttribute('role', 'img'); h.setAttribute('aria-label', lab); }
+    });
     if (root.IntersectionObserver) {
       var near = new root.IntersectionObserver(function (entries) {
         entries.forEach(function (en) { if (en.isIntersecting) { KIT.mount(en.target); near.unobserve(en.target); } });

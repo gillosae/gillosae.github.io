@@ -17,6 +17,7 @@
     ctl.seg({ id: 'u', label: '소리 크기 (= OHC가 밀어주는 정도)', value: 1, options: [[1, '아주 작게'], [0.5, '중간'], [0, '아주 크게']], on: function (v) { st.u = v; compute(); draw(); } });
     ctl.play(function () { return loop; });
     stage = api.stage(W, H);
+    var sr = api.srNote();
 
     function compute() {
       var R = C.cascadeResponse(D, st.u, [st.f]), mx = -1e9;
@@ -65,6 +66,8 @@
       var pdb = Math.round(peakDb) || 0, pTxt = (pdb >= 0 ? '+' : '−') + Math.abs(pdb) + ' dB';
       var head = '입력 ' + K.fmt.hzLong(st.f) + ' 순음  ·  봉우리 이득 ' + pTxt;
       s += K.text(P.px0, 18, head, { size: 12.5, fill: T.ink, weight: 650, nums: true });
+      var say = head + ' · ' + txt;
+      if (sr.textContent !== say) sr.textContent = say;
       var cx = [], cd = [];
       for (ch = 0; ch < n; ch++) { cx.push(ch + 1); cd.push(Math.max(db[ch], -200)); }
       s += P2.hline(0, { color: T.ink3 });
