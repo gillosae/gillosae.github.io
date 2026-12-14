@@ -238,6 +238,17 @@
   .mcap .cp i { flex: 1; height: 3px; border-radius: 99px; background: var(--line); overflow: hidden; }
   .mcap .cp b { display: block; width: 100%; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); }
   @media (max-width: 600px) { .mcap { left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; padding: 9px 12px 10px; } .mcap .cy { font-size: 1.6rem; } }
+  .mapbox .rt.gl { stroke: var(--ink2); }
+  .mapbox .tr.gl { stroke: var(--ink2); }
+  .mapbox .gm { fill: var(--ink); stroke: var(--bg); }
+  .ms i.gk { margin-top: 3px; font-weight: 500; color: var(--ink2); }
+  .map-leg .gln { display: inline-block; width: 18px; height: 0; border-top: 2px dotted var(--ink2); }
+  .tl .gleg { position: relative; padding: 2px 0 2px 2px; font-size: .72rem; line-height: 1.5; color: var(--ink2); }
+  .tl .gleg::before { content: ''; position: absolute; left: -22px; width: 2px; top: -12px; bottom: -12px; background: repeating-linear-gradient(to bottom, var(--ink3) 0 2px, var(--bg) 2px 6px); }
+  .tl .gleg .gh { font-weight: 700; color: var(--ink2); letter-spacing: -.01em; }
+  .tl .gleg .gr i { font-style: normal; }
+  .tl .gleg .lk { font-family: 'Inter', sans-serif; font-weight: 700; font-size: .72rem; color: var(--ink2); }
+  @media (max-width: 600px) { .tl .gleg::before { left: -18px; } }
   .tip { position: absolute; z-index: 2; pointer-events: none; display: flex; align-items: center; gap: 9px; padding: 8px 12px 8px 10px; border-radius: 12px;
          background: var(--bg); color: var(--ink); border: 1px solid var(--line); font-size: .72rem; line-height: 1.4; white-space: nowrap; box-shadow: var(--shadow);
          opacity: 0; transition: opacity .12s; }
@@ -714,6 +725,22 @@
     return segs;
   }
   function num(n){ return Math.round(n).toLocaleString('en-US'); }
+  // presumed overland legs: consecutive flights where the next one starts somewhere other than where the last one landed,
+  // outside Korea (home), and less than 2,500 km apart
+  function chrono(list){
+    var all0 = mine.flights || [], key = function(f){ return (f.date||'') + ' ' + (f.time||''); };
+    return list.slice().sort(function(x, y){ return key(x).localeCompare(key(y)) || all0.indexOf(x) - all0.indexOf(y); });
+  }
+  function groundLeg(fa, fb){
+    if (!fa || !fb || !fa.to || !fb.from || fa.to === fb.from) return null;
+    var a = apBy[fa.to], b = apBy[fb.from];
+    if (!a || !b || a.lat == null || b.lat == null || a.country === 'South Korea' || b.country === 'South Korea') return null;
+    var km = hav(a, b);
+    return km < 2500 ? { from:fa.to, to:fb.from, a:a, b:b, km:km, after:fa } : null;
+  }
+  function groundLegs(list){
+    var out = []; for (var i = 0; i < list.length - 1; i++){ var g = groundLeg(list[i], list[i+1]); if (g) out.push(g); } return out;
+  }
   function apStats(){
     var fl = (mine.flights||[]).filter(function(f){ var a = apBy[f.from], b = apBy[f.to]; return a && b && a.lat != null && b.lat != null; });
     var tot = 0, best = null;
@@ -780,7 +807,7 @@
       D.el.querySelector('.v').setAttribute('stroke-width', (2 * s).toFixed(2));
       D.el.querySelector('.h').setAttribute('r', (Math.max(rp + 3, 12) * s).toFixed(2));
     });
-    MI.routes.forEach(function(R){ R.el.setAttribute('stroke-width', (R.w * s).toFixed(2)); });
+    MI.routes.forEach(function(R){ R.el.setAttribute('stroke-width', (R.w * s).toFixed(2)); if (R.gl) R.el.setAttribute('stroke-dasharray', '0 ' + (5.5 * s).toFixed(2)); });
     if (PL.trail) PL.trail.forEach(function(T){ T.st = ''; });
     MI.labs.forEach(function(t){ t.setAttribute('font-size', ((small ? 10 : 11) * s).toFixed(2)); t.setAttribute('stroke-width', (3 * s).toFixed(2)); });
     layout();
@@ -835,7 +862,7 @@
 
   function buildMap(){
     var box = document.getElementById('ap-map'), vb = LAND.vb, NS = 'http://www.w3.org/2000/svg';
-    var st = apStats(), vis = {};
+    var st = apStats(), vis = {}, legs = groundLegs(chrono((mine.flights||[]).filter(function(f){ return f.from && f.to; }))), gkm = legs.reduce(function(t, g){ return t + g.km; }, 0);
     apList.forEach(function(x){ var n = ATLAS.hasOwnProperty(x.m.country) ? ATLAS[x.m.country] : x.m.country; if (n) vis[n] = 1; });
     var pairs = {};
     (mine.flights||[]).forEach(function(f){
@@ -845,7 +872,7 @@
     var sub = st.best ? (e(st.best.f.from) + ' → ' + e(st.best.f.to)) : '-';
     var BTN = '<button class="chip" data-rg="';
     box.innerHTML =
-      '<div class="mstats"><div class="ms"><span>총 비행 거리</span><b class="n">약 ' + num(st.tot) + ' km</b><i>지구 ' + (st.tot / (2*Math.PI*6371)).toFixed(1) + '바퀴</i></div>' +
+      '<div class="mstats"><div class="ms"><span>총 비행 거리</span><b class="n">약 ' + num(st.tot) + ' km</b><i>지구 ' + (st.tot / (2*Math.PI*6371)).toFixed(1) + '바퀴</i>' + (legs.length ? '<i class="gk">육로 약 ' + num(gkm) + ' km</i>' : '') + '</div>' +
       '<div class="ms"><span>가장 긴 비행</span><b class="n">' + sub + '</b><i class="n">' + (st.best ? num(st.best.k) + ' km' : '') + '</i></div></div>' +
       '<div class="mapfs" id="mapfs" role="group" aria-label="가본 공항 지도 영역"><div class="mplay"><button class="chip go" id="pl-btn" aria-label="여정 재생 시작">▶ 시작</button><button class="zb" id="pl-stop" aria-label="재생 중지하고 처음으로" hidden>⏹</button>' +
       '<button class="chip" id="pl-sp" aria-label="1× 재생 속도, 누르면 바뀌어요">1×</button></div>' +
@@ -859,21 +886,27 @@
       '<g id="ap-scene"><path class="sea" d="' + LAND.outline + '"/><path class="grat" clip-path="url(#ap-clip)" d="' + LAND.grat + '"/><g class="cty" clip-path="url(#ap-clip)">' +
       LAND.c.map(function(c){ return '<path' + (vis[c[0]] ? ' class="vis"' : '') + ' d="' + c[1] + '"/>'; }).join('') + '</g></g>' +
       '<g id="ap-routes" aria-hidden="true"></g><g id="ap-trail" class="trail" aria-hidden="true" style="display:none"></g><g id="ap-dots"></g><g id="ap-labs" aria-hidden="true"></g>' +
-      '<g id="ap-plane" aria-hidden="true" style="display:none"><path class="pln" transform="rotate(90 12 12)" d="' + PLANE_D + '"/></g></svg>' +
+      '<g id="ap-plane" aria-hidden="true" style="display:none"><path class="pln" transform="rotate(90 12 12)" d="' + PLANE_D + '"/></g><circle id="ap-gmark" class="gm" r="5" style="display:none"/></svg>' +
       '<div class="mcap" id="ap-cap" hidden><div class="mcap-in" id="cap-info" aria-hidden="true"></div>' +
       '<div class="mcap-end" id="cap-end" hidden><b id="cap-endt"></b><button class="chip" id="pl-again">다시 보기</button></div>' +
       '<div class="cp" aria-hidden="true"><span class="n" id="cap-n"></span><i><b id="cap-bar"></b></i></div></div>' +
       '<div class="tip" id="ap-tip" aria-hidden="true"></div><div class="maphint" id="ap-hint" aria-hidden="true">두 손가락으로 지도를 움직여요</div></div></div>' +
       '<div class="map-leg"><span class="lg"><i class="d d1"></i><i class="d d2"></i><i class="d d3"></i>방문 횟수</span><span class="lg"><i class="swc"></i>가본 나라</span>' +
-      '<span class="lg"><i class="ln"></i>비행 경로 (굵을수록 자주)</span></div>' +
+      '<span class="lg"><i class="ln"></i>비행 경로 (굵을수록 자주)</span>' + (legs.length ? '<span class="lg"><i class="gln"></i>육로 이동</span>' : '') + '</div>' +
       '<p class="sr-only" id="map-help">지도 위에서 더하기와 빼기 키로 확대와 축소, 방향키로 이동할 수 있어요. 공항 점에서 Enter를 누르면 비행 기록이 열려요. 같은 내용이 목록에도 있어요.</p>';
     var svg = document.getElementById('ap-svg'), scene = document.getElementById('ap-scene');
     var gR = document.getElementById('ap-routes'), gD = document.getElementById('ap-dots'), gL = document.getElementById('ap-labs');
     MI = { svg:svg, scene:scene, routes:[], dots:[], labs:[], zin:document.getElementById('z-in'), zout:document.getElementById('z-out'),
-      plane:document.getElementById('ap-plane'), trail:document.getElementById('ap-trail'),
+      plane:document.getElementById('ap-plane'), gmark:document.getElementById('ap-gmark'), trail:document.getElementById('ap-trail'),
       cap:{ root:document.getElementById('ap-cap'), info:document.getElementById('cap-info'), end:document.getElementById('cap-end'), endText:document.getElementById('cap-endt'), n:document.getElementById('cap-n'), bar:document.getElementById('cap-bar') } };
     plBindUI(box); fsBind();
     var mk = function(tag, at){ var el = document.createElementNS(NS, tag); for (var k in at) el.setAttribute(k, at[k]); return el; };
+    var seenG = {};
+    legs.forEach(function(g){
+      var k = [g.from, g.to].sort().join('-'); if (seenG[k]) return; seenG[k] = 1;
+      var el = mk('path', { 'class':'rt gl', 'stroke-opacity':'.85' });
+      gR.appendChild(el); MI.routes.push({ el:el, segs:arc(g.a, g.b), w:2.2, gl:true });
+    });
     Object.keys(pairs).sort(function(a,b){ return pairs[a]-pairs[b]; }).forEach(function(k, i){
       var p = k.split('-'), a = apBy[p[0]], b = apBy[p[1]];
       if (!a || !b || a.lat == null || b.lat == null) return;
@@ -893,7 +926,7 @@
     // draw-in the first time the arcs are seen
     MI.draw = function(){
       if (reduce) return;
-      MI.routes.forEach(function(R){ R.el.classList.add('draw'); R.el.addEventListener('animationend', function(){ R.el.classList.remove('draw'); }, { once:true }); });
+      MI.routes.forEach(function(R){ if (R.gl) return; R.el.classList.add('draw'); R.el.addEventListener('animationend', function(){ R.el.classList.remove('draw'); }, { once:true }); });
     };
     var tip = document.getElementById('ap-tip'), mb = document.getElementById('mapbox'), hint = document.getElementById('ap-hint'), hintT = 0;
     function showHint(){ if (hint.classList.contains('on')) return; hint.classList.add('on'); clearTimeout(hintT); hintT = setTimeout(function(){ hint.classList.remove('on'); }, 1500); }
@@ -997,23 +1030,29 @@
   // ---- playback: a plane flies the flights one after another, oldest first
   var PL = { active:false, run:false, ended:false, i:0, p:0, phase:'cam', el:0, speed:1, fl:null, trail:null, cam:null, raf:0, last:0, vk:'', after:'fly' };
   var PLANE_D = 'M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z';
+  function plEntry(f, a, b, extra){
+    var segs = arc(a, b), P = [], cum = [], tot = 0, bb = [1e9, 1e9, -1e9, -1e9];
+    segs.forEach(function(sg){ sg.forEach(function(q, j){
+      if (P.length){ var l = P[P.length-1]; if (j) tot += Math.hypot(q[0]-l[0], q[1]-l[1]); }
+      P.push(q); cum.push(tot);
+      bb = [Math.min(bb[0], q[0]), Math.min(bb[1], q[1]), Math.max(bb[2], q[0]), Math.max(bb[3], q[1])];
+    }); });
+    var F = { f:f, a:a, b:b, segs:segs, P:P, cum:cum, tot:tot || 1, bb:bb, km:hav(a, b) };
+    for (var k in extra) F[k] = extra[k];
+    return F;
+  }
   function plBuild(){
     if (PL.fl) return;
-    var all0 = mine.flights || [], key = function(f){ return (f.date||'') + ' ' + (f.time||''); };
-    PL.fl = all0.filter(function(f){ var a = apBy[f.from], b = apBy[f.to]; return f.from !== f.to && a && b && a.lat != null && b.lat != null; })
-      .sort(function(x, y){ return key(x).localeCompare(key(y)) || all0.indexOf(x) - all0.indexOf(y); })
-      .map(function(f){
-        var a = apBy[f.from], b = apBy[f.to], segs = arc(a, b), P = [], brk = [], cum = [], tot = 0, bb = [1e9, 1e9, -1e9, -1e9];
-        segs.forEach(function(sg){ sg.forEach(function(q, j){
-          if (P.length){ var l = P[P.length-1]; if (j) tot += Math.hypot(q[0]-l[0], q[1]-l[1]); }
-          P.push(q); brk.push(j === 0); cum.push(tot);
-          bb = [Math.min(bb[0], q[0]), Math.min(bb[1], q[1]), Math.max(bb[2], q[0]), Math.max(bb[3], q[1])];
-        }); });
-        return { f:f, a:a, b:b, segs:segs, P:P, cum:cum, tot:tot || 1, bb:bb, km:hav(a, b) };
-      });
-    var g = document.getElementById('ap-trail'), NS = 'http://www.w3.org/2000/svg';
+    var fl = chrono((mine.flights || []).filter(function(f){ var a = apBy[f.from], b = apBy[f.to]; return f.from !== f.to && a && b && a.lat != null && b.lat != null; }));
+    PL.fl = []; PL.nF = fl.length;
+    fl.forEach(function(f, k){
+      PL.fl.push(plEntry(f, apBy[f.from], apBy[f.to], { num:k + 1 }));
+      var g = groundLeg(f, fl[k + 1]);
+      if (g) PL.fl.push(plEntry(f, g.a, g.b, { g:true, from:g.from, to:g.to, num:k + 1 }));
+    });
+    var gT = document.getElementById('ap-trail'), NS = 'http://www.w3.org/2000/svg';
     PL.trail = PL.fl.map(function(F){
-      var el = document.createElementNS(NS, 'path'); el.setAttribute('class', 'tr'); el.setAttribute('pathLength', 1); el.style.display = 'none'; g.appendChild(el);
+      var el = document.createElementNS(NS, 'path'); el.setAttribute('class', F.g ? 'tr gl' : 'tr'); if (!F.g) el.setAttribute('pathLength', 1); el.style.display = 'none'; gT.appendChild(el);
       return { el:el, segs:F.segs, dirty:true, st:'' };
     });
   }
@@ -1035,7 +1074,21 @@
     for (var j = 0; j < PL.trail.length; j++){
       var T = PL.trail[j];
       if (j > last){ if (T.st !== 'off'){ T.el.style.display = 'none'; T.st = 'off'; } continue; }
-      var cur = j === last && !PL.ended, st = cur ? 'cur' : 'done';
+      var cur = j === last && !PL.ended, st = cur ? 'cur' : 'done', GF = PL.fl[j];
+      if (GF.g){
+        if (T.st !== st){
+          T.st = st; T.el.style.display = ''; T.dirty = true;
+          T.el.setAttribute('stroke-width', ((cur ? 2.6 : 2.2) * s).toFixed(2)); T.el.setAttribute('stroke-opacity', cur ? '.95' : '.7');
+          T.el.setAttribute('stroke-dasharray', '0 ' + (5.5 * s).toFixed(2));
+        }
+        if (cur){
+          var fr = (PL.phase === 'step' || reduce) ? 1 : PL.p, Lg = fr * GF.tot, pts = [], gi = 0;
+          for (; gi < GF.P.length && GF.cum[gi] <= Lg; gi++) pts.push(GF.P[gi]);
+          pts.push(plPos(GF, Lg));
+          T.el.setAttribute('d', plD([pts], sx, sy));
+        } else if (changed || T.dirty){ T.el.setAttribute('d', plD(T.segs, sx, sy)); T.dirty = false; }
+        continue;
+      }
       if (T.st !== st){
         T.st = st; T.el.style.display = ''; T.dirty = true;
         T.el.setAttribute('stroke-width', ((cur ? 2.6 : 1.5) * s).toFixed(2)); T.el.setAttribute('stroke-opacity', cur ? '.95' : '.4');
@@ -1044,8 +1097,15 @@
       if (changed || T.dirty){ T.el.setAttribute('d', plD(T.segs, sx, sy)); T.dirty = false; }
       if (cur) T.el.style.strokeDasharray = (PL.phase === 'step' || reduce ? 1 : PL.p) + ' 2';
     }
-    var pl = MI.plane, F = PL.fl[PL.i];
-    if (!PL.active || PL.ended || reduce || !F){ pl.style.display = 'none'; return; }
+    var pl = MI.plane, F = PL.fl[PL.i], gm = MI.gmark;
+    if (!PL.active || PL.ended || reduce || !F){ pl.style.display = 'none'; gm.style.display = 'none'; return; }
+    if (F.g){
+      var qg = plPos(F, PL.p * F.tot);
+      pl.style.display = 'none'; gm.style.display = '';
+      gm.setAttribute('cx', sx(qg[0]).toFixed(1)); gm.setAttribute('cy', sy(qg[1]).toFixed(1)); gm.setAttribute('r', ((PHONE ? 4.5 : 5.5) * s).toFixed(2)); gm.setAttribute('stroke-width', (2 * s).toFixed(2));
+      return;
+    }
+    gm.style.display = 'none';
     var L = PL.p * F.tot, d = Math.max(F.tot * .015, .6), A = plPos(F, L - d), B = plPos(F, L + d), q = plPos(F, L);
     if (Math.abs(A[0]-B[0]) + Math.abs(A[1]-B[1]) < 1e-6){ A = F.P[0]; B = F.P[F.P.length-1]; }
     var ang = Math.atan2(B[1]-A[1], B[0]-A[0]) * 180 / Math.PI, k = (PHONE ? 22 : 26) / 24 * s;
@@ -1065,17 +1125,28 @@
   function plDate(d){ var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d || ''); return m ? [+m[1], +m[2], +m[3]] : null; }
   function plCaption(){
     var F = PL.fl[PL.i], f = F.f, a = air.filter(function(x){ return x.id === f.airline; })[0], dd = plDate(f.date), cap = MI.cap;
+    if (F.g){
+      var ga = apBy[F.from], gb = apBy[F.to];
+      cap.info.innerHTML = '<div class="cy n">' + (dd ? dd[0] : '') + '</div><div class="cb"><div class="cd">육로 이동</div><div class="cr"><b class="n">' + e(F.from) + ' → ' + e(F.to) +
+        '</b></div><div class="cc">' + e((ga.city || '') + ' → ' + (gb.city || '')) + ' · 약 ' + num(F.km) + ' km</div></div>';
+      cap.n.textContent = F.num + ' / ' + PL.nF;
+      say('육로로 이동, ' + (ga.city || F.from) + '에서 ' + (gb.city || F.to) + '까지, 약 ' + num(F.km) + ' 킬로미터');
+      return;
+    }
     var ac = apBy[f.from], bc = apBy[f.to], al = f.airline
       ? (a ? tile(a, false).replace('class="tile"', 'class="tile sm"') : '') + '<span>' + e(a ? a.name : f.airline) + (f.flightNumber ? ' · ' + e(f.flightNumber) : '') + '</span>'
       : (f.flightNumber ? '<span>' + e(f.flightNumber) + '</span>' : '');
     cap.info.innerHTML = '<div class="cy n">' + (dd ? dd[0] : '') + '</div><div class="cb"><div class="cd n">' + e(f.date || '') + (f.time ? ' · ' + e(f.time) : '') +
       '</div><div class="cr"><b class="n">' + e(f.from) + ' → ' + e(f.to) + '</b></div><div class="cc">' + e((ac.city || '') + ' → ' + (bc.city || '')) + '</div>' +
       (al ? '<div class="ca">' + al + '</div>' : '') + '</div>';
-    cap.n.textContent = (PL.i + 1) + ' / ' + PL.fl.length;
+    cap.n.textContent = F.num + ' / ' + PL.nF;
     var s2 = dd ? dd[0] + '년 ' + dd[1] + '월 ' + dd[2] + '일, ' : '';
     say(s2 + (ac.city || f.from) + '에서 ' + (bc.city || f.to) + '까지' + (a || f.airline ? ', ' + (a ? a.name : f.airline) + (f.flightNumber ? ' ' + f.flightNumber : '') : (f.flightNumber ? ', ' + f.flightNumber : '')));
   }
-  function plBar(){ MI.cap.bar.style.transform = 'scaleX(' + Math.min(1, (PL.i + (PL.phase === 'land' || PL.ended ? 1 : PL.p)) / PL.fl.length).toFixed(4) + ')'; }
+  function plBar(){
+    var F = PL.fl[PL.i], v = PL.ended ? PL.nF : F.g ? F.num : F.num - 1 + (PL.phase === 'land' ? 1 : PL.p);
+    MI.cap.bar.style.transform = 'scaleX(' + Math.min(1, v / PL.nF).toFixed(4) + ')';
+  }
   function plUI(){
     var b = document.getElementById('pl-btn'), st = document.getElementById('pl-stop'); if (!b) return;
     var txt, lab;
@@ -1087,7 +1158,7 @@
     MI.cap.root.hidden = !PL.active; MI.cap.info.hidden = PL.ended; MI.cap.end.hidden = !PL.ended;
     document.getElementById('ap-routes').style.display = apRoutes && !PL.active ? '' : 'none';
     MI.trail.style.display = PL.active ? '' : 'none';
-    if (!PL.active) MI.plane.style.display = 'none';
+    if (!PL.active){ MI.plane.style.display = 'none'; MI.gmark.style.display = 'none'; }
   }
   function plCam(to, dur){
     if (reduce || !dur){ V.z = to.z; V.tx = to.tx; V.ty = to.ty; PL.cam = null; return false; }
@@ -1105,9 +1176,9 @@
   }
   function plFinish(){
     PL.run = false; PL.ended = true; cancelAnimationFrame(PL.raf);
-    var tot = PL.fl.reduce(function(s, F){ return s + F.km; }, 0);
-    MI.cap.endText.textContent = PL.fl.length + '회 비행 완료 · 약 ' + num(tot) + ' km';
-    say(PL.fl.length + '회 비행 완료, 약 ' + num(tot) + ' 킬로미터');
+    var tot = PL.fl.reduce(function(s, F){ return s + (F.g ? 0 : F.km); }, 0);
+    MI.cap.endText.textContent = PL.nF + '회 비행 완료 · 약 ' + num(tot) + ' km';
+    say(PL.nF + '회 비행 완료, 약 ' + num(tot) + ' 킬로미터');
     plUI(); plBar();
     flyTo(1, 0, 0);
     layout();
@@ -1121,11 +1192,11 @@
       V.z = a.z + (b.z - a.z) * k; V.tx = a.tx + (b.tx - a.tx) * k; V.ty = a.ty + (b.ty - a.ty) * k;
       if (u >= 1){ PL.phase = PL.after === 'land' ? 'land' : 'fly'; PL.el = 0; PL.after = 'fly'; }
     } else if (PL.phase === 'fly'){
-      var dur = Math.max(1200, Math.min(4000, 1200 + F.km * .28)), x = Math.min(1, PL.el / dur);
+      var dur = F.g ? Math.max(800, Math.min(1500, 700 + F.km)) : Math.max(1200, Math.min(4000, 1200 + F.km * .28)), x = Math.min(1, PL.el / dur);
       PL.p = -(Math.cos(Math.PI * x) - 1) / 2;
       if (x >= 1){ PL.p = 1; PL.phase = 'land'; PL.el = 0; }
     } else if (PL.phase === 'land'){
-      if (PL.el >= 450) return plNext();
+      if (PL.el >= (F.g ? 250 : 450)) return plNext();
     } else if (PL.phase === 'step'){
       if (PL.el >= 1500) return plNext();
     }
@@ -1256,6 +1327,11 @@
     }
   }
 
+  function legRow(g){
+    var A = apBy[g.from] || {}, B = apBy[g.to] || {}, bt = function(c){ return '<button class="lk" data-t="ap" data-id="' + e(c) + '" aria-haspopup="dialog">' + e(c) + '</button>'; };
+    return '<li class="gleg"><div class="gh"><span aria-hidden="true">⋯</span> 육로 이동</div><div class="gr">' + bt(g.from) + ' <i>' + e(A.city || '') + '</i> → ' + bt(g.to) +
+      ' <i>' + e(B.city || '') + '</i> · 약 ' + num(g.km) + ' km</div></li>';
+  }
   var jrDesc = store('flying.jrOrder') === 'desc';
   function renderJr(){
     var box = document.getElementById('g-jr'), all = (mine.flights||[]).filter(function(f){ return f.from || f.to; });
@@ -1265,12 +1341,18 @@
     if (jrDesc) L.reverse();
     var tot = L.reduce(function(s, f){ return s + distOf(f); }, 0), ds = L.map(function(f){ return f.date; }).filter(Boolean).sort();
     document.getElementById('jr-sum').innerHTML = '<b>' + L.length + '</b>회 비행 · ' + e(ds[0]||'') + ' ~ ' + e(ds[ds.length-1]||'') + ' · 약 <b>' + num(tot) + '</b> km';
+    var items = [], asc = chrono(all.filter(function(f){ return true; }));
+    asc.forEach(function(f, k){ items.push({ f:f }); var g = groundLeg(f, asc[k + 1]); if (g) items.push({ g:g }); });
+    if (jrDesc) items.reverse();
     var out = '', cur = null, buf = [];
     var flush = function(){ if (cur === null) return;
-      var km = buf.reduce(function(s, f){ return s + distOf(f); }, 0);
-      out += '<div class="jy" role="heading" aria-level="2"><span class="t">' + e(cur) + '</span><span class="c">' + buf.length + '회' + (km ? ' · ' + num(km) + ' km' : '') + '</span></div>' +
-        '<ul class="tl">' + buf.map(function(f){ return fcard(f, { ac:1, jr:1 }); }).join('') + '</ul>'; };
-    L.forEach(function(f){ var y = yearOf(f); if (y !== cur){ flush(); cur = y; buf = []; } buf.push(f); });
+      var fs = buf.filter(function(x){ return x.f; }).map(function(x){ return x.f; }), km = fs.reduce(function(s, f){ return s + distOf(f); }, 0);
+      out += '<div class="jy" role="heading" aria-level="2"><span class="t">' + e(cur) + '</span><span class="c">' + fs.length + '회' + (km ? ' · ' + num(km) + ' km' : '') + '</span></div>' +
+        '<ul class="tl">' + buf.map(function(x){ return x.f ? fcard(x.f, { ac:1, jr:1 }) : legRow(x.g); }).join('') + '</ul>'; };
+    items.forEach(function(x){
+      if (x.f){ var y = yearOf(x.f); if (y !== cur){ flush(); cur = y; buf = []; } }
+      if (cur !== null) buf.push(x);
+    });
     flush();
     box.innerHTML = out; bind(box);
   }
