@@ -473,17 +473,26 @@
     o = o || {};
     return '<ul class="fl">' + list.map(function(f){
       var b = [];
-      if (o.al){ var a = air.filter(function(x){ return x.id===f.airline; })[0]; b.push(e(a?a.name:(f.airline||''))); }
+      if (o.al){ var a = air.filter(function(x){ return x.id===f.airline; })[0]; if (a || f.airline) b.push(e(a?a.name:f.airline)); }
       if (f.flightNumber) b.push(e(f.flightNumber));
       if (o.ac && f.aircraft) b.push(e(acName(f.aircraft)));
       if (f.cabinClass) b.push(e(CABIN[f.cabinClass]||f.cabinClass));
-      return '<li><div class="d">' + e(f.date||'') + (o.dir ? ' · ' + (f.from===o.dir?'출발':'도착') : '') + '</div>' +
+      if (f.fareClass) b.push('클래스 ' + e(f.fareClass));
+      if (f.seat) b.push('좌석 ' + e(f.seat));
+      if (f.terminal) b.push('터미널 ' + e(f.terminal));
+      if (f.gate) b.push('게이트 ' + e(f.gate));
+      if (f.boarding) b.push(e(f.boarding));
+      return '<li><div class="d">' + e(f.date||'') + (f.time ? ' ' + e(f.time) : '') + (o.dir ? ' · ' + (f.from===o.dir?'출발':'도착') : '') + '</div>' +
         '<div class="r">' + e(f.from||'?') + '<i>→</i>' + e(f.to||'?') + '</div>' +
         (b.length ? '<div class="m"><span>' + b.join('</span><span>') + '</span></div>' : '') +
         (f.notes ? '<div class="nt">' + e(f.notes) + '</div>' : '') + '</li>';
     }).join('') + '</ul>';
   }
-  function desc(a){ return a.slice().sort(function(x,y){ return (y.date||'').localeCompare(x.date||''); }); }
+  // newest first: by date, then departure time, then position in the file (same-day legs without a time)
+  function desc(a){
+    var all = mine.flights || [], k = function(f){ return (f.date||'') + ' ' + (f.time||''); };
+    return a.slice().sort(function(x,y){ return k(y).localeCompare(k(x)) || all.indexOf(y) - all.indexOf(x); });
+  }
   function nada(m){ return '<div class="none"><span aria-hidden="true">✈︎</span><p>' + m + '</p></div>'; }
 
   function sheetAir(id){
