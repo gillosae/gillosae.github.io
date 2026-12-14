@@ -1856,6 +1856,10 @@ code {
   transition: transform 0.14s ease, box-shadow 0.16s ease, border-color 0.16s ease;
 }
 
+.fig-card-wide {
+  grid-column: 1 / -1;
+}
+
 .fig-card:hover {
   transform: translateY(-2px);
   border-color: var(--accent-border);
