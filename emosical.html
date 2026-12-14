@@ -1,0 +1,841 @@
+---
+layout: paper
+title: "Emosical: An Emotion-Annotated Musical Theatre Dataset"
+description: "Emosical pairs 27,294 short clips of speech and singing from 20 musical films with video, vocal audio, text, speaker identity and fine-grained emotion tags inferred from each character's story. EMNLP 2024 Findings."
+styles: [/assets/css/emosical.css]
+scripts: [/assets/js/emosical.js]
+toc:
+  - { id: why, title: "Why musicals" }
+  - { id: inside, title: "Inside" }
+  - { id: building, title: "Pipeline" }
+  - { id: tagging, title: "Tagging" }
+  - { id: results, title: "Results" }
+  - { id: tags, title: "The tags" }
+  - { id: baseline, title: "Baseline" }
+  - { id: limits, title: "Limitations" }
+  - { id: data, title: "Get the data" }
+  - { id: cite, title: "Cite" }
+---
+<main class="page" id="article">
+
+<header class="hero" id="top">
+  <p class="eyebrow">EMNLP 2024 · Findings</p>
+  <h1>Emosical<span class="sr-only">: </span><span class="subtitle">An Emotion-Annotated Musical Theatre Dataset</span></h1>
+  <p class="authors">Hayoon Kim, Ahyeon Choi, Sungho Lee, Hyunjin Jung, Kyogu Lee</p>
+  <p class="affil">Music and Audio Research Group, Seoul National University</p>
+  <ul class="links">
+    <li><a href="https://aclanthology.org/2024.findings-emnlp.241/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h6"/></svg>Paper<span class="sr-only"> on the ACL Anthology</span></a></li>
+    <li><a href="/assets/pdfs/emosical.pdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>PDF</a></li>
+    <li><a href="https://github.com/gillosae/emosical"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 8-4 4 4 4"/><path d="m15 8 4 4-4 4"/></svg>Code &amp; data<span class="sr-only"> on GitHub</span></a></li>
+    <li><a href="/assets/images/emosical/emosical_poster.png"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><circle cx="9" cy="9.5" r="1.6"/><path d="m4 17 5-5 4 4 3-3 4 4"/></svg>Poster</a></li>
+    <li><a href="#cite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17c2 0 3-1.5 3-4V7H5v6h3"/><path d="M15 17c2 0 3-1.5 3-4V7h-4v6h3"/></svg>Cite</a></li>
+  </ul>
+  <p class="lede">Emosical is a multimodal dataset built from twenty musical films. Each of its 27,294 short clips of speech and singing comes with the video, the isolated vocals, the words and the character, and carries a fine-grained emotion tag. The tags come from a language model that reads the story first: who each character is across the whole film, and what has just happened in the scene.</p>
+</header>
+
+<figure class="wide" id="fig-reprise" aria-labelledby="cap-reprise">
+  <div class="table-wrap">
+    <table class="reprise">
+      <caption class="sr-only">Emotion tags for the same four lines of Healing Incantation, sung in three scenes of Tangled</caption>
+      <colgroup><col class="c-lyr"><col><col><col></colgroup>
+      <thead>
+        <tr>
+          <th scope="col" class="rp-corner">Lyrics</th>
+          <th scope="col" class="s1"><span class="rp-no">Scene 1</span><span class="rp-who">Gothel</span><span class="rp-persona">greedy, evil</span><span class="rp-ctx">The villain finds the treasure she has longed for</span></th>
+          <th scope="col" class="s2"><span class="rp-no">Scene 2</span><span class="rp-who">Rapunzel</span><span class="rp-persona">cheerful, loving, freedom-hungry</span><span class="rp-ctx">Catching her breath after escaping the chase</span></th>
+          <th scope="col" class="s3"><span class="rp-no">Scene 3</span><span class="rp-who">Rapunzel</span><span class="rp-persona">cheerful, loving, freedom-hungry</span><span class="rp-ctx">Her lover is dying in front of her</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row" class="rp-lyr">Flower gleam and glow</th>
+          <td class="s1"><span class="tag f-surprised" data-tip="Surprised › Excited › Eager">eager</span></td>
+          <td class="s2"><span class="tag f-happy" data-tip="Happy › Peaceful">peaceful</span></td>
+          <td class="s3"><span class="tag f-sad" data-tip="Sad › Despair">despair</span></td>
+        </tr>
+        <tr>
+          <th scope="row" class="rp-lyr">Let your power shine</th>
+          <td class="s1"><span class="tag f-happy" data-tip="Happy › Content">content</span></td>
+          <td class="s2"><span class="tag f-happy" data-tip="Happy › Trusting › Sensitive">sensitive</span></td>
+          <td class="s3"><span class="tag f-sad" data-tip="Sad › Despair › Grief">grief</span></td>
+        </tr>
+        <tr>
+          <th scope="row" class="rp-lyr">Make the clock reverse</th>
+          <td class="s1"><span class="tag f-surprised" data-tip="Surprised › Excited › Eager">eager</span></td>
+          <td class="s2"><span class="tag f-happy" data-tip="Happy › Optimistic › Hopeful">hopeful</span></td>
+          <td class="s3"><span class="tag f-sad" data-tip="Sad › Despair › Grief">grief</span></td>
+        </tr>
+        <tr>
+          <th scope="row" class="rp-lyr">Bring back what once was mine</th>
+          <td class="s1"><span class="tag f-happy" data-tip="Happy › Proud">proud</span></td>
+          <td class="s2"><span class="tag f-happy" data-tip="Happy › Optimistic › Hopeful">hopeful</span></td>
+          <td class="s3"><span class="tag f-sad" data-tip="Sad › Despair › Powerless">powerless</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <ul class="fam-legend" aria-label="Chip colours: primary emotion of each tag">
+    <li class="lg-title">Primary emotion</li>
+    <li class="f-happy">Happy</li><li class="f-surprised">Surprised</li><li class="f-bad">Bad</li><li class="f-fearful">Fearful</li><li class="f-angry">Angry</li><li class="f-disgusted">Disgusted</li><li class="f-sad">Sad</li>
+  </ul>
+  <figcaption id="cap-reprise"><b>Figure 1. Same lyrics, three emotions.</b> The four lines of <i>Healing Incantation</i> return three times in <i>Tangled</i>. Given each singer's global persona and a summary of the scene, the Emosical pipeline tags every performance differently: eager and proud when Gothel finds the treasure she has longed for, peaceful and hopeful when Rapunzel catches her breath, grief and despair at the end. A chip's colour marks the primary emotion its tag belongs to on the emotion wheel (<a href="#fig-wheel">Figure 6</a>); point at a chip to see its branch.</figcaption>
+</figure>
+
+<ul class="stats" aria-label="Emosical in numbers">
+  <li><span class="v">20</span><span class="l">musical films: animated, live-action and filmed stage productions</span></li>
+  <li><span class="v">27,294</span><span class="l">clips, about 20 hours in all, 2.66 s long on average</span></li>
+  <li><span class="v">6,254</span><span class="l">sung clips, next to 21,040 spoken ones</span><span class="split-bar" aria-hidden="true"><i class="sp" style="flex: 21040"></i><i class="si" style="flex: 6254"></i></span></li>
+  <li><span class="v">128</span><span class="l">emotion tags on a three-level wheel</span></li>
+</ul>
+
+<h2 id="why"><span class="no" aria-hidden="true">01</span>Why musical theatre?</h2>
+
+<p>Recognising emotion from text, speech or faces has come a long way, but two things keep it hard. The first is ground truth. Emotion travels through words and through everything around them, so any single channel tells only part of the story, and recording synchronised multimodal data by hand is expensive and difficult to scale. The second is granularity. Human emotion is subtle and shaped by culture, yet most datasets settle for four to eight coarse categories.</p>
+
+<p>Our hunch is that context is the missing ingredient. If you know who someone is and what has just happened to them, it becomes much easier to say how they feel, and to say it precisely. Theatre is built around exactly that kind of context.</p>
+
+<div class="cards">
+  <div class="card"><span class="ix" aria-hidden="true">01</span><h3>Emotion, performed on purpose</h3><p>Actors and directors use dialogue, music, light and staging to make feelings legible to the back row. Emotions are played with emphasis, which makes them easier to capture.</p></div>
+  <div class="card"><span class="ix" aria-hidden="true">02</span><h3>Every channel at once</h3><p>Each moment is words, voice and picture together, and the film already keeps them in sync.</p></div>
+  <div class="card"><span class="ix" aria-hidden="true">03</span><h3>A script that holds the story</h3><p>The script lets us follow each character's storyline and personality from the first scene to the last: the context most datasets lack.</p></div>
+</div>
+
+<p>We chose <em>musical</em> theatre because it adds singing. A singer conveys emotion through pitch, tone and delivery, yet emotion-labelled singing is almost absent from public data: apart from RAVDESS <a class="cite" href="#ref-ravdess">(Livingstone &amp; Russo, 2018)</a>, no open singing corpus is annotated with emotion, partly because it is hard to ask a singer to perform a particular feeling on demand. Inferring the emotion from the story sidesteps the problem. As long as we know the character's background, the same method works for a sung line as for a spoken one.</p>
+
+<p>Reprises show why this matters. A song that returns later in a musical often keeps its lyrics and changes its meaning, as in <a href="#fig-reprise">Figure 1</a>. A model that reads only the words has to give every reprise the same label; a model that follows the story does not.</p>
+
+<h2 id="inside"><span class="no" aria-hidden="true">02</span>What's inside</h2>
+
+<p>Every Emosical sample is a short clip of a single line, spoken or sung, at most ten seconds long. It is stored as a tuple of the video, the vocal audio, the text and the character, together with an emotion tag and a flag that says whether the line is spoken or sung.</p>
+
+<div class="inside wide">
+  <figure id="fig-sample" aria-labelledby="cap-sample">
+    <div class="sample">
+      <div class="sample-head">Frozen <span>line 181 · 00:15:51.694 → 00:15:57.756</span></div>
+      <div class="sample-media">
+        <div>
+          <svg viewBox="0 0 120 42" aria-hidden="true" preserveAspectRatio="xMidYMid meet"><rect x="1" y="1" width="118" height="40" rx="3" fill="none" stroke="currentColor" stroke-width="1.2"/><g fill="currentColor"><rect x="6" y="4" width="6" height="3.5" rx="1"/><rect x="18" y="4" width="6" height="3.5" rx="1"/><rect x="30" y="4" width="6" height="3.5" rx="1"/><rect x="42" y="4" width="6" height="3.5" rx="1"/><rect x="54" y="4" width="6" height="3.5" rx="1"/><rect x="66" y="4" width="6" height="3.5" rx="1"/><rect x="78" y="4" width="6" height="3.5" rx="1"/><rect x="90" y="4" width="6" height="3.5" rx="1"/><rect x="102" y="4" width="6" height="3.5" rx="1"/><rect x="6" y="34.5" width="6" height="3.5" rx="1"/><rect x="18" y="34.5" width="6" height="3.5" rx="1"/><rect x="30" y="34.5" width="6" height="3.5" rx="1"/><rect x="42" y="34.5" width="6" height="3.5" rx="1"/><rect x="54" y="34.5" width="6" height="3.5" rx="1"/><rect x="66" y="34.5" width="6" height="3.5" rx="1"/><rect x="78" y="34.5" width="6" height="3.5" rx="1"/><rect x="90" y="34.5" width="6" height="3.5" rx="1"/><rect x="102" y="34.5" width="6" height="3.5" rx="1"/></g><g fill="none" stroke="currentColor" stroke-width="1"><rect x="5" y="11" width="34" height="20" rx="1.5"/><rect x="43" y="11" width="34" height="20" rx="1.5"/><rect x="81" y="11" width="34" height="20" rx="1.5"/></g></svg>
+          <b>Video clip</b><small>6.06 s, cut at the line's timestamps</small>
+        </div>
+        <div>
+          <svg viewBox="0 0 120 42" aria-hidden="true" preserveAspectRatio="xMidYMid meet"><path d="M2 18.4V23.6M4 16.6V25.4M6.1 17.2V24.8M8.1 16.3V25.7M10.1 15.1V26.9M12.1 14.5V27.5M14.2 13.3V28.7M16.2 12.4V29.6M18.2 14.2V27.8M20.3 14.9V27.1M22.3 11.2V30.8M24.3 14.1V27.9M26.4 7.9V34.1M28.4 12.6V29.4M30.4 10.7V31.3M32.4 12.1V29.9M34.5 10.7V31.3M36.5 7.7V34.3M38.5 6.7V35.3M40.6 10.4V31.6M42.6 9.9V32.1M44.6 9.4V32.6M46.7 11.8V30.2M48.7 3.8V38.2M50.7 10.8V31.2M52.7 6.3V35.7M54.8 12V30M56.8 9.7V32.3M58.8 6.7V35.3M60.9 5.6V36.4M62.9 8.2V33.8M64.9 6.5V35.5M67 10.5V31.5M69 12.5V29.5M71 5.3V36.7M73 11.9V30.1M75.1 5.1V36.9M77.1 10.7V31.3M79.1 10.3V31.7M81.2 10.1V31.9M83.2 8.8V33.2M85.2 9.1V32.9M87.3 7.6V34.4M89.3 12.7V29.3M91.3 12.9V29.1M93.3 10.7V31.3M95.4 14.7V27.3M97.4 9.2V32.8M99.4 13.3V28.7M101.5 13V29M103.5 15.4V26.6M105.5 14.4V27.6M107.6 14.2V27.8M109.6 13.9V28.1M111.6 16.4V25.6M113.6 16.5V25.5M115.7 17.4V24.6M117.7 18.4V23.6" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>
+          <b>Vocal audio</b><small>vocals separated from the score, mono</small>
+        </div>
+      </div>
+      <dl>
+        <dt>Character</dt><dd>Elsa</dd>
+        <dt>Text</dt><dd><q>Conceal Don't feel Put on a show</q></dd>
+        <dt>Voice</dt><dd>singing</dd>
+        <dt>Emotion</dt><dd><span class="tag f-bad">pressured</span><span class="path">Bad › Busy › Pressured</span></dd>
+      </dl>
+    </div>
+    <figcaption id="cap-sample"><b>Figure 2. One sample.</b> A clip from <i>Frozen</i>, line 181 of the released subtitle file, with the tag the pipeline gives it (<a href="#fig-ablation">Figure 8</a>).</figcaption>
+  </figure>
+
+  <figure id="tab-stats" aria-labelledby="cap-stats">
+    <table class="stats-table">
+      <thead><tr><th scope="col">Statistic</th><th scope="col" class="num">Count</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Films</th><td class="num">20</td></tr>
+        <tr class="gap"><th scope="row">Video / audio clips</th><td class="num">27,294</td></tr>
+        <tr><th scope="row">Average clip length</th><td class="num">2.66 s</td></tr>
+        <tr class="gap"><th scope="row">Distinct speakers</th><td class="num">479</td></tr>
+        <tr><th scope="row">Spoken clips</th><td class="num">21,040</td></tr>
+        <tr><th scope="row">Sung clips</th><td class="num">6,254</td></tr>
+        <tr class="gap"><th scope="row">Words in the scripts</th><td class="num">162,277</td></tr>
+        <tr><th scope="row">Unique words</th><td class="num">15,610</td></tr>
+        <tr><th scope="row">Emotion tags</th><td class="num">128</td></tr>
+      </tbody>
+    </table>
+    <figcaption id="cap-stats"><b>Table 1. Emosical at a glance</b> (paper, Table 2).</figcaption>
+  </figure>
+</div>
+
+<h3>Twenty films</h3>
+<p>The films span three kinds of musical: animated features, live-action musical films, and recordings of stage productions. Together they hold a little over twenty hours of speech and song from hundreds of characters.</p>
+
+<figure class="wide" id="fig-films" aria-labelledby="cap-films">
+  <div class="films">
+<section class="film-group" aria-label="Animated">
+  <h4>Animated <span>10 films · 11,182 lines</span></h4>
+  <ul>
+    <li data-tip="Frozen II · 1,462 lines · 58 min of speech and singing · 2.38 s per line"><span class="ft">Frozen II</span><span class="fb" aria-hidden="true"><i style="width:68.4%"></i></span><span class="fv">1,462</span></li>
+    <li data-tip="Frozen · 1,394 lines · 55 min of speech and singing · 2.36 s per line"><span class="ft">Frozen</span><span class="fb" aria-hidden="true"><i style="width:65.2%"></i></span><span class="fv">1,394</span></li>
+    <li data-tip="Aladdin (1992) · 1,349 lines · 63 min of speech and singing · 2.81 s per line"><span class="ft">Aladdin (1992)</span><span class="fb" aria-hidden="true"><i style="width:63.1%"></i></span><span class="fv">1,349</span></li>
+    <li data-tip="Mulan · 1,317 lines · 54 min of speech and singing · 2.45 s per line"><span class="ft">Mulan</span><span class="fb" aria-hidden="true"><i style="width:61.6%"></i></span><span class="fv">1,317</span></li>
+    <li data-tip="Moana · 1,232 lines · 50 min of speech and singing · 2.43 s per line"><span class="ft">Moana</span><span class="fb" aria-hidden="true"><i style="width:57.7%"></i></span><span class="fv">1,232</span></li>
+    <li data-tip="Peter Pan · 1,184 lines · 51 min of speech and singing · 2.59 s per line"><span class="ft">Peter Pan</span><span class="fb" aria-hidden="true"><i style="width:55.4%"></i></span><span class="fv">1,184</span></li>
+    <li data-tip="The Nightmare Before Christmas · 1,043 lines · 45 min of speech and singing · 2.58 s per line"><span class="ft">The Nightmare Before Christmas</span><span class="fb" aria-hidden="true"><i style="width:48.8%"></i></span><span class="fv">1,043</span></li>
+    <li data-tip="The Little Mermaid · 1,036 lines · 54 min of speech and singing · 3.11 s per line"><span class="ft">The Little Mermaid</span><span class="fb" aria-hidden="true"><i style="width:48.5%"></i></span><span class="fv">1,036</span></li>
+    <li data-tip="Tangled · 997 lines · 44 min of speech and singing · 2.63 s per line"><span class="ft">Tangled</span><span class="fb" aria-hidden="true"><i style="width:46.7%"></i></span><span class="fv">997</span></li>
+    <li data-tip="Frozen Fever · 168 lines · 6 min of speech and singing · 2.07 s per line"><span class="ft">Frozen Fever</span><span class="fb" aria-hidden="true"><i style="width:7.9%"></i></span><span class="fv">168</span></li>
+  </ul>
+</section>
+<section class="film-group" aria-label="Live-action films">
+  <h4>Live-action films <span>5 films · 8,698 lines</span></h4>
+  <ul>
+    <li data-tip="Aladdin (2019) · 2,137 lines · 84 min of speech and singing · 2.35 s per line"><span class="ft">Aladdin (2019)</span><span class="fb" aria-hidden="true"><i style="width:100.0%"></i></span><span class="fv">2,137</span></li>
+    <li data-tip="tick, tick… BOOM! · 1,808 lines · 82 min of speech and singing · 2.73 s per line"><span class="ft">tick, tick… BOOM!</span><span class="fb" aria-hidden="true"><i style="width:84.6%"></i></span><span class="fv">1,808</span></li>
+    <li data-tip="Chicago · 1,739 lines · 74 min of speech and singing · 2.54 s per line"><span class="ft">Chicago</span><span class="fb" aria-hidden="true"><i style="width:81.4%"></i></span><span class="fv">1,739</span></li>
+    <li data-tip="Beauty and the Beast (2017) · 1,659 lines · 67 min of speech and singing · 2.41 s per line"><span class="ft">Beauty and the Beast (2017)</span><span class="fb" aria-hidden="true"><i style="width:77.6%"></i></span><span class="fv">1,659</span></li>
+    <li data-tip="La La Land · 1,355 lines · 44 min of speech and singing · 1.97 s per line"><span class="ft">La La Land</span><span class="fb" aria-hidden="true"><i style="width:63.4%"></i></span><span class="fv">1,355</span></li>
+  </ul>
+</section>
+<section class="film-group" aria-label="Filmed stage productions">
+  <h4>Filmed stage productions <span>5 films · 8,281 lines</span></h4>
+  <ul>
+    <li data-tip="Trevor: The Musical · 2,121 lines · 85 min of speech and singing · 2.40 s per line"><span class="ft">Trevor: The Musical</span><span class="fb" aria-hidden="true"><i style="width:99.3%"></i></span><span class="fv">2,121</span></li>
+    <li data-tip="Kinky Boots · 2,068 lines · 89 min of speech and singing · 2.58 s per line"><span class="ft">Kinky Boots</span><span class="fb" aria-hidden="true"><i style="width:96.8%"></i></span><span class="fv">2,068</span></li>
+    <li data-tip="The Phantom of the Opera · 1,777 lines · 102 min of speech and singing · 3.46 s per line"><span class="ft">The Phantom of the Opera</span><span class="fb" aria-hidden="true"><i style="width:83.2%"></i></span><span class="fv">1,777</span></li>
+    <li data-tip="Jesus Christ Superstar · 1,278 lines · 70 min of speech and singing · 3.31 s per line"><span class="ft">Jesus Christ Superstar</span><span class="fb" aria-hidden="true"><i style="width:59.8%"></i></span><span class="fv">1,278</span></li>
+    <li data-tip="Cats · 1,037 lines · 69 min of speech and singing · 4.02 s per line"><span class="ft">Cats</span><span class="fb" aria-hidden="true"><i style="width:48.5%"></i></span><span class="fv">1,037</span></li>
+  </ul>
+</section>
+</div>
+  <figcaption id="cap-films"><b>Figure 3. The twenty films.</b> Lines per film in the released, timestamp-corrected subtitle files, 28,161 in all. The counts are taken before the audio clean-up described below, which leaves 27,294 clips. Point at a film for the total length of its lines.</figcaption>
+</figure>
+
+<h3>How it compares</h3>
+<p>Emotion corpora rarely include singing, singing corpora carry no emotion labels, and half of the film corpora annotate neither emotion nor speakers (<a href="#tab-compare">Table 2</a>). The one dataset that matches Emosical's coverage column for column, RAVDESS, is 24 actors performing two fixed sentences in a studio. Emosical brings the same coverage to narrative performance, and its 128 tags are far finer than the five to nine classes used elsewhere.</p>
+
+<figure class="wide" id="tab-compare" aria-labelledby="cap-compare">
+  <div class="table-wrap">
+    <table class="cmp">
+      <thead>
+        <tr><th scope="col" rowspan="2">Dataset</th><th scope="colgroup" colspan="4">Modality</th><th scope="colgroup" colspan="2">Annotation</th><th scope="colgroup" colspan="4">Size</th></tr>
+        <tr><th scope="col" class="ctr">Text</th><th scope="col" class="ctr">Speech</th><th scope="col" class="ctr">Singing</th><th scope="col" class="ctr">Video</th><th scope="col" class="ctr">Identity</th><th scope="col" class="ctr">Emotion</th><th scope="col" class="num">Films</th><th scope="col" class="num">Samples</th><th scope="col" class="num">Speakers</th><th scope="col" class="num">Tags</th></tr>
+      </thead>
+      <tbody>
+        <tr class="sub"><th scope="rowgroup" colspan="11">Speech emotion</th></tr>
+<tr><th scope="row">ESD <span class="ref">Zhou et al., 2022</span></th><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="ck"><span class="sr-only">no</span></td><td class="ck"><span class="sr-only">no</span></td><td class="ck"><span class="sr-only">no</span></td><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="num"><span aria-hidden="true">–</span><span class="sr-only">not applicable</span></td><td class="num">350</td><td class="num">20</td><td class="num">5</td></tr>
+<tr><th scope="row">EmoDB <span class="ref">Burkhardt et al., 2005</span></th><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="ck"><span class="sr-only">no</span></td><td class="ck"><span class="sr-only">no</span></td><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="num"><span aria-hidden="true">–</span><span class="sr-only">not applicable</span></td><td class="num">535</td><td class="num">10</td><td class="num">7</td></tr>
+<tr><th scope="row">RAVDESS <span class="ref">Livingstone &amp; Russo, 2018</span></th><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="num"><span aria-hidden="true">–</span><span class="sr-only">not applicable</span></td><td class="num">2,452</td><td class="num">24</td><td class="num">8</td></tr>
+<tr class="sub"><th scope="rowgroup" colspan="11">Multimodal emotion</th></tr>
+<tr><th scope="row">IEMOCAP <span class="ref">Busso et al., 2008</span></th><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="ck"><span class="sr-only">no</span></td><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="ck"><span class="sr-only">no</span></td><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="num"><span aria-hidden="true">–</span><span class="sr-only">not applicable</span></td><td class="num">10,039</td><td class="num">10</td><td class="num">9</td></tr>
+<tr><th scope="row">CMU-MOSEI <span class="ref">Zadeh et al., 2018</span></th><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="ck"><span class="sr-only">no</span></td><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="num"><span aria-hidden="true">–</span><span class="sr-only">not applicable</span></td><td class="num">23,453</td><td class="num">1,000</td><td class="num"><span class="sr-only">not reported</span></td></tr>
+<tr><th scope="row">MELD <span class="ref">Poria et al., 2019</span></th><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="ck"><span class="sr-only">no</span></td><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="num"><span aria-hidden="true">–</span><span class="sr-only">not applicable</span></td><td class="num">13,000</td><td class="num">260</td><td class="num">7</td></tr>
+<tr><th scope="row">SEMAINE <span class="ref">McKeown et al., 2012</span></th><td class="ck"><span class="sr-only">no</span></td><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="ck"><span class="sr-only">no</span></td><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="num"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="num">80</td><td class="num">4</td><td class="num">5</td></tr>
+<tr><th scope="row">OMG-Emotion <span class="ref">Barros et al., 2018</span></th><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="ck"><span class="sr-only">no</span></td><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="ck"><span class="sr-only">no</span></td><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="num"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="num">7,371</td><td class="num"><span class="sr-only">not reported</span></td><td class="num">7</td></tr>
+<tr><th scope="row">EmotiW <span class="ref">Dhall et al., 2023</span></th><td class="ck"><span class="sr-only">no</span></td><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="ck"><span class="sr-only">no</span></td><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="ck"><span class="sr-only">no</span></td><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="num"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="num">1,809</td><td class="num"><span class="sr-only">not reported</span></td><td class="num">7</td></tr>
+<tr class="sub"><th scope="rowgroup" colspan="11">Singing voice</th></tr>
+<tr><th scope="row">VocalSet <span class="ref">Wilkins et al., 2018</span></th><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="ck"><span class="sr-only">no</span></td><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="ck"><span class="sr-only">no</span></td><td class="ck"><span class="sr-only">no</span></td><td class="ck"><span class="sr-only">no</span></td><td class="num"><span aria-hidden="true">–</span><span class="sr-only">not applicable</span></td><td class="num">3,560</td><td class="num">20</td><td class="num"><span aria-hidden="true">–</span><span class="sr-only">not applicable</span></td></tr>
+<tr><th scope="row">OpenSinger <span class="ref">Huang et al., 2021</span></th><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="ck"><span class="sr-only">no</span></td><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="ck"><span class="sr-only">no</span></td><td class="ck"><span class="sr-only">no</span></td><td class="ck"><span class="sr-only">no</span></td><td class="num"><span aria-hidden="true">–</span><span class="sr-only">not applicable</span></td><td class="num">43,075</td><td class="num">93</td><td class="num"><span aria-hidden="true">–</span><span class="sr-only">not applicable</span></td></tr>
+<tr><th scope="row">M4Singer <span class="ref">Zhang et al., 2022</span></th><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="ck"><span class="sr-only">no</span></td><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="ck"><span class="sr-only">no</span></td><td class="ck"><span class="sr-only">no</span></td><td class="ck"><span class="sr-only">no</span></td><td class="num"><span aria-hidden="true">–</span><span class="sr-only">not applicable</span></td><td class="num">20,942</td><td class="num">20</td><td class="num"><span aria-hidden="true">–</span><span class="sr-only">not applicable</span></td></tr>
+<tr class="sub"><th scope="rowgroup" colspan="11">Film</th></tr>
+<tr><th scope="row">MPII-MD <span class="ref">Rohrbach et al., 2015</span></th><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="ck"><span class="sr-only">no</span></td><td class="ck"><span class="sr-only">no</span></td><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="ck"><span class="sr-only">no</span></td><td class="ck"><span class="sr-only">no</span></td><td class="num">94</td><td class="num">68,337</td><td class="num"><span aria-hidden="true">–</span><span class="sr-only">not applicable</span></td><td class="num"><span aria-hidden="true">–</span><span class="sr-only">not applicable</span></td></tr>
+<tr><th scope="row">MovieQA <span class="ref">Tapaswi et al., 2016</span></th><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="ck"><span class="sr-only">no</span></td><td class="ck"><span class="sr-only">no</span></td><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="ck"><span class="sr-only">no</span></td><td class="ck"><span class="sr-only">no</span></td><td class="num">140</td><td class="num">6,771</td><td class="num"><span aria-hidden="true">–</span><span class="sr-only">not applicable</span></td><td class="num"><span aria-hidden="true">–</span><span class="sr-only">not applicable</span></td></tr>
+<tr><th scope="row">V2C-Animation <span class="ref">Chen et al., 2022</span></th><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="ck"><span class="sr-only">no</span></td><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="num">26</td><td class="num">10,217</td><td class="num">153</td><td class="num">8</td></tr>
+<tr><th scope="row">Cognimuse <span class="ref">Zlatintsi et al., 2017</span></th><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="ck"><span class="sr-only">no</span></td><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="num">13</td><td class="num">11,109</td><td class="num"><span class="sr-only">not reported</span></td><td class="num"><span aria-hidden="true">–</span><span class="sr-only">not applicable</span></td></tr>
+<tr class="sub"><th scope="rowgroup" colspan="11">This work</th></tr>
+<tr class="is-ours"><th scope="row">Emosical <span class="ref">this work</span></th><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="ck"><span aria-hidden="true">✓</span><span class="sr-only">yes</span></td><td class="num">20</td><td class="num">27,294</td><td class="num">261</td><td class="num">128</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <figcaption id="cap-compare"><b>Table 2. Emosical next to open emotion, singing and film datasets</b> (paper, Table 1). ✓ marks what a dataset provides; – marks a size that does not apply; blank cells were not reported.</figcaption>
+</figure>
+
+<h2 id="building"><span class="no" aria-hidden="true">03</span>Building the dataset</h2>
+
+<p>Turning a film into clips takes two inputs: the video, and a subtitle file whose lines carry the speaker's name. Everything else is scripted, and a person checks the steps where automatic tools are least reliable (<a href="#fig-pipeline">Figure 4</a>).</p>
+
+<figure class="wide" id="fig-pipeline" aria-labelledby="cap-pipeline">
+  <p class="flow-io"><span>Input</span> film video + speaker-labelled subtitles (.srt)</p>
+  <ol class="flow">
+    <li><span class="n" aria-hidden="true">1</span><p class="ft">Align</p><p>Subtitle timings are made for reading, not cutting. Every line is re-aligned to its utterance and kept under ten seconds.</p><p class="tools">Gentle · by hand</p></li>
+    <li><span class="n" aria-hidden="true">2</span><p class="ft">Separate</p><p>The voices are separated from the music and effects of the whole soundtrack.</p><p class="tools">Demucs</p></li>
+    <li><span class="n" aria-hidden="true">3</span><p class="ft">Cut</p><p>Each line becomes a video clip and an audio clip; stereo is summed to mono.</p><p class="tools">MoviePy · ffmpeg</p></li>
+    <li><span class="n" aria-hidden="true">4</span><p class="ft">Clean</p><p>Noisy clips are denoised. Clips with overlapping voices, leftover noise or audible artifacts are removed.</p><p class="tools">SGMSE · by hand</p></li>
+    <li><span class="n" aria-hidden="true">5</span><p class="ft">Identify</p><p>Each clip is matched to the most similar main character, then checked.</p><p class="tools">WeSpeaker · by hand</p></li>
+  </ol>
+  <p class="flow-io out"><span>Output</span> video · vocal audio · text · character · spoken or sung</p>
+  <figcaption id="cap-pipeline"><b>Figure 4. From film to clips.</b> The released subtitle files are the corrected ones from step 1, so anyone with a copy of the films can rebuild the clips.</figcaption>
+</figure>
+
+<p>Two steps needed people most. Public subtitles are timed for reading, so we first aligned every line automatically with Gentle <a class="cite" href="#ref-gentle">(Hawkins et al., 2024)</a> and then corrected each one by hand. Speaker identification was harder still. Our clips mix speech and singing from the same performers, a cross-genre setting that is known to trouble speaker models <a class="cite" href="#ref-cnceleb">(Li et al., 2022)</a>. The only public pretrained cross-genre model, WeSpeaker <a class="cite" href="#ref-wespeaker">(Wang et al., 2023)</a>, was trained on Chinese, so we checked every assignment and fixed it where needed. For the audio itself we used Demucs <a class="cite" href="#ref-demucs">(Rouard et al., 2023)</a> to isolate the voices and SGMSE <a class="cite" href="#ref-sgmse">(Richter et al., 2023)</a> to denoise the clips that needed it.</p>
+
+<h3>Seen and unseen films</h3>
+<p>Four of the twenty films are held out for testing only. In each of the other sixteen, a random 80% of the clips is for development and the remaining 20% for testing, so a model can be tested both on films it has seen and on films it has never encountered (<a href="#fig-split">Figure 5</a>).</p>
+
+<figure id="fig-split" aria-labelledby="cap-split">
+  <div class="split">
+    <ul class="split-legend"><li class="lg-dev">development</li><li class="lg-test">test</li></ul>
+    <div class="split-row top"><span>16 seen films</span><span></span><span>4 unseen films</span></div>
+    <svg class="dgm" viewBox="22 44 708 106" aria-hidden="true">
+      <g><rect class="test" x="26" y="48" width="26" height="18" rx="2"/><rect class="dev" x="26" y="68" width="26" height="72" rx="2"/><rect class="test" x="60" y="48" width="26" height="18" rx="2"/><rect class="dev" x="60" y="68" width="26" height="72" rx="2"/><rect class="test" x="94" y="48" width="26" height="18" rx="2"/><rect class="dev" x="94" y="68" width="26" height="72" rx="2"/><rect class="test" x="128" y="48" width="26" height="18" rx="2"/><rect class="dev" x="128" y="68" width="26" height="72" rx="2"/><rect class="test" x="162" y="48" width="26" height="18" rx="2"/><rect class="dev" x="162" y="68" width="26" height="72" rx="2"/><rect class="test" x="196" y="48" width="26" height="18" rx="2"/><rect class="dev" x="196" y="68" width="26" height="72" rx="2"/><rect class="test" x="230" y="48" width="26" height="18" rx="2"/><rect class="dev" x="230" y="68" width="26" height="72" rx="2"/><rect class="test" x="264" y="48" width="26" height="18" rx="2"/><rect class="dev" x="264" y="68" width="26" height="72" rx="2"/><rect class="test" x="298" y="48" width="26" height="18" rx="2"/><rect class="dev" x="298" y="68" width="26" height="72" rx="2"/><rect class="test" x="332" y="48" width="26" height="18" rx="2"/><rect class="dev" x="332" y="68" width="26" height="72" rx="2"/><rect class="test" x="366" y="48" width="26" height="18" rx="2"/><rect class="dev" x="366" y="68" width="26" height="72" rx="2"/><rect class="test" x="400" y="48" width="26" height="18" rx="2"/><rect class="dev" x="400" y="68" width="26" height="72" rx="2"/><rect class="test" x="434" y="48" width="26" height="18" rx="2"/><rect class="dev" x="434" y="68" width="26" height="72" rx="2"/><rect class="test" x="468" y="48" width="26" height="18" rx="2"/><rect class="dev" x="468" y="68" width="26" height="72" rx="2"/><rect class="test" x="502" y="48" width="26" height="18" rx="2"/><rect class="dev" x="502" y="68" width="26" height="72" rx="2"/><rect class="test" x="536" y="48" width="26" height="18" rx="2"/><rect class="dev" x="536" y="68" width="26" height="72" rx="2"/><rect class="test" x="598" y="48" width="26" height="92" rx="2"/><rect class="test" x="632" y="48" width="26" height="92" rx="2"/><rect class="test" x="666" y="48" width="26" height="92" rx="2"/><rect class="test" x="700" y="48" width="26" height="92" rx="2"/></g>
+      <g fill="none" stroke="currentColor" stroke-width="1"><path d="M26 144v5h536v-5"/><path d="M598 144v5h128v-5"/></g>
+    </svg>
+    <div class="split-row bottom"><span>in each film, a random 80% of clips for development and 20% for test</span><span></span><span>test only</span></div>
+  </div>
+  <figcaption id="cap-split"><b>Figure 5. The data split.</b> Each bar is one film. Testing on the four unseen films measures how well a model generalises to a new production.</figcaption>
+</figure>
+
+<h2 id="tagging"><span class="no" aria-hidden="true">04</span>Emotion from the story</h2>
+
+<p>Labelling twenty-seven thousand clips by hand, at the resolution of 128 emotions, would be slow and hard to keep consistent. Instead we let a language model follow the plot the way an audience does. For every line, it sees four kinds of context:</p>
+
+<dl class="defs">
+  <dt>Global persona</dt><dd>Each character's overall storyline and personality, summarised by the model from the whole script. For Rapunzel: cheerful, loving, freedom-hungry.</dd>
+  <dt>Scene summary</dt><dd>The script is split into scenes and each scene is summarised, so the model knows what has just happened when a line begins.</dd>
+  <dt>Visual description</dt><dd>A description of the clip's visual content.</dd>
+  <dt>The line</dt><dd>Who speaks or sings it, and the words themselves.</dd>
+</dl>
+
+<p>The approach is close in spirit to turning videos into story descriptions before solving downstream tasks <a class="cite" href="#ref-verbalize">(Bhattacharya et al., 2023)</a>. The ablation below shows that each of these inputs, the persona included, makes the tags better.</p>
+
+<h3>A wheel of emotions</h3>
+<p>Most emotion datasets use four to eight categories. To capture the nuance of a musical we tag with the Feelings Wheel of <a class="cite" href="#ref-roberts">Roberts (2024)</a>, an expanded version of Plutchik's emotion wheel <a class="cite" href="#ref-plutchik">(Plutchik &amp; Kellerman, 2013)</a>, which the paper calls the 128-emotion wheel. Seven primary emotions, happy, surprised, bad, fearful, angry, disgusted and sad, branch into secondary and then tertiary emotions (<a href="#fig-wheel">Figure 6</a>). Because every tag hangs under a primary emotion, Emosical's labels can always be folded back into seven classes for comparison with other datasets, while the fine tags give models a richer vocabulary to learn from.</p>
+
+<figure class="wide wheel-fig" id="fig-wheel" aria-labelledby="cap-wheel">
+  <div class="fig-body">
+    <svg class="wheel" viewBox="-328 -328 656 656" role="img" aria-labelledby="wheel-t wheel-d">
+<title id="wheel-t">The emotion wheel behind Emosical's tags</title>
+<desc id="wheel-d">Seven primary emotions in the inner ring (happy, surprised, bad, fearful, angry, disgusted, sad), each refined into secondary emotions in the middle ring and tertiary emotions in the outer ring. The same taxonomy is listed in full below the figure.</desc>
+<defs><path id="ew-arc-happy" d="M-90.16 -74.35A116.86 116.86 0 0 0 -90.16 74.35"/><path id="ew-arc-surprised" d="M-82.66 -68.17A107.14 107.14 0 0 1 -28.39 -103.31"/><path id="ew-arc-bad" d="M-28.39 -103.31A107.14 107.14 0 0 1 36.22 -100.83"/><path id="ew-arc-fearful" d="M36.22 -100.83A107.14 107.14 0 0 1 102.15 -32.33"/><path id="ew-arc-angry" d="M70.84 92.94A116.86 116.86 0 0 0 111.41 -35.26"/><path id="ew-arc-disgusted" d="M4.48 116.77A116.86 116.86 0 0 0 70.84 92.94"/><path id="ew-arc-sad" d="M-90.16 74.35A116.86 116.86 0 0 0 4.48 116.77"/></defs>
+<g class="w-ring w-l3">
+<g class="seg f-happy" data-k="happy/optimistic/inspired" data-name="Inspired" data-path="Happy › Optimistic"><path d="M-249.96 206.14A324 324 0 0 1 -265.01 186.4L-191.4 134.62A234 234 0 0 0 -180.53 148.88Z"/><text transform="translate(-221.89 169.14) rotate(322.68)" text-anchor="middle" dy="0.35em">Inspired</text></g>
+<g class="seg f-happy" data-k="happy/optimistic/hopeful" data-name="Hopeful" data-path="Happy › Optimistic"><path d="M-265.01 186.4A324 324 0 0 1 -278.5 165.57L-201.14 119.58A234 234 0 0 0 -191.4 134.62Z"/><text transform="translate(-234.18 151.66) rotate(327.07)" text-anchor="middle" dy="0.35em">Hopeful</text></g>
+<g class="seg f-happy" data-k="happy/trusting/intimate" data-name="Intimate" data-path="Happy › Trusting"><path d="M-278.5 165.57A324 324 0 0 1 -290.36 143.77L-209.7 103.83A234 234 0 0 0 -201.14 119.58Z"/><text transform="translate(-245.1 133.28) rotate(331.46)" text-anchor="middle" dy="0.35em">Intimate</text></g>
+<g class="seg f-happy" data-k="happy/trusting/sensitive" data-name="Sensitive" data-path="Happy › Trusting"><path d="M-290.36 143.77A324 324 0 0 1 -300.51 121.12L-217.04 87.47A234 234 0 0 0 -209.7 103.83Z"/><text transform="translate(-254.59 114.13) rotate(335.85)" text-anchor="middle" dy="0.35em">Sensitive</text></g>
+<g class="seg f-happy" data-k="happy/peaceful/thankful" data-name="Thankful" data-path="Happy › Peaceful"><path d="M-300.51 121.12A324 324 0 0 1 -308.9 97.76L-223.09 70.6A234 234 0 0 0 -217.04 87.47Z"/><text transform="translate(-262.58 94.31) rotate(340.24)" text-anchor="middle" dy="0.35em">Thankful</text></g>
+<g class="seg f-happy" data-k="happy/peaceful/loving" data-name="Loving" data-path="Happy › Peaceful"><path d="M-308.9 97.76A324 324 0 0 1 -315.48 73.82L-227.84 53.32A234 234 0 0 0 -223.09 70.6Z"/><text transform="translate(-269.03 73.93) rotate(344.63)" text-anchor="middle" dy="0.35em">Loving</text></g>
+<g class="seg f-happy" data-k="happy/powerful/creative" data-name="Creative" data-path="Happy › Powerful"><path d="M-315.48 73.82A324 324 0 0 1 -320.2 49.46L-231.26 35.72A234 234 0 0 0 -227.84 53.32Z"/><text transform="translate(-273.9 53.12) rotate(349.02)" text-anchor="middle" dy="0.35em">Creative</text></g>
+<g class="seg f-happy" data-k="happy/powerful/courageous" data-name="Courageous" data-path="Happy › Powerful"><path d="M-320.2 49.46A324 324 0 0 1 -323.05 24.8L-233.31 17.91A234 234 0 0 0 -231.26 35.72Z"/><text transform="translate(-277.16 32) rotate(353.41)" text-anchor="middle" dy="0.35em">Courageous</text></g>
+<g class="seg f-happy" data-k="happy/accepted/valued" data-name="Valued" data-path="Happy › Accepted"><path d="M-323.05 24.8A324 324 0 0 1 -324 0L-234 0A234 234 0 0 0 -233.31 17.91Z"/><text transform="translate(-278.8 10.69) rotate(357.8)" text-anchor="middle" dy="0.35em">Valued</text></g>
+<g class="seg f-happy" data-k="happy/accepted/respected" data-name="Respected" data-path="Happy › Accepted"><path d="M-324 0A324 324 0 0 1 -323.05 -24.8L-233.31 -17.91A234 234 0 0 0 -234 0Z"/><text transform="translate(-278.8 -10.69) rotate(362.2)" text-anchor="middle" dy="0.35em">Respected</text></g>
+<g class="seg f-happy" data-k="happy/proud/confident" data-name="Confident" data-path="Happy › Proud"><path d="M-323.05 -24.8A324 324 0 0 1 -320.2 -49.46L-231.26 -35.72A234 234 0 0 0 -233.31 -17.91Z"/><text transform="translate(-277.16 -32) rotate(366.59)" text-anchor="middle" dy="0.35em">Confident</text></g>
+<g class="seg f-happy" data-k="happy/proud/successful" data-name="Successful" data-path="Happy › Proud"><path d="M-320.2 -49.46A324 324 0 0 1 -315.48 -73.82L-227.84 -53.32A234 234 0 0 0 -231.26 -35.72Z"/><text transform="translate(-273.9 -53.12) rotate(370.98)" text-anchor="middle" dy="0.35em">Successful</text></g>
+<g class="seg f-happy" data-k="happy/interested/inquisitive" data-name="Inquisitive" data-path="Happy › Interested"><path d="M-315.48 -73.82A324 324 0 0 1 -308.9 -97.76L-223.09 -70.6A234 234 0 0 0 -227.84 -53.32Z"/><text transform="translate(-269.03 -73.93) rotate(375.37)" text-anchor="middle" dy="0.35em">Inquisitive</text></g>
+<g class="seg f-happy" data-k="happy/interested/curious" data-name="Curious" data-path="Happy › Interested"><path d="M-308.9 -97.76A324 324 0 0 1 -300.51 -121.12L-217.04 -87.47A234 234 0 0 0 -223.09 -70.6Z"/><text transform="translate(-262.58 -94.31) rotate(379.76)" text-anchor="middle" dy="0.35em">Curious</text></g>
+<g class="seg f-happy" data-k="happy/content/joyful" data-name="Joyful" data-path="Happy › Content"><path d="M-300.51 -121.12A324 324 0 0 1 -290.36 -143.77L-209.7 -103.83A234 234 0 0 0 -217.04 -87.47Z"/><text transform="translate(-254.59 -114.13) rotate(384.15)" text-anchor="middle" dy="0.35em">Joyful</text></g>
+<g class="seg f-happy" data-k="happy/content/free" data-name="Free" data-path="Happy › Content"><path d="M-290.36 -143.77A324 324 0 0 1 -278.5 -165.57L-201.14 -119.58A234 234 0 0 0 -209.7 -103.83Z"/><text transform="translate(-245.1 -133.28) rotate(388.54)" text-anchor="middle" dy="0.35em">Free</text></g>
+<g class="seg f-happy" data-k="happy/playful/cheeky" data-name="Cheeky" data-path="Happy › Playful"><path d="M-278.5 -165.57A324 324 0 0 1 -265.01 -186.4L-191.4 -134.62A234 234 0 0 0 -201.14 -119.58Z"/><text transform="translate(-234.18 -151.66) rotate(392.93)" text-anchor="middle" dy="0.35em">Cheeky</text></g>
+<g class="seg f-happy" data-k="happy/playful/aroused" data-name="Aroused" data-path="Happy › Playful"><path d="M-265.01 -186.4A324 324 0 0 1 -249.96 -206.14L-180.53 -148.88A234 234 0 0 0 -191.4 -134.62Z"/><text transform="translate(-221.89 -169.14) rotate(397.32)" text-anchor="middle" dy="0.35em">Aroused</text></g>
+<g class="seg f-surprised" data-k="surprised/excited/energetic" data-name="Energetic" data-path="Surprised › Excited"><path d="M-249.96 -206.14A324 324 0 0 1 -233.45 -224.67L-168.6 -162.26A234 234 0 0 0 -180.53 -148.88Z"/><text transform="translate(-208.29 -185.63) rotate(401.71)" text-anchor="middle" dy="0.35em">Energetic</text></g>
+<g class="seg f-surprised" data-k="surprised/excited/eager" data-name="Eager" data-path="Surprised › Excited"><path d="M-233.45 -224.67A324 324 0 0 1 -215.57 -241.88L-155.69 -174.69A234 234 0 0 0 -168.6 -162.26Z"/><text transform="translate(-193.47 -201.03) rotate(406.1)" text-anchor="middle" dy="0.35em">Eager</text></g>
+<g class="seg f-surprised" data-k="surprised/amazed/awe" data-name="Awe" data-path="Surprised › Amazed"><path d="M-215.57 -241.88A324 324 0 0 1 -196.42 -257.67L-141.86 -186.1A234 234 0 0 0 -155.69 -174.69Z"/><text transform="translate(-177.51 -215.25) rotate(410.49)" text-anchor="middle" dy="0.35em">Awe</text></g>
+<g class="seg f-surprised" data-k="surprised/amazed/astonished" data-name="Astonished" data-path="Surprised › Amazed"><path d="M-196.42 -257.67A324 324 0 0 1 -176.12 -271.95L-127.19 -196.41A234 234 0 0 0 -141.86 -186.1Z"/><text transform="translate(-160.51 -228.2) rotate(414.88)" text-anchor="middle" dy="0.35em">Astonished</text></g>
+<g class="seg f-surprised" data-k="surprised/confused/perplexed" data-name="Perplexed" data-path="Surprised › Confused"><path d="M-176.12 -271.95A324 324 0 0 1 -154.78 -284.64L-111.79 -205.57A234 234 0 0 0 -127.19 -196.41Z"/><text transform="translate(-142.57 -239.82) rotate(419.27)" text-anchor="middle" dy="0.35em">Perplexed</text></g>
+<g class="seg f-surprised" data-k="surprised/confused/disillusioned" data-name="Disillusioned" data-path="Surprised › Confused"><path d="M-154.78 -284.64A324 324 0 0 1 -132.54 -295.65L-95.72 -213.53A234 234 0 0 0 -111.79 -205.57Z"/><text transform="translate(-123.8 -250.03) rotate(423.66)" text-anchor="middle" dy="0.35em">Disillusioned</text></g>
+<g class="seg f-surprised" data-k="surprised/startled/dismayed" data-name="Dismayed" data-path="Surprised › Startled"><path d="M-132.54 -295.65A324 324 0 0 1 -109.52 -304.93L-79.1 -220.23A234 234 0 0 0 -95.72 -213.53Z"/><text transform="translate(-104.29 -258.77) rotate(428.05)" text-anchor="middle" dy="0.35em">Dismayed</text></g>
+<g class="seg f-surprised" data-k="surprised/startled/shocked" data-name="Shocked" data-path="Surprised › Startled"><path d="M-109.52 -304.93A324 324 0 0 1 -85.85 -312.42L-62.01 -225.64A234 234 0 0 0 -79.1 -220.23Z"/><text transform="translate(-84.18 -266) rotate(432.44)" text-anchor="middle" dy="0.35em">Shocked</text></g>
+<g class="seg f-bad" data-k="bad/tired/unfocussed" data-name="Unfocussed" data-path="Bad › Tired"><path d="M-85.85 -312.42A324 324 0 0 1 -61.69 -318.07L-44.55 -229.72A234 234 0 0 0 -62.01 -225.64Z"/><text transform="translate(-63.57 -271.66) rotate(436.83)" text-anchor="middle" dy="0.35em">Unfocussed</text></g>
+<g class="seg f-bad" data-k="bad/tired/sleepy" data-name="Sleepy" data-path="Bad › Tired"><path d="M-61.69 -318.07A324 324 0 0 1 -37.16 -321.86L-26.84 -232.46A234 234 0 0 0 -44.55 -229.72Z"/><text transform="translate(-42.59 -275.73) rotate(441.22)" text-anchor="middle" dy="0.35em">Sleepy</text></g>
+<g class="seg f-bad" data-k="bad/stressed/out-of-control" data-name="Out of control" data-path="Bad › Stressed"><path d="M-37.16 -321.86A324 324 0 0 1 -12.41 -323.76L-8.96 -233.83A234 234 0 0 0 -26.84 -232.46Z"/><text transform="translate(-21.36 -278.18) rotate(445.61)" text-anchor="middle" dy="0.35em">Out of control</text></g>
+<g class="seg f-bad" data-k="bad/stressed/overwhelmed" data-name="Overwhelmed" data-path="Bad › Stressed"><path d="M-12.41 -323.76A324 324 0 0 1 12.41 -323.76L8.96 -233.83A234 234 0 0 0 -8.96 -233.83Z"/><text transform="translate(0 -279) rotate(450)" text-anchor="middle" dy="0.35em">Overwhelmed</text></g>
+<g class="seg f-bad" data-k="bad/busy/rushed" data-name="Rushed" data-path="Bad › Busy"><path d="M12.41 -323.76A324 324 0 0 1 37.16 -321.86L26.84 -232.46A234 234 0 0 0 8.96 -233.83Z"/><text transform="translate(21.36 -278.18) rotate(-85.61)" text-anchor="middle" dy="0.35em">Rushed</text></g>
+<g class="seg f-bad" data-k="bad/busy/pressured" data-name="Pressured" data-path="Bad › Busy"><path d="M37.16 -321.86A324 324 0 0 1 61.69 -318.07L44.55 -229.72A234 234 0 0 0 26.84 -232.46Z"/><text transform="translate(42.59 -275.73) rotate(-81.22)" text-anchor="middle" dy="0.35em">Pressured</text></g>
+<g class="seg f-bad" data-k="bad/bored/apathetic" data-name="Apathetic" data-path="Bad › Bored"><path d="M61.69 -318.07A324 324 0 0 1 85.85 -312.42L62.01 -225.64A234 234 0 0 0 44.55 -229.72Z"/><text transform="translate(63.57 -271.66) rotate(-76.83)" text-anchor="middle" dy="0.35em">Apathetic</text></g>
+<g class="seg f-bad" data-k="bad/bored/indifferent" data-name="Indifferent" data-path="Bad › Bored"><path d="M85.85 -312.42A324 324 0 0 1 109.52 -304.93L79.1 -220.23A234 234 0 0 0 62.01 -225.64Z"/><text transform="translate(84.18 -266) rotate(-72.44)" text-anchor="middle" dy="0.35em">Indifferent</text></g>
+<g class="seg f-fearful" data-k="fearful/scared/helpless" data-name="Helpless" data-path="Fearful › Scared"><path d="M109.52 -304.93A324 324 0 0 1 132.54 -295.65L95.72 -213.53A234 234 0 0 0 79.1 -220.23Z"/><text transform="translate(104.29 -258.77) rotate(-68.05)" text-anchor="middle" dy="0.35em">Helpless</text></g>
+<g class="seg f-fearful" data-k="fearful/scared/frightened" data-name="Frightened" data-path="Fearful › Scared"><path d="M132.54 -295.65A324 324 0 0 1 154.78 -284.64L111.79 -205.57A234 234 0 0 0 95.72 -213.53Z"/><text transform="translate(123.8 -250.03) rotate(-63.66)" text-anchor="middle" dy="0.35em">Frightened</text></g>
+<g class="seg f-fearful" data-k="fearful/anxious/overwhelmed" data-name="Overwhelmed" data-path="Fearful › Anxious"><path d="M154.78 -284.64A324 324 0 0 1 176.12 -271.95L127.19 -196.41A234 234 0 0 0 111.79 -205.57Z"/><text transform="translate(142.57 -239.82) rotate(-59.27)" text-anchor="middle" dy="0.35em">Overwhelmed</text></g>
+<g class="seg f-fearful" data-k="fearful/anxious/worried" data-name="Worried" data-path="Fearful › Anxious"><path d="M176.12 -271.95A324 324 0 0 1 196.42 -257.67L141.86 -186.1A234 234 0 0 0 127.19 -196.41Z"/><text transform="translate(160.51 -228.2) rotate(-54.88)" text-anchor="middle" dy="0.35em">Worried</text></g>
+<g class="seg f-fearful" data-k="fearful/insecure/inadequate" data-name="Inadequate" data-path="Fearful › Insecure"><path d="M196.42 -257.67A324 324 0 0 1 215.57 -241.88L155.69 -174.69A234 234 0 0 0 141.86 -186.1Z"/><text transform="translate(177.51 -215.25) rotate(-50.49)" text-anchor="middle" dy="0.35em">Inadequate</text></g>
+<g class="seg f-fearful" data-k="fearful/insecure/inferior" data-name="Inferior" data-path="Fearful › Insecure"><path d="M215.57 -241.88A324 324 0 0 1 233.45 -224.67L168.6 -162.26A234 234 0 0 0 155.69 -174.69Z"/><text transform="translate(193.47 -201.03) rotate(-46.1)" text-anchor="middle" dy="0.35em">Inferior</text></g>
+<g class="seg f-fearful" data-k="fearful/weak/worthless" data-name="Worthless" data-path="Fearful › Weak"><path d="M233.45 -224.67A324 324 0 0 1 249.96 -206.14L180.53 -148.88A234 234 0 0 0 168.6 -162.26Z"/><text transform="translate(208.29 -185.63) rotate(-41.71)" text-anchor="middle" dy="0.35em">Worthless</text></g>
+<g class="seg f-fearful" data-k="fearful/weak/insignificant" data-name="Insignificant" data-path="Fearful › Weak"><path d="M249.96 -206.14A324 324 0 0 1 265.01 -186.4L191.4 -134.62A234 234 0 0 0 180.53 -148.88Z"/><text transform="translate(221.89 -169.14) rotate(-37.32)" text-anchor="middle" dy="0.35em">Insignificant</text></g>
+<g class="seg f-fearful" data-k="fearful/rejected/excluded" data-name="Excluded" data-path="Fearful › Rejected"><path d="M265.01 -186.4A324 324 0 0 1 278.5 -165.57L201.14 -119.58A234 234 0 0 0 191.4 -134.62Z"/><text transform="translate(234.18 -151.66) rotate(-32.93)" text-anchor="middle" dy="0.35em">Excluded</text></g>
+<g class="seg f-fearful" data-k="fearful/rejected/persecuted" data-name="Persecuted" data-path="Fearful › Rejected"><path d="M278.5 -165.57A324 324 0 0 1 290.36 -143.77L209.7 -103.83A234 234 0 0 0 201.14 -119.58Z"/><text transform="translate(245.1 -133.28) rotate(-28.54)" text-anchor="middle" dy="0.35em">Persecuted</text></g>
+<g class="seg f-fearful" data-k="fearful/threatened/nervous" data-name="Nervous" data-path="Fearful › Threatened"><path d="M290.36 -143.77A324 324 0 0 1 300.51 -121.12L217.04 -87.47A234 234 0 0 0 209.7 -103.83Z"/><text transform="translate(254.59 -114.13) rotate(-24.15)" text-anchor="middle" dy="0.35em">Nervous</text></g>
+<g class="seg f-fearful" data-k="fearful/threatened/exposed" data-name="Exposed" data-path="Fearful › Threatened"><path d="M300.51 -121.12A324 324 0 0 1 308.9 -97.76L223.09 -70.6A234 234 0 0 0 217.04 -87.47Z"/><text transform="translate(262.58 -94.31) rotate(-19.76)" text-anchor="middle" dy="0.35em">Exposed</text></g>
+<g class="seg f-angry" data-k="angry/let-down/betrayed" data-name="Betrayed" data-path="Angry › Let down"><path d="M308.9 -97.76A324 324 0 0 1 315.48 -73.82L227.84 -53.32A234 234 0 0 0 223.09 -70.6Z"/><text transform="translate(269.03 -73.93) rotate(-15.37)" text-anchor="middle" dy="0.35em">Betrayed</text></g>
+<g class="seg f-angry" data-k="angry/let-down/resentful" data-name="Resentful" data-path="Angry › Let down"><path d="M315.48 -73.82A324 324 0 0 1 320.2 -49.46L231.26 -35.72A234 234 0 0 0 227.84 -53.32Z"/><text transform="translate(273.9 -53.12) rotate(-10.98)" text-anchor="middle" dy="0.35em">Resentful</text></g>
+<g class="seg f-angry" data-k="angry/humiliated/disrespected" data-name="Disrespected" data-path="Angry › Humiliated"><path d="M320.2 -49.46A324 324 0 0 1 323.05 -24.8L233.31 -17.91A234 234 0 0 0 231.26 -35.72Z"/><text transform="translate(277.16 -32) rotate(-6.59)" text-anchor="middle" dy="0.35em">Disrespected</text></g>
+<g class="seg f-angry" data-k="angry/humiliated/ridiculed" data-name="Ridiculed" data-path="Angry › Humiliated"><path d="M323.05 -24.8A324 324 0 0 1 324 0L234 0A234 234 0 0 0 233.31 -17.91Z"/><text transform="translate(278.8 -10.69) rotate(-2.2)" text-anchor="middle" dy="0.35em">Ridiculed</text></g>
+<g class="seg f-angry" data-k="angry/bitter/indignant" data-name="Indignant" data-path="Angry › Bitter"><path d="M324 0A324 324 0 0 1 323.05 24.8L233.31 17.91A234 234 0 0 0 234 0Z"/><text transform="translate(278.8 10.69) rotate(2.2)" text-anchor="middle" dy="0.35em">Indignant</text></g>
+<g class="seg f-angry" data-k="angry/bitter/violated" data-name="Violated" data-path="Angry › Bitter"><path d="M323.05 24.8A324 324 0 0 1 320.2 49.46L231.26 35.72A234 234 0 0 0 233.31 17.91Z"/><text transform="translate(277.16 32) rotate(6.59)" text-anchor="middle" dy="0.35em">Violated</text></g>
+<g class="seg f-angry" data-k="angry/mad/furious" data-name="Furious" data-path="Angry › Mad"><path d="M320.2 49.46A324 324 0 0 1 315.48 73.82L227.84 53.32A234 234 0 0 0 231.26 35.72Z"/><text transform="translate(273.9 53.12) rotate(10.98)" text-anchor="middle" dy="0.35em">Furious</text></g>
+<g class="seg f-angry" data-k="angry/mad/jealous" data-name="Jealous" data-path="Angry › Mad"><path d="M315.48 73.82A324 324 0 0 1 308.9 97.76L223.09 70.6A234 234 0 0 0 227.84 53.32Z"/><text transform="translate(269.03 73.93) rotate(15.37)" text-anchor="middle" dy="0.35em">Jealous</text></g>
+<g class="seg f-angry" data-k="angry/aggressive/provoked" data-name="Provoked" data-path="Angry › Aggressive"><path d="M308.9 97.76A324 324 0 0 1 300.51 121.12L217.04 87.47A234 234 0 0 0 223.09 70.6Z"/><text transform="translate(262.58 94.31) rotate(19.76)" text-anchor="middle" dy="0.35em">Provoked</text></g>
+<g class="seg f-angry" data-k="angry/aggressive/hostile" data-name="Hostile" data-path="Angry › Aggressive"><path d="M300.51 121.12A324 324 0 0 1 290.36 143.77L209.7 103.83A234 234 0 0 0 217.04 87.47Z"/><text transform="translate(254.59 114.13) rotate(24.15)" text-anchor="middle" dy="0.35em">Hostile</text></g>
+<g class="seg f-angry" data-k="angry/frustrated/infuriated" data-name="Infuriated" data-path="Angry › Frustrated"><path d="M290.36 143.77A324 324 0 0 1 278.5 165.57L201.14 119.58A234 234 0 0 0 209.7 103.83Z"/><text transform="translate(245.1 133.28) rotate(28.54)" text-anchor="middle" dy="0.35em">Infuriated</text></g>
+<g class="seg f-angry" data-k="angry/frustrated/annoyed" data-name="Annoyed" data-path="Angry › Frustrated"><path d="M278.5 165.57A324 324 0 0 1 265.01 186.4L191.4 134.62A234 234 0 0 0 201.14 119.58Z"/><text transform="translate(234.18 151.66) rotate(32.93)" text-anchor="middle" dy="0.35em">Annoyed</text></g>
+<g class="seg f-angry" data-k="angry/distant/withdrawn" data-name="Withdrawn" data-path="Angry › Distant"><path d="M265.01 186.4A324 324 0 0 1 249.96 206.14L180.53 148.88A234 234 0 0 0 191.4 134.62Z"/><text transform="translate(221.89 169.14) rotate(37.32)" text-anchor="middle" dy="0.35em">Withdrawn</text></g>
+<g class="seg f-angry" data-k="angry/distant/numb" data-name="Numb" data-path="Angry › Distant"><path d="M249.96 206.14A324 324 0 0 1 233.45 224.67L168.6 162.26A234 234 0 0 0 180.53 148.88Z"/><text transform="translate(208.29 185.63) rotate(41.71)" text-anchor="middle" dy="0.35em">Numb</text></g>
+<g class="seg f-angry" data-k="angry/critical/sceptical" data-name="Sceptical" data-path="Angry › Critical"><path d="M233.45 224.67A324 324 0 0 1 215.57 241.88L155.69 174.69A234 234 0 0 0 168.6 162.26Z"/><text transform="translate(193.47 201.03) rotate(46.1)" text-anchor="middle" dy="0.35em">Sceptical</text></g>
+<g class="seg f-angry" data-k="angry/critical/dismissive" data-name="Dismissive" data-path="Angry › Critical"><path d="M215.57 241.88A324 324 0 0 1 196.42 257.67L141.86 186.1A234 234 0 0 0 155.69 174.69Z"/><text transform="translate(177.51 215.25) rotate(50.49)" text-anchor="middle" dy="0.35em">Dismissive</text></g>
+<g class="seg f-disgusted" data-k="disgusted/disapproving/judgmental" data-name="Judgmental" data-path="Disgusted › Disapproving"><path d="M196.42 257.67A324 324 0 0 1 176.12 271.95L127.19 196.41A234 234 0 0 0 141.86 186.1Z"/><text transform="translate(160.51 228.2) rotate(54.88)" text-anchor="middle" dy="0.35em">Judgmental</text></g>
+<g class="seg f-disgusted" data-k="disgusted/disapproving/embarrassed" data-name="Embarrassed" data-path="Disgusted › Disapproving"><path d="M176.12 271.95A324 324 0 0 1 154.78 284.64L111.79 205.57A234 234 0 0 0 127.19 196.41Z"/><text transform="translate(142.57 239.82) rotate(59.27)" text-anchor="middle" dy="0.35em">Embarrassed</text></g>
+<g class="seg f-disgusted" data-k="disgusted/disappointed/appalled" data-name="Appalled" data-path="Disgusted › Disappointed"><path d="M154.78 284.64A324 324 0 0 1 132.54 295.65L95.72 213.53A234 234 0 0 0 111.79 205.57Z"/><text transform="translate(123.8 250.03) rotate(63.66)" text-anchor="middle" dy="0.35em">Appalled</text></g>
+<g class="seg f-disgusted" data-k="disgusted/disappointed/revolted" data-name="Revolted" data-path="Disgusted › Disappointed"><path d="M132.54 295.65A324 324 0 0 1 109.52 304.93L79.1 220.23A234 234 0 0 0 95.72 213.53Z"/><text transform="translate(104.29 258.77) rotate(68.05)" text-anchor="middle" dy="0.35em">Revolted</text></g>
+<g class="seg f-disgusted" data-k="disgusted/awful/nauseated" data-name="Nauseated" data-path="Disgusted › Awful"><path d="M109.52 304.93A324 324 0 0 1 85.85 312.42L62.01 225.64A234 234 0 0 0 79.1 220.23Z"/><text transform="translate(84.18 266) rotate(72.44)" text-anchor="middle" dy="0.35em">Nauseated</text></g>
+<g class="seg f-disgusted" data-k="disgusted/awful/detestable" data-name="Detestable" data-path="Disgusted › Awful"><path d="M85.85 312.42A324 324 0 0 1 61.69 318.07L44.55 229.72A234 234 0 0 0 62.01 225.64Z"/><text transform="translate(63.57 271.66) rotate(76.83)" text-anchor="middle" dy="0.35em">Detestable</text></g>
+<g class="seg f-disgusted" data-k="disgusted/repelled/horrified" data-name="Horrified" data-path="Disgusted › Repelled"><path d="M61.69 318.07A324 324 0 0 1 37.16 321.86L26.84 232.46A234 234 0 0 0 44.55 229.72Z"/><text transform="translate(42.59 275.73) rotate(81.22)" text-anchor="middle" dy="0.35em">Horrified</text></g>
+<g class="seg f-disgusted" data-k="disgusted/repelled/hesitant" data-name="Hesitant" data-path="Disgusted › Repelled"><path d="M37.16 321.86A324 324 0 0 1 12.41 323.76L8.96 233.83A234 234 0 0 0 26.84 232.46Z"/><text transform="translate(21.36 278.18) rotate(85.61)" text-anchor="middle" dy="0.35em">Hesitant</text></g>
+<g class="seg f-sad" data-k="sad/hurt/embarrassed" data-name="Embarrassed" data-path="Sad › Hurt"><path d="M12.41 323.76A324 324 0 0 1 -12.41 323.76L-8.96 233.83A234 234 0 0 0 8.96 233.83Z"/><text transform="translate(0 279) rotate(90)" text-anchor="middle" dy="0.35em">Embarrassed</text></g>
+<g class="seg f-sad" data-k="sad/hurt/disappointed" data-name="Disappointed" data-path="Sad › Hurt"><path d="M-12.41 323.76A324 324 0 0 1 -37.16 321.86L-26.84 232.46A234 234 0 0 0 -8.96 233.83Z"/><text transform="translate(-21.36 278.18) rotate(274.39)" text-anchor="middle" dy="0.35em">Disappointed</text></g>
+<g class="seg f-sad" data-k="sad/depressed/inferior" data-name="Inferior" data-path="Sad › Depressed"><path d="M-37.16 321.86A324 324 0 0 1 -61.69 318.07L-44.55 229.72A234 234 0 0 0 -26.84 232.46Z"/><text transform="translate(-42.59 275.73) rotate(278.78)" text-anchor="middle" dy="0.35em">Inferior</text></g>
+<g class="seg f-sad" data-k="sad/depressed/empty" data-name="Empty" data-path="Sad › Depressed"><path d="M-61.69 318.07A324 324 0 0 1 -85.85 312.42L-62.01 225.64A234 234 0 0 0 -44.55 229.72Z"/><text transform="translate(-63.57 271.66) rotate(283.17)" text-anchor="middle" dy="0.35em">Empty</text></g>
+<g class="seg f-sad" data-k="sad/guilty/remorseful" data-name="Remorseful" data-path="Sad › Guilty"><path d="M-85.85 312.42A324 324 0 0 1 -109.52 304.93L-79.1 220.23A234 234 0 0 0 -62.01 225.64Z"/><text transform="translate(-84.18 266) rotate(287.56)" text-anchor="middle" dy="0.35em">Remorseful</text></g>
+<g class="seg f-sad" data-k="sad/guilty/ashamed" data-name="Ashamed" data-path="Sad › Guilty"><path d="M-109.52 304.93A324 324 0 0 1 -132.54 295.65L-95.72 213.53A234 234 0 0 0 -79.1 220.23Z"/><text transform="translate(-104.29 258.77) rotate(291.95)" text-anchor="middle" dy="0.35em">Ashamed</text></g>
+<g class="seg f-sad" data-k="sad/despair/powerless" data-name="Powerless" data-path="Sad › Despair"><path d="M-132.54 295.65A324 324 0 0 1 -154.78 284.64L-111.79 205.57A234 234 0 0 0 -95.72 213.53Z"/><text transform="translate(-123.8 250.03) rotate(296.34)" text-anchor="middle" dy="0.35em">Powerless</text></g>
+<g class="seg f-sad" data-k="sad/despair/grief" data-name="Grief" data-path="Sad › Despair"><path d="M-154.78 284.64A324 324 0 0 1 -176.12 271.95L-127.19 196.41A234 234 0 0 0 -111.79 205.57Z"/><text transform="translate(-142.57 239.82) rotate(300.73)" text-anchor="middle" dy="0.35em">Grief</text></g>
+<g class="seg f-sad" data-k="sad/vulnerable/fragile" data-name="Fragile" data-path="Sad › Vulnerable"><path d="M-176.12 271.95A324 324 0 0 1 -196.42 257.67L-141.86 186.1A234 234 0 0 0 -127.19 196.41Z"/><text transform="translate(-160.51 228.2) rotate(305.12)" text-anchor="middle" dy="0.35em">Fragile</text></g>
+<g class="seg f-sad" data-k="sad/vulnerable/victimised" data-name="Victimised" data-path="Sad › Vulnerable"><path d="M-196.42 257.67A324 324 0 0 1 -215.57 241.88L-155.69 174.69A234 234 0 0 0 -141.86 186.1Z"/><text transform="translate(-177.51 215.25) rotate(309.51)" text-anchor="middle" dy="0.35em">Victimised</text></g>
+<g class="seg f-sad" data-k="sad/lonely/abandoned" data-name="Abandoned" data-path="Sad › Lonely"><path d="M-215.57 241.88A324 324 0 0 1 -233.45 224.67L-168.6 162.26A234 234 0 0 0 -155.69 174.69Z"/><text transform="translate(-193.47 201.03) rotate(313.9)" text-anchor="middle" dy="0.35em">Abandoned</text></g>
+<g class="seg f-sad" data-k="sad/lonely/isolated" data-name="Isolated" data-path="Sad › Lonely"><path d="M-233.45 224.67A324 324 0 0 1 -249.96 206.14L-180.53 148.88A234 234 0 0 0 -168.6 162.26Z"/><text transform="translate(-208.29 185.63) rotate(318.29)" text-anchor="middle" dy="0.35em">Isolated</text></g>
+</g>
+<g class="w-ring w-l2">
+<g class="seg f-happy" data-k="happy/optimistic" data-name="Optimistic" data-path="Happy"><path d="M-180.53 148.88A234 234 0 0 1 -201.14 119.58L-127.22 75.63A148 148 0 0 0 -114.18 94.16Z"/><text transform="translate(-156.22 109.89) rotate(324.88)" text-anchor="middle" dy="0.35em">Optimistic</text></g>
+<g class="seg f-happy" data-k="happy/trusting" data-name="Trusting" data-path="Happy"><path d="M-201.14 119.58A234 234 0 0 1 -217.04 87.47L-137.27 55.32A148 148 0 0 0 -127.22 75.63Z"/><text transform="translate(-171.17 84.75) rotate(333.66)" text-anchor="middle" dy="0.35em">Trusting</text></g>
+<g class="seg f-happy" data-k="happy/peaceful" data-name="Peaceful" data-path="Happy"><path d="M-217.04 87.47A234 234 0 0 1 -227.84 53.32L-144.11 33.72A148 148 0 0 0 -137.27 55.32Z"/><text transform="translate(-182.1 57.63) rotate(342.44)" text-anchor="middle" dy="0.35em">Peaceful</text></g>
+<g class="seg f-happy" data-k="happy/powerful" data-name="Powerful" data-path="Happy"><path d="M-227.84 53.32A234 234 0 0 1 -233.31 17.91L-147.57 11.33A148 148 0 0 0 -144.11 33.72Z"/><text transform="translate(-188.76 29.16) rotate(351.22)" text-anchor="middle" dy="0.35em">Powerful</text></g>
+<g class="seg f-happy" data-k="happy/accepted" data-name="Accepted" data-path="Happy"><path d="M-233.31 17.91A234 234 0 0 1 -233.31 -17.91L-147.57 -11.33A148 148 0 0 0 -147.57 11.33Z"/><text transform="translate(-191 0) rotate(360)" text-anchor="middle" dy="0.35em">Accepted</text></g>
+<g class="seg f-happy" data-k="happy/proud" data-name="Proud" data-path="Happy"><path d="M-233.31 -17.91A234 234 0 0 1 -227.84 -53.32L-144.11 -33.72A148 148 0 0 0 -147.57 -11.33Z"/><text transform="translate(-188.76 -29.16) rotate(368.78)" text-anchor="middle" dy="0.35em">Proud</text></g>
+<g class="seg f-happy" data-k="happy/interested" data-name="Interested" data-path="Happy"><path d="M-227.84 -53.32A234 234 0 0 1 -217.04 -87.47L-137.27 -55.32A148 148 0 0 0 -144.11 -33.72Z"/><text transform="translate(-182.1 -57.63) rotate(377.56)" text-anchor="middle" dy="0.35em">Interested</text></g>
+<g class="seg f-happy" data-k="happy/content" data-name="Content" data-path="Happy"><path d="M-217.04 -87.47A234 234 0 0 1 -201.14 -119.58L-127.22 -75.63A148 148 0 0 0 -137.27 -55.32Z"/><text transform="translate(-171.17 -84.75) rotate(386.34)" text-anchor="middle" dy="0.35em">Content</text></g>
+<g class="seg f-happy" data-k="happy/playful" data-name="Playful" data-path="Happy"><path d="M-201.14 -119.58A234 234 0 0 1 -180.53 -148.88L-114.18 -94.16A148 148 0 0 0 -127.22 -75.63Z"/><text transform="translate(-156.22 -109.89) rotate(395.12)" text-anchor="middle" dy="0.35em">Playful</text></g>
+<g class="seg f-surprised" data-k="surprised/excited" data-name="Excited" data-path="Surprised"><path d="M-180.53 -148.88A234 234 0 0 1 -155.69 -174.69L-98.47 -110.49A148 148 0 0 0 -114.18 -94.16Z"/><text transform="translate(-137.62 -132.45) rotate(403.9)" text-anchor="middle" dy="0.35em">Excited</text></g>
+<g class="seg f-surprised" data-k="surprised/amazed" data-name="Amazed" data-path="Surprised"><path d="M-155.69 -174.69A234 234 0 0 1 -127.19 -196.41L-80.45 -124.23A148 148 0 0 0 -98.47 -110.49Z"/><text transform="translate(-115.79 -151.9) rotate(412.68)" text-anchor="middle" dy="0.35em">Amazed</text></g>
+<g class="seg f-surprised" data-k="surprised/confused" data-name="Confused" data-path="Surprised"><path d="M-127.19 -196.41A234 234 0 0 1 -95.72 -213.53L-60.54 -135.05A148 148 0 0 0 -80.45 -124.23Z"/><text transform="translate(-91.24 -167.8) rotate(421.46)" text-anchor="middle" dy="0.35em">Confused</text></g>
+<g class="seg f-surprised" data-k="surprised/startled" data-name="Startled" data-path="Surprised"><path d="M-95.72 -213.53A234 234 0 0 1 -62.01 -225.64L-39.22 -142.71A148 148 0 0 0 -60.54 -135.05Z"/><text transform="translate(-64.56 -179.76) rotate(430.24)" text-anchor="middle" dy="0.35em">Startled</text></g>
+<g class="seg f-bad" data-k="bad/tired" data-name="Tired" data-path="Bad"><path d="M-62.01 -225.64A234 234 0 0 1 -26.84 -232.46L-16.97 -147.02A148 148 0 0 0 -39.22 -142.71Z"/><text transform="translate(-36.36 -187.51) rotate(439.02)" text-anchor="middle" dy="0.35em">Tired</text></g>
+<g class="seg f-bad" data-k="bad/stressed" data-name="Stressed" data-path="Bad"><path d="M-26.84 -232.46A234 234 0 0 1 8.96 -233.83L5.67 -147.89A148 148 0 0 0 -16.97 -147.02Z"/><text transform="translate(-7.32 -190.86) rotate(447.8)" text-anchor="middle" dy="0.35em">Stressed</text></g>
+<g class="seg f-bad" data-k="bad/busy" data-name="Busy" data-path="Bad"><path d="M8.96 -233.83A234 234 0 0 1 44.55 -229.72L28.18 -145.29A148 148 0 0 0 5.67 -147.89Z"/><text transform="translate(21.9 -189.74) rotate(-83.41)" text-anchor="middle" dy="0.35em">Busy</text></g>
+<g class="seg f-bad" data-k="bad/bored" data-name="Bored" data-path="Bad"><path d="M44.55 -229.72A234 234 0 0 1 79.1 -220.23L50.03 -139.29A148 148 0 0 0 28.18 -145.29Z"/><text transform="translate(50.61 -184.17) rotate(-74.63)" text-anchor="middle" dy="0.35em">Bored</text></g>
+<g class="seg f-fearful" data-k="fearful/scared" data-name="Scared" data-path="Fearful"><path d="M79.1 -220.23A234 234 0 0 1 111.79 -205.57L70.7 -130.02A148 148 0 0 0 50.03 -139.29Z"/><text transform="translate(78.13 -174.29) rotate(-65.85)" text-anchor="middle" dy="0.35em">Scared</text></g>
+<g class="seg f-fearful" data-k="fearful/anxious" data-name="Anxious" data-path="Fearful"><path d="M111.79 -205.57A234 234 0 0 1 141.86 -186.1L89.72 -117.7A148 148 0 0 0 70.7 -130.02Z"/><text transform="translate(103.82 -160.32) rotate(-57.07)" text-anchor="middle" dy="0.35em">Anxious</text></g>
+<g class="seg f-fearful" data-k="fearful/insecure" data-name="Insecure" data-path="Fearful"><path d="M141.86 -186.1A234 234 0 0 1 168.6 -162.26L106.64 -102.63A148 148 0 0 0 89.72 -117.7Z"/><text transform="translate(127.08 -142.59) rotate(-48.29)" text-anchor="middle" dy="0.35em">Insecure</text></g>
+<g class="seg f-fearful" data-k="fearful/weak" data-name="Weak" data-path="Fearful"><path d="M168.6 -162.26A234 234 0 0 1 191.4 -134.62L121.05 -85.15A148 148 0 0 0 106.64 -102.63Z"/><text transform="translate(147.35 -121.52) rotate(-39.51)" text-anchor="middle" dy="0.35em">Weak</text></g>
+<g class="seg f-fearful" data-k="fearful/rejected" data-name="Rejected" data-path="Fearful"><path d="M191.4 -134.62A234 234 0 0 1 209.7 -103.83L132.63 -65.67A148 148 0 0 0 121.05 -85.15Z"/><text transform="translate(164.18 -97.6) rotate(-30.73)" text-anchor="middle" dy="0.35em">Rejected</text></g>
+<g class="seg f-fearful" data-k="fearful/threatened" data-name="Threatened" data-path="Fearful"><path d="M209.7 -103.83A234 234 0 0 1 223.09 -70.6L141.1 -44.65A148 148 0 0 0 132.63 -65.67Z"/><text transform="translate(177.15 -71.4) rotate(-21.95)" text-anchor="middle" dy="0.35em">Threatened</text></g>
+<g class="seg f-angry" data-k="angry/let-down" data-name="Let down" data-path="Angry"><path d="M223.09 -70.6A234 234 0 0 1 231.26 -35.72L146.27 -22.59A148 148 0 0 0 141.1 -44.65Z"/><text transform="translate(185.98 -43.52) rotate(-13.17)" text-anchor="middle" dy="0.35em">Let down</text></g>
+<g class="seg f-angry" data-k="angry/humiliated" data-name="Humiliated" data-path="Angry"><path d="M231.26 -35.72A234 234 0 0 1 234 0L148 0A148 148 0 0 0 146.27 -22.59Z"/><text transform="translate(190.44 -14.62) rotate(-4.39)" text-anchor="middle" dy="0.35em">Humiliated</text></g>
+<g class="seg f-angry" data-k="angry/bitter" data-name="Bitter" data-path="Angry"><path d="M234 0A234 234 0 0 1 231.26 35.72L146.27 22.59A148 148 0 0 0 148 0Z"/><text transform="translate(190.44 14.62) rotate(4.39)" text-anchor="middle" dy="0.35em">Bitter</text></g>
+<g class="seg f-angry" data-k="angry/mad" data-name="Mad" data-path="Angry"><path d="M231.26 35.72A234 234 0 0 1 223.09 70.6L141.1 44.65A148 148 0 0 0 146.27 22.59Z"/><text transform="translate(185.98 43.52) rotate(13.17)" text-anchor="middle" dy="0.35em">Mad</text></g>
+<g class="seg f-angry" data-k="angry/aggressive" data-name="Aggressive" data-path="Angry"><path d="M223.09 70.6A234 234 0 0 1 209.7 103.83L132.63 65.67A148 148 0 0 0 141.1 44.65Z"/><text transform="translate(177.15 71.4) rotate(21.95)" text-anchor="middle" dy="0.35em">Aggressive</text></g>
+<g class="seg f-angry" data-k="angry/frustrated" data-name="Frustrated" data-path="Angry"><path d="M209.7 103.83A234 234 0 0 1 191.4 134.62L121.05 85.15A148 148 0 0 0 132.63 65.67Z"/><text transform="translate(164.18 97.6) rotate(30.73)" text-anchor="middle" dy="0.35em">Frustrated</text></g>
+<g class="seg f-angry" data-k="angry/distant" data-name="Distant" data-path="Angry"><path d="M191.4 134.62A234 234 0 0 1 168.6 162.26L106.64 102.63A148 148 0 0 0 121.05 85.15Z"/><text transform="translate(147.35 121.52) rotate(39.51)" text-anchor="middle" dy="0.35em">Distant</text></g>
+<g class="seg f-angry" data-k="angry/critical" data-name="Critical" data-path="Angry"><path d="M168.6 162.26A234 234 0 0 1 141.86 186.1L89.72 117.7A148 148 0 0 0 106.64 102.63Z"/><text transform="translate(127.08 142.59) rotate(48.29)" text-anchor="middle" dy="0.35em">Critical</text></g>
+<g class="seg f-disgusted" data-k="disgusted/disapproving" data-name="Disapproving" data-path="Disgusted"><path d="M141.86 186.1A234 234 0 0 1 111.79 205.57L70.7 130.02A148 148 0 0 0 89.72 117.7Z"/><text transform="translate(103.82 160.32) rotate(57.07)" text-anchor="middle" dy="0.35em">Disapproving</text></g>
+<g class="seg f-disgusted" data-k="disgusted/disappointed" data-name="Disappointed" data-path="Disgusted"><path d="M111.79 205.57A234 234 0 0 1 79.1 220.23L50.03 139.29A148 148 0 0 0 70.7 130.02Z"/><text transform="translate(78.13 174.29) rotate(65.85)" text-anchor="middle" dy="0.35em">Disappointed</text></g>
+<g class="seg f-disgusted" data-k="disgusted/awful" data-name="Awful" data-path="Disgusted"><path d="M79.1 220.23A234 234 0 0 1 44.55 229.72L28.18 145.29A148 148 0 0 0 50.03 139.29Z"/><text transform="translate(50.61 184.17) rotate(74.63)" text-anchor="middle" dy="0.35em">Awful</text></g>
+<g class="seg f-disgusted" data-k="disgusted/repelled" data-name="Repelled" data-path="Disgusted"><path d="M44.55 229.72A234 234 0 0 1 8.96 233.83L5.67 147.89A148 148 0 0 0 28.18 145.29Z"/><text transform="translate(21.9 189.74) rotate(83.41)" text-anchor="middle" dy="0.35em">Repelled</text></g>
+<g class="seg f-sad" data-k="sad/hurt" data-name="Hurt" data-path="Sad"><path d="M8.96 233.83A234 234 0 0 1 -26.84 232.46L-16.97 147.02A148 148 0 0 0 5.67 147.89Z"/><text transform="translate(-7.32 190.86) rotate(272.2)" text-anchor="middle" dy="0.35em">Hurt</text></g>
+<g class="seg f-sad" data-k="sad/depressed" data-name="Depressed" data-path="Sad"><path d="M-26.84 232.46A234 234 0 0 1 -62.01 225.64L-39.22 142.71A148 148 0 0 0 -16.97 147.02Z"/><text transform="translate(-36.36 187.51) rotate(280.98)" text-anchor="middle" dy="0.35em">Depressed</text></g>
+<g class="seg f-sad" data-k="sad/guilty" data-name="Guilty" data-path="Sad"><path d="M-62.01 225.64A234 234 0 0 1 -95.72 213.53L-60.54 135.05A148 148 0 0 0 -39.22 142.71Z"/><text transform="translate(-64.56 179.76) rotate(289.76)" text-anchor="middle" dy="0.35em">Guilty</text></g>
+<g class="seg f-sad" data-k="sad/despair" data-name="Despair" data-path="Sad"><path d="M-95.72 213.53A234 234 0 0 1 -127.19 196.41L-80.45 124.23A148 148 0 0 0 -60.54 135.05Z"/><text transform="translate(-91.24 167.8) rotate(298.54)" text-anchor="middle" dy="0.35em">Despair</text></g>
+<g class="seg f-sad" data-k="sad/vulnerable" data-name="Vulnerable" data-path="Sad"><path d="M-127.19 196.41A234 234 0 0 1 -155.69 174.69L-98.47 110.49A148 148 0 0 0 -80.45 124.23Z"/><text transform="translate(-115.79 151.9) rotate(307.32)" text-anchor="middle" dy="0.35em">Vulnerable</text></g>
+<g class="seg f-sad" data-k="sad/lonely" data-name="Lonely" data-path="Sad"><path d="M-155.69 174.69A234 234 0 0 1 -180.53 148.88L-114.18 94.16A148 148 0 0 0 -98.47 110.49Z"/><text transform="translate(-137.62 132.45) rotate(316.1)" text-anchor="middle" dy="0.35em">Lonely</text></g>
+</g>
+<g class="w-ring w-l1">
+<g class="seg f-happy" data-k="happy" data-name="Happy" data-path=""><path d="M-114.18 94.16A148 148 0 0 1 -114.18 -94.16L-58.63 -48.35A76 76 0 0 0 -58.63 48.35Z"/><text><textPath href="#ew-arc-happy" startOffset="50%" text-anchor="middle">Happy</textPath></text></g>
+<g class="seg f-surprised" data-k="surprised" data-name="Surprised" data-path=""><path d="M-114.18 -94.16A148 148 0 0 1 -39.22 -142.71L-20.14 -73.28A76 76 0 0 0 -58.63 -48.35Z"/><text><textPath href="#ew-arc-surprised" startOffset="50%" text-anchor="middle">Surprised</textPath></text></g>
+<g class="seg f-bad" data-k="bad" data-name="Bad" data-path=""><path d="M-39.22 -142.71A148 148 0 0 1 50.03 -139.29L25.69 -71.53A76 76 0 0 0 -20.14 -73.28Z"/><text><textPath href="#ew-arc-bad" startOffset="50%" text-anchor="middle">Bad</textPath></text></g>
+<g class="seg f-fearful" data-k="fearful" data-name="Fearful" data-path=""><path d="M50.03 -139.29A148 148 0 0 1 141.1 -44.65L72.46 -22.93A76 76 0 0 0 25.69 -71.53Z"/><text><textPath href="#ew-arc-fearful" startOffset="50%" text-anchor="middle">Fearful</textPath></text></g>
+<g class="seg f-angry" data-k="angry" data-name="Angry" data-path=""><path d="M141.1 -44.65A148 148 0 0 1 89.72 117.7L46.07 60.44A76 76 0 0 0 72.46 -22.93Z"/><text><textPath href="#ew-arc-angry" startOffset="50%" text-anchor="middle">Angry</textPath></text></g>
+<g class="seg f-disgusted" data-k="disgusted" data-name="Disgusted" data-path=""><path d="M89.72 117.7A148 148 0 0 1 5.67 147.89L2.91 75.94A76 76 0 0 0 46.07 60.44Z"/><text><textPath href="#ew-arc-disgusted" startOffset="50%" text-anchor="middle">Disgusted</textPath></text></g>
+<g class="seg f-sad" data-k="sad" data-name="Sad" data-path=""><path d="M5.67 147.89A148 148 0 0 1 -114.18 94.16L-58.63 48.35A76 76 0 0 0 2.91 75.94Z"/><text><textPath href="#ew-arc-sad" startOffset="50%" text-anchor="middle">Sad</textPath></text></g>
+</g>
+<g class="w-center">
+<text class="wc-1" y="-4" text-anchor="middle">Emotion wheel</text>
+<text class="wc-2" y="17" text-anchor="middle">point at a segment</text>
+</g>
+</svg>
+  </div>
+  <figcaption id="cap-wheel"><b>Figure 6. The emotion wheel</b>, after <a class="cite" href="#ref-roberts">Roberts (2024)</a>. Primary emotions in the inner ring branch into secondary and tertiary emotions. A few words appear on two branches: overwhelmed, embarrassed, inferior and disappointed. Point at a segment to trace its branch. The same colours mark primary emotions everywhere on this page. <a href="/assets/images/emosical/emotion-wheel.svg" download>Download the wheel as SVG</a>.</figcaption>
+</figure>
+
+<details class="wheel-details">
+  <summary>Read the wheel as a list</summary>
+  <ul class="wheel-list">
+<li class="f-happy"><span class="wl-p">Happy</span>
+  <ul><li><span class="wl-s">Optimistic</span> <span class="wl-t">Inspired, Hopeful</span></li><li><span class="wl-s">Trusting</span> <span class="wl-t">Intimate, Sensitive</span></li><li><span class="wl-s">Peaceful</span> <span class="wl-t">Thankful, Loving</span></li><li><span class="wl-s">Powerful</span> <span class="wl-t">Creative, Courageous</span></li><li><span class="wl-s">Accepted</span> <span class="wl-t">Valued, Respected</span></li><li><span class="wl-s">Proud</span> <span class="wl-t">Confident, Successful</span></li><li><span class="wl-s">Interested</span> <span class="wl-t">Inquisitive, Curious</span></li><li><span class="wl-s">Content</span> <span class="wl-t">Joyful, Free</span></li><li><span class="wl-s">Playful</span> <span class="wl-t">Cheeky, Aroused</span></li></ul></li>
+<li class="f-surprised"><span class="wl-p">Surprised</span>
+  <ul><li><span class="wl-s">Excited</span> <span class="wl-t">Energetic, Eager</span></li><li><span class="wl-s">Amazed</span> <span class="wl-t">Awe, Astonished</span></li><li><span class="wl-s">Confused</span> <span class="wl-t">Perplexed, Disillusioned</span></li><li><span class="wl-s">Startled</span> <span class="wl-t">Dismayed, Shocked</span></li></ul></li>
+<li class="f-bad"><span class="wl-p">Bad</span>
+  <ul><li><span class="wl-s">Tired</span> <span class="wl-t">Unfocussed, Sleepy</span></li><li><span class="wl-s">Stressed</span> <span class="wl-t">Out of control, Overwhelmed</span></li><li><span class="wl-s">Busy</span> <span class="wl-t">Rushed, Pressured</span></li><li><span class="wl-s">Bored</span> <span class="wl-t">Apathetic, Indifferent</span></li></ul></li>
+<li class="f-fearful"><span class="wl-p">Fearful</span>
+  <ul><li><span class="wl-s">Scared</span> <span class="wl-t">Helpless, Frightened</span></li><li><span class="wl-s">Anxious</span> <span class="wl-t">Overwhelmed, Worried</span></li><li><span class="wl-s">Insecure</span> <span class="wl-t">Inadequate, Inferior</span></li><li><span class="wl-s">Weak</span> <span class="wl-t">Worthless, Insignificant</span></li><li><span class="wl-s">Rejected</span> <span class="wl-t">Excluded, Persecuted</span></li><li><span class="wl-s">Threatened</span> <span class="wl-t">Nervous, Exposed</span></li></ul></li>
+<li class="f-angry"><span class="wl-p">Angry</span>
+  <ul><li><span class="wl-s">Let down</span> <span class="wl-t">Betrayed, Resentful</span></li><li><span class="wl-s">Humiliated</span> <span class="wl-t">Disrespected, Ridiculed</span></li><li><span class="wl-s">Bitter</span> <span class="wl-t">Indignant, Violated</span></li><li><span class="wl-s">Mad</span> <span class="wl-t">Furious, Jealous</span></li><li><span class="wl-s">Aggressive</span> <span class="wl-t">Provoked, Hostile</span></li><li><span class="wl-s">Frustrated</span> <span class="wl-t">Infuriated, Annoyed</span></li><li><span class="wl-s">Distant</span> <span class="wl-t">Withdrawn, Numb</span></li><li><span class="wl-s">Critical</span> <span class="wl-t">Sceptical, Dismissive</span></li></ul></li>
+<li class="f-disgusted"><span class="wl-p">Disgusted</span>
+  <ul><li><span class="wl-s">Disapproving</span> <span class="wl-t">Judgmental, Embarrassed</span></li><li><span class="wl-s">Disappointed</span> <span class="wl-t">Appalled, Revolted</span></li><li><span class="wl-s">Awful</span> <span class="wl-t">Nauseated, Detestable</span></li><li><span class="wl-s">Repelled</span> <span class="wl-t">Horrified, Hesitant</span></li></ul></li>
+<li class="f-sad"><span class="wl-p">Sad</span>
+  <ul><li><span class="wl-s">Hurt</span> <span class="wl-t">Embarrassed, Disappointed</span></li><li><span class="wl-s">Depressed</span> <span class="wl-t">Inferior, Empty</span></li><li><span class="wl-s">Guilty</span> <span class="wl-t">Remorseful, Ashamed</span></li><li><span class="wl-s">Despair</span> <span class="wl-t">Powerless, Grief</span></li><li><span class="wl-s">Vulnerable</span> <span class="wl-t">Fragile, Victimised</span></li><li><span class="wl-s">Lonely</span> <span class="wl-t">Abandoned, Isolated</span></li></ul></li>
+</ul>
+</details>
+
+<h3>A small program instead of a long prompt</h3>
+<p>We wrote the tagger as a DSPy program <a class="cite" href="#ref-dspy">(Khattab et al., 2023)</a>. Its <em>signature</em> declares what the model receives, the context above, and what it must return. The program itself is a short chain of thought <a class="cite" href="#ref-cot">(Wei et al., 2022)</a> in three modules (<a href="#fig-program">Figure 7</a>):</p>
+
+<ol>
+  <li><b>Rationale.</b> Describe the situation the speaker is in.</li>
+  <li><b>Pick a tag.</b> Choose an emotion from the wheel, guided by that rationale. A DSPy assertion <a class="cite" href="#ref-assert">(Singhvi et al., 2024)</a> checks that the answer really is on the wheel; if it is not, DSPy backtracks and the model tries again.</li>
+  <li><b>Fall back.</b> If the retries run out, the model first picks one of the seven primary emotions and then one of the emotions on that branch.</li>
+</ol>
+
+<p>We hand-labelled fifty examples, each with its correct tag and a written rationale, and let DSPy's BootstrapFewShotWithRandomSearch optimiser tune the program on GPT-3.5 Turbo <a class="cite" href="#ref-gpt">(Brown et al., 2020)</a>.</p>
+
+<figure class="wide" id="fig-program" aria-labelledby="cap-program">
+  <div class="scroll-x">
+  <svg class="dgm" viewBox="0 0 960 336" role="img" aria-labelledby="prog-t prog-d">
+    <title id="prog-t">The tagging program</title>
+    <desc id="prog-d">Four kinds of context, global persona, scene summary, visual description, and the character with the line, fill a DSPy signature. A chain of thought runs three modules: module 1 writes a rationale; module 2 picks a tag from the wheel and retries while the tag is not on the wheel; when the retries run out, module 3 picks a primary emotion and then one of its branches. The result is the emotion tag.</desc>
+    <defs>
+      <marker id="f7-ah" viewBox="0 0 10 8" refX="9.6" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0 0 10 4 0 8 2.6 4z"/></marker>
+    </defs>
+    <text x="8" y="13" font-size="10.5" font-weight="600" letter-spacing="1.2" class="t-3">CONTEXT FOR EACH LINE</text>
+    <g font-size="13.5">
+      <rect class="box" x="8" y="24" width="200" height="58" rx="8"/><text x="22" y="49" font-weight="600">Global persona</text><text x="22" y="67" font-size="11.5" class="t-2">whole script → LLM</text>
+      <rect class="box" x="8" y="96" width="200" height="58" rx="8"/><text x="22" y="121" font-weight="600">Scene summary</text><text x="22" y="139" font-size="11.5" class="t-2">scene text → LLM</text>
+      <rect class="box" x="8" y="168" width="200" height="58" rx="8"/><text x="22" y="193" font-weight="600">Visual description</text><text x="22" y="211" font-size="11.5" class="t-2">what is on screen</text>
+      <rect class="box" x="8" y="240" width="200" height="58" rx="8"/><text x="22" y="265" font-weight="600">Character + line</text><text x="22" y="283" font-size="11.5" class="t-2">who, and what they say</text>
+    </g>
+    <g>
+      <rect class="box" x="262" y="52" width="148" height="218" rx="8"/>
+      <path class="band" d="M262 60a8 8 0 0 1 8-8h132a8 8 0 0 1 8 8v20H262z"/>
+      <text x="276" y="71" font-size="12.5" font-weight="600" class="band-t">Signature</text>
+      <g font-size="11.5" class="mono">
+        <text x="276" y="108">global persona</text>
+        <text x="276" y="134">scene context</text>
+        <text x="276" y="160">visual description</text>
+        <text x="276" y="186">character</text>
+        <text x="276" y="212">text</text>
+      </g>
+      <text x="276" y="252" font-size="11" class="t-3">a DSPy signature</text>
+    </g>
+    <g class="arrow" marker-end="url(#f7-ah)">
+      <path d="M208 53C238 53 236 104 261 104"/>
+      <path d="M208 125C238 125 236 130 261 130"/>
+      <path d="M208 197C238 197 236 156 261 156"/>
+      <path d="M208 269C238 269 236 199 261 199"/>
+    </g>
+    <rect class="frame" x="446" y="24" width="350" height="298" rx="14"/>
+    <text x="464" y="49" font-size="12.5" font-weight="600">Chain of thought</text>
+    <text x="464" y="66" font-size="11" class="t-3">three DSPy modules</text>
+    <g font-size="14">
+      <rect class="box" x="468" y="130" width="124" height="70" rx="8"/>
+      <path class="band" d="M468 138a8 8 0 0 1 8-8h108a8 8 0 0 1 8 8v12H468z"/>
+      <text x="530" y="144" font-size="9.5" font-weight="600" letter-spacing="1.1" text-anchor="middle" class="band-t">MODULE 1</text>
+      <text x="530" y="172" font-weight="600" text-anchor="middle">Rationale</text>
+      <text x="530" y="189" font-size="11" text-anchor="middle" class="t-2">what is going on?</text>
+
+      <rect class="box" x="630" y="130" width="150" height="70" rx="8"/>
+      <path class="band" d="M630 138a8 8 0 0 1 8-8h134a8 8 0 0 1 8 8v12H630z"/>
+      <text x="705" y="144" font-size="9.5" font-weight="600" letter-spacing="1.1" text-anchor="middle" class="band-t">MODULE 2</text>
+      <text x="705" y="172" font-weight="600" text-anchor="middle">Pick a tag</text>
+      <text x="705" y="189" font-size="11" text-anchor="middle" class="t-2">from the wheel</text>
+
+      <rect class="box" x="630" y="238" width="150" height="70" rx="8"/>
+      <path class="band" d="M630 246a8 8 0 0 1 8-8h134a8 8 0 0 1 8 8v12H630z"/>
+      <text x="705" y="252" font-size="9.5" font-weight="600" letter-spacing="1.1" text-anchor="middle" class="band-t">MODULE 3</text>
+      <text x="705" y="280" font-weight="600" text-anchor="middle">Pick a primary</text>
+      <text x="705" y="297" font-size="11" text-anchor="middle" class="t-2">then one of its branches</text>
+
+      <rect class="box-key" x="866" y="136" width="88" height="58" rx="8"/>
+      <text x="910" y="161" font-size="13" font-weight="600" text-anchor="middle">Emotion</text>
+      <text x="910" y="178" font-size="13" font-weight="600" text-anchor="middle">tag</text>
+    </g>
+    <g class="arrow" marker-end="url(#f7-ah)">
+      <path d="M410 165H466"/>
+      <path d="M592 165H628"/>
+      <path d="M742 130V108Q742 96 730 96H682Q670 96 670 108V128"/>
+      <path d="M705 200V236"/>
+      <path d="M780 273H898Q910 273 910 261V196"/>
+    </g>
+    <path class="arrow-key" d="M780 165H864" marker-end="url(#f7-ah)"/>
+    <g font-size="11" class="t-2">
+      <text x="706" y="88" text-anchor="middle" class="t-2">not on the wheel → retry</text>
+      <text x="831" y="157" text-anchor="middle" class="t-2">on the wheel</text>
+      <text x="697" y="222" text-anchor="end" class="t-2">retries used up</text>
+      <text x="464" y="292" class="t-3">tuned on 50 hand-labelled</text>
+      <text x="464" y="307" class="t-3">examples with rationales</text>
+    </g>
+  </svg>
+  </div>
+  <figcaption id="cap-program"><b>Figure 7. The tagging program.</b> Context fills a DSPy signature; a chain of thought writes a rationale, picks a tag and keeps the answer on the wheel.</figcaption>
+</figure>
+
+<h2 id="results"><span class="no" aria-hidden="true">05</span>Does the story help?</h2>
+
+<h3>Against off-the-shelf emotion models</h3>
+<p>The pipeline needs a whole script, so it cannot be run on existing benchmarks. We built a human-annotated test set from a short musical film instead, and restricted the pipeline to seven classes (anger, disgust, fear, joy, neutral, sadness, surprise) to match publicly available classifiers: a wav2vec-based speech model <a class="cite" href="#ref-rf">(r-f, 2022)</a> and a DistilRoBERTa-based text model <a class="cite" href="#ref-hartmann">(Hartmann, 2022)</a>. Reading the story wins on every metric (<a href="#tab-baselines">Table 3</a>).</p>
+
+<figure id="tab-baselines" aria-labelledby="cap-baselines">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Model</th><th scope="col" class="num">AUC</th><th scope="col" class="num">Precision</th><th scope="col" class="num">Recall</th><th scope="col" class="num">F-score</th></tr></thead>
+      <tbody>
+        <tr class="is-ours"><th scope="row">Emosical pipeline</th><td class="num">0.690</td><td class="num">0.739</td><td class="num">0.690</td><td class="num">0.710</td></tr>
+        <tr><th scope="row">Speech-based <span class="ref">wav2vec</span></th><td class="num">0.173</td><td class="num">0.355</td><td class="num">0.173</td><td class="num">0.184</td></tr>
+        <tr><th scope="row">Text-based <span class="ref">DistilRoBERTa</span></th><td class="num">0.286</td><td class="num">0.635</td><td class="num">0.286</td><td class="num">0.338</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <figcaption id="cap-baselines"><b>Table 3. Seven-class tagging on a hand-annotated musical film</b> (paper, Table 3).</figcaption>
+</figure>
+
+<h3>Tuning the program</h3>
+<p>Tuning lifts the test score from 58.82 to 85.29 (<a href="#tab-tuning">Table 4</a>). Searching over the bootstrapped demonstrations, rather than taking the first set, helps on both splits.</p>
+
+<figure id="tab-tuning" aria-labelledby="cap-tuning">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th scope="col" rowspan="2" class="bottom">Optimiser</th><th scope="colgroup" colspan="2" class="ctr grp">Untuned</th><th scope="colgroup" colspan="2" class="ctr grp">Tuned</th></tr>
+        <tr><th scope="col" class="num">Train</th><th scope="col" class="num">Test</th><th scope="col" class="num">Train</th><th scope="col" class="num">Test</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row"><code>BootstrapFewShot</code></th><td class="num">43.86</td><td class="num">58.82</td><td class="num">31.58</td><td class="num">82.35</td></tr>
+        <tr class="is-ours"><th scope="row"><code>…WithRandomSearch</code> (ours)</th><td class="num">43.86</td><td class="num">58.82</td><td class="num">45.61</td><td class="num">85.29</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <figcaption id="cap-tuning"><b>Table 4. Untuned versus tuned LLM</b>, scores in % (paper, Table 4).</figcaption>
+</figure>
+
+<h3>What each kind of context adds</h3>
+<p>To see what each input contributes, we took them away one at a time. Ablation 1 sees only the text; ablation 2 adds the character; ablation 3 adds the scene summary; the proposed pipeline adds the global persona. <a href="#fig-ablation">Figure 8</a> shows the result on the duet <i>For the First Time in Forever</i> from <i>Frozen</i>, where Anna sings about the gates finally opening while Elsa repeats her rules for hiding her powers.</p>
+
+<figure class="wide" id="fig-ablation" aria-labelledby="cap-ablation">
+  <div class="table-wrap">
+    <table class="abl">
+      <caption class="sr-only">Tags for ten lines of For the First Time in Forever under four input conditions</caption>
+      <colgroup><col class="c-line"><col><col><col><col></colgroup>
+      <thead>
+        <tr class="cond">
+          <th scope="col">Line</th>
+          <th scope="col" class="k1"><span class="nm">Ablation 1</span><span class="ds">text only</span></th>
+          <th scope="col" class="k2"><span class="nm">Ablation 2</span><span class="ds">+ character</span></th>
+          <th scope="col" class="k3"><span class="nm">Ablation 3</span><span class="ds">+ scene summary</span></th>
+          <th scope="col" class="k4 key"><span class="nm">Proposed</span><span class="ds">+ global persona</span></th>
+        </tr>
+        <tr class="inp"><th scope="row">Text</th><td class="k1"><span class="pip on" aria-hidden="true"></span><span class="sr-only">used</span></td><td class="k2"><span class="pip on" aria-hidden="true"></span><span class="sr-only">used</span></td><td class="k3"><span class="pip on" aria-hidden="true"></span><span class="sr-only">used</span></td><td class="k4"><span class="pip on" aria-hidden="true"></span><span class="sr-only">used</span></td></tr>
+<tr class="inp"><th scope="row">Character</th><td class="k1"><span class="pip" aria-hidden="true"></span><span class="sr-only">not used</span></td><td class="k2"><span class="pip on" aria-hidden="true"></span><span class="sr-only">used</span></td><td class="k3"><span class="pip on" aria-hidden="true"></span><span class="sr-only">used</span></td><td class="k4"><span class="pip on" aria-hidden="true"></span><span class="sr-only">used</span></td></tr>
+<tr class="inp"><th scope="row">Scene summary</th><td class="k1"><span class="pip" aria-hidden="true"></span><span class="sr-only">not used</span></td><td class="k2"><span class="pip" aria-hidden="true"></span><span class="sr-only">not used</span></td><td class="k3"><span class="pip on" aria-hidden="true"></span><span class="sr-only">used</span></td><td class="k4"><span class="pip on" aria-hidden="true"></span><span class="sr-only">used</span></td></tr>
+<tr class="inp"><th scope="row">Global persona</th><td class="k1"><span class="pip" aria-hidden="true"></span><span class="sr-only">not used</span></td><td class="k2"><span class="pip" aria-hidden="true"></span><span class="sr-only">not used</span></td><td class="k3"><span class="pip" aria-hidden="true"></span><span class="sr-only">not used</span></td><td class="k4"><span class="pip on" aria-hidden="true"></span><span class="sr-only">used</span></td></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row"><span class="who">Anna</span><span class="lyr">For the first time in forever</span></th><td class="k1"><span class="tag f-happy" data-tip="Happy › Optimistic › Hopeful">hopeful</span></td><td class="k2"><span class="tag f-happy" data-tip="Happy › Optimistic › Hopeful">hopeful</span></td><td class="k3"><span class="tag f-surprised" data-tip="Surprised › Excited">excited</span></td><td class="k4"><span class="tag f-happy" data-tip="Happy › Optimistic › Hopeful">hopeful</span></td></tr>
+<tr><th scope="row"><span class="who">Anna</span><span class="lyr">I could be noticed by someone</span></th><td class="k1"><span class="tag f-sad" data-tip="Sad › Vulnerable">vulnerable</span></td><td class="k2"><span class="tag f-fearful" data-tip="Fearful (primary emotion)">fearful</span></td><td class="k3"><span class="tag f-happy" data-tip="Happy › Optimistic › Hopeful">hopeful</span></td><td class="k4"><span class="tag f-happy" data-tip="Happy › Optimistic › Hopeful">hopeful</span></td></tr>
+<tr><th scope="row"><span class="who">Anna</span><span class="lyr">And I know it is totally crazy</span></th><td class="k1"><span class="tag f-surprised" data-tip="Surprised › Excited">excited</span></td><td class="k2"><span class="tag f-fearful" data-tip="Fearful › Threatened › Nervous">nervous</span></td><td class="k3"><span class="tag f-surprised" data-tip="Surprised › Excited">excited</span></td><td class="k4"><span class="tag f-happy" data-tip="Happy › Playful">playful</span></td></tr>
+<tr class="flag"><th scope="row"><span class="who">Anna</span><span class="lyr">To dream I’d find romance</span><span class="sr-only"> (highlighted in the paper)</span></th><td class="k1"><span class="tag f-happy" data-tip="Happy › Optimistic › Hopeful">hopeful</span></td><td class="k2"><span class="tag f-happy" data-tip="Happy › Optimistic">optimistic</span></td><td class="k3"><span class="tag f-surprised" data-tip="Surprised › Excited">excited</span></td><td class="k4"><span class="tag f-surprised" data-tip="Surprised › Excited">excited</span></td></tr>
+<tr><th scope="row"><span class="who">Anna</span><span class="lyr">But for the first time in forever</span></th><td class="k1"><span class="tag f-fearful" data-tip="Fearful (primary emotion)">fearful</span></td><td class="k2"><span class="tag f-fearful" data-tip="Fearful (primary emotion)">fearful</span></td><td class="k3"><span class="tag f-happy" data-tip="Happy › Optimistic">optimistic</span></td><td class="k4"><span class="tag f-happy" data-tip="Happy › Optimistic › Hopeful">hopeful</span></td></tr>
+<tr><th scope="row"><span class="who">Anna</span><span class="lyr">At least I’ve got a chance</span></th><td class="k1"><span class="tag f-bad" data-tip="Bad › Busy › Pressured">pressured</span></td><td class="k2"><span class="tag f-bad" data-tip="Bad › Busy › Pressured">pressured</span></td><td class="k3"><span class="tag f-happy" data-tip="Happy › Optimistic › Hopeful">hopeful</span></td><td class="k4"><span class="tag f-happy" data-tip="Happy › Optimistic">optimistic</span></td></tr>
+<tr class="sister"><th scope="row"><span class="who">Elsa</span><span class="lyr">Don’t let them in, don’t let them see</span></th><td class="k1"><span class="tag f-fearful" data-tip="Fearful (primary emotion)">fearful</span></td><td class="k2"><span class="tag f-fearful" data-tip="Fearful › Anxious">anxious</span></td><td class="k3"><span class="tag f-fearful" data-tip="Fearful (primary emotion)">fearful</span></td><td class="k4"><span class="tag f-fearful" data-tip="Fearful › Anxious">anxious</span></td></tr>
+<tr><th scope="row"><span class="who">Elsa</span><span class="lyr">Be the good girl you always have to be</span></th><td class="k1"><span class="tag two f-fearful" style="--c-b: var(--bad)" data-tip="Fearful › Anxious › Overwhelmed, and Bad › Stressed › Overwhelmed">overwhelmed</span></td><td class="k2"><span class="tag f-angry" data-tip="Angry › Frustrated">frustrated</span></td><td class="k3"><span class="tag f-bad" data-tip="Bad › Busy › Pressured">pressured</span></td><td class="k4"><span class="tag f-bad" data-tip="Bad › Busy › Pressured">pressured</span></td></tr>
+<tr class="flag"><th scope="row"><span class="who">Elsa</span><span class="lyr">Conceal, don’t feel, put on a show</span><span class="sr-only"> (highlighted in the paper)</span></th><td class="k1"><span class="tag f-angry" data-tip="Angry › Distant › Numb">numb</span></td><td class="k2"><span class="tag f-fearful" data-tip="Fearful › Anxious">anxious</span></td><td class="k3"><span class="tag f-fearful" data-tip="Fearful (primary emotion)">fearful</span></td><td class="k4"><span class="tag f-bad" data-tip="Bad › Busy › Pressured">pressured</span></td></tr>
+<tr><th scope="row"><span class="who">Elsa</span><span class="lyr">Make one wrong move, and everyone will know</span></th><td class="k1"><span class="tag f-fearful" data-tip="Fearful › Anxious">anxious</span></td><td class="k2"><span class="tag f-fearful" data-tip="Fearful › Anxious">anxious</span></td><td class="k3"><span class="tag f-fearful" data-tip="Fearful › Anxious">anxious</span></td><td class="k4"><span class="tag f-fearful" data-tip="Fearful (primary emotion)">fearful</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ul class="fam-legend" aria-label="Chip colours: primary emotion of each tag">
+    <li class="lg-title">Primary emotion</li>
+    <li class="f-happy">Happy</li><li class="f-surprised">Surprised</li><li class="f-bad">Bad</li><li class="f-fearful">Fearful</li><li class="f-angry">Angry</li><li class="f-disgusted">Disgusted</li><li class="f-sad">Sad</li>
+  </ul>
+  <figcaption id="cap-ablation"><b>Figure 8. Ablation on <i>Frozen</i></b> (paper, Table 5). Each column adds one kind of context. The two shaded lines are the ones the paper highlights. <i>Overwhelmed</i> sits on two branches of the wheel, fearful and bad, so its chip carries both colours.</figcaption>
+</figure>
+
+<p>With the text alone, the model reads the lyrics at face value, and Anna's hopeful lines come out vulnerable, fearful and pressured. Knowing who is singing lets it pull the two voices apart: every one of Elsa's lines becomes anxious or frustrated. With the scene and the personas, the duet makes sense. Anna's lines turn uniformly bright while Elsa's stay fearful and pressured, one sister singing in joy while the other is under pressure. Read literally, <i>conceal, don't feel</i> sounds numb; in context, it is pressure.</p>
+
+<h3>Do people agree?</h3>
+<p>Finally, 27 participants rated how well the tags fit 50 random samples, 25 spoken and 25 sung, each shown with its text and character. Every added input raised the mean opinion score, from 2.72 with the text alone to 3.60 for the full pipeline (<a href="#fig-mos">Figure 9</a>).</p>
+
+<figure id="fig-mos" aria-labelledby="cap-mos">
+  <div class="mosplot">
+  <ul>
+    <li class="" data-tip="Ablation 1 (text) · MOS 2.72 ± 0.07"><span class="ml"><b>Ablation 1</b><small>text</small></span><span class="mt" aria-hidden="true"><i class="ci" style="left:10.00%;width:9.33%"></i><i class="dot" style="left:14.67%"></i></span><span class="mv">2.72 <small><span class="sr-only">plus or minus </span><span aria-hidden="true">± </span>0.07</small></span></li>
+    <li class="" data-tip="Ablation 2 (+ character) · MOS 3.01 ± 0.08"><span class="ml"><b>Ablation 2</b><small>+ character</small></span><span class="mt" aria-hidden="true"><i class="ci" style="left:28.67%;width:10.66%"></i><i class="dot" style="left:34.00%"></i></span><span class="mv">3.01 <small><span class="sr-only">plus or minus </span><span aria-hidden="true">± </span>0.08</small></span></li>
+    <li class="" data-tip="Ablation 3 (+ scene summary) · MOS 3.33 ± 0.08"><span class="ml"><b>Ablation 3</b><small>+ scene summary</small></span><span class="mt" aria-hidden="true"><i class="ci" style="left:50.00%;width:10.67%"></i><i class="dot" style="left:55.33%"></i></span><span class="mv">3.33 <small><span class="sr-only">plus or minus </span><span aria-hidden="true">± </span>0.08</small></span></li>
+    <li class="is-key" data-tip="Proposed (+ global persona) · MOS 3.60 ± 0.07"><span class="ml"><b>Proposed</b><small>+ global persona</small></span><span class="mt" aria-hidden="true"><i class="ci" style="left:68.67%;width:9.33%"></i><i class="dot" style="left:73.33%"></i></span><span class="mv">3.60 <small><span class="sr-only">plus or minus </span><span aria-hidden="true">± </span>0.07</small></span></li>
+  </ul>
+  <div class="mos-axis" aria-hidden="true"><span class="ml"></span><span class="mt"><i style="left:0.00%">2.5</i><i style="left:33.33%">3.0</i><i style="left:66.67%">3.5</i><i style="left:100.00%">4.0</i></span><span class="mv"></span></div>
+  <p class="mos-title" aria-hidden="true">Mean opinion score, higher fits better</p>
+</div>
+  <figcaption id="cap-mos"><b>Figure 9. Subjective test.</b> Mean opinion scores with 95% confidence intervals (paper, Table 6). The axis starts at 2.5 to make the intervals readable.</figcaption>
+</figure>
+
+<h2 id="tags"><span class="no" aria-hidden="true">06</span>A look at the tags</h2>
+
+<p>Half of all tags fall under <i>happy</i>, followed by <i>surprised</i> and <i>angry</i> (<a href="#fig-dist">Figure 10</a>). The most frequent individual tags are <span class="tag f-happy">hopeful</span> and <span class="tag f-happy">curious</span>, both on the happy branch, and the rarest is <span class="tag f-bad">sleepy</span>.</p>
+
+<figure id="fig-dist" aria-labelledby="cap-dist">
+  <ul class="hbars">
+  <li class="f-happy" data-tip="Happy · 50.3% of all tags"><span class="hb-l">Happy</span><span class="hb-t"><i aria-hidden="true" style="width:86.0%"></i><span class="hb-v">50.3%</span></span></li>
+  <li class="f-surprised" data-tip="Surprised · 15.6% of all tags"><span class="hb-l">Surprised</span><span class="hb-t"><i aria-hidden="true" style="width:26.7%"></i><span class="hb-v">15.6%</span></span></li>
+  <li class="f-angry" data-tip="Angry · 13.5% of all tags"><span class="hb-l">Angry</span><span class="hb-t"><i aria-hidden="true" style="width:23.1%"></i><span class="hb-v">13.5%</span></span></li>
+  <li class="f-fearful" data-tip="Fearful · 7.2% of all tags"><span class="hb-l">Fearful</span><span class="hb-t"><i aria-hidden="true" style="width:12.3%"></i><span class="hb-v">7.2%</span></span></li>
+  <li class="f-sad" data-tip="Sad · 6.3% of all tags"><span class="hb-l">Sad</span><span class="hb-t"><i aria-hidden="true" style="width:10.8%"></i><span class="hb-v">6.3%</span></span></li>
+  <li class="f-bad" data-tip="Bad · 4.3% of all tags"><span class="hb-l">Bad</span><span class="hb-t"><i aria-hidden="true" style="width:7.4%"></i><span class="hb-v">4.3%</span></span></li>
+  <li class="f-disgusted" data-tip="Disgusted · 2.8% of all tags"><span class="hb-l">Disgusted</span><span class="hb-t"><i aria-hidden="true" style="width:4.8%"></i><span class="hb-v">2.8%</span></span></li>
+</ul>
+  <figcaption id="cap-dist"><b>Figure 10. Tags by primary emotion.</b> Share of all tags in Emosical (paper, Figure 5).</figcaption>
+</figure>
+
+<h2 id="baseline"><span class="no" aria-hidden="true">07</span>A first voice tagger</h2>
+
+<p>To show what the labels can support, we trained a deliberately simple model that predicts the seven primary emotions from the voice alone, on speech, on singing, or on both (<a href="#fig-cnn">Figure 11</a>).</p>
+
+<figure id="fig-cnn" aria-labelledby="cap-cnn">
+  <div class="scroll-x">
+  <svg class="dgm" viewBox="0 0 720 210" role="img" aria-labelledby="cnn-t">
+    <title id="cnn-t">Baseline tagger: a convolution with 32 filters, batch normalisation and ReLU; three residual blocks with 64, 128 and 256 filters; adaptive average pooling; dropout; fully connected layers of 128 and 7 units with log-softmax, giving the seven primary emotions.</title>
+    <defs>
+      <marker id="f11-ah" viewBox="0 0 10 8" refX="9.6" refY="4" markerWidth="9" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path class="head" d="M0 0 10 4 0 8 2.6 4z"/></marker>
+    </defs>
+    <path d="M10 96.4V103.6M12.4 91.5V108.5M14.8 90.4V109.6M17.2 93.2V106.8M19.6 89.6V110.4M22 92.7V107.3M24.4 89V111M26.8 89.8V110.2M29.2 81.9V118.1M31.6 84.8V115.2M34 83.6V116.4M36.4 76.2V123.8M38.8 84.4V115.6M41.2 82.9V117.1M43.6 81.8V118.2M46 88.9V111.1M48.4 86.3V113.7M50.8 84.9V115.1M53.2 80.3V119.7M55.6 89.6V110.4M58 77.1V122.9M60.4 77.8V122.2M62.8 89.1V110.9M65.2 80.1V119.9M67.6 84.8V115.2M70 89V111M72.4 89.4V110.6M74.8 88.9V111.1M77.2 89.4V110.6M79.6 90.1V109.9M82 87.1V112.9M84.4 92V108M86.8 92.8V107.2M89.2 93.9V106.1" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+<text x="50" y="182" text-anchor="middle" font-size="12" font-weight="600">vocal clip</text><text x="50" y="197" text-anchor="middle" font-size="11" class="t-2">speech or singing</text>
+<path class="arrow" d="M98 100H124" marker-end="url(#f11-ah)"/>
+<path class="blk-t" d="M130 68L139 59H159L150 68Z"/><path class="blk-s" d="M150 68L159 59V123L150 132Z"/><rect class="blk" x="130" y="68" width="20" height="64"/>
+<text x="140" y="182" text-anchor="middle" font-size="12" font-weight="600">Conv 32</text><text x="140" y="197" text-anchor="middle" font-size="11" class="t-2">BN · ReLU</text>
+<path class="arrow" d="M160 100H180" marker-end="url(#f11-ah)"/>
+<path class="blk-t" d="M186 60L195 51H219L210 60Z"/><path class="blk-s" d="M210 60L219 51V131L210 140Z"/><rect class="blk" x="186" y="60" width="24" height="80"/>
+<text x="198" y="182" text-anchor="middle" font-size="12" font-weight="600">Res 64</text>
+<path class="arrow" d="M220 100H238" marker-end="url(#f11-ah)"/>
+<path class="blk-t" d="M244 52L253 43H281L272 52Z"/><path class="blk-s" d="M272 52L281 43V139L272 148Z"/><rect class="blk" x="244" y="52" width="28" height="96"/>
+<text x="258" y="182" text-anchor="middle" font-size="12" font-weight="600">Res 128</text>
+<path class="arrow" d="M282 100H300" marker-end="url(#f11-ah)"/>
+<path class="blk-t" d="M306 44L315 35H347L338 44Z"/><path class="blk-s" d="M338 44L347 35V147L338 156Z"/><rect class="blk" x="306" y="44" width="32" height="112"/>
+<text x="322" y="182" text-anchor="middle" font-size="12" font-weight="600">Res 256</text>
+<path d="M186 34v-6h161v6" fill="none" stroke="currentColor" stroke-width="1"/><text x="266" y="18" text-anchor="middle" font-size="11" class="t-2">3 residual blocks, filters double</text>
+<path class="arrow" d="M350 100H374" marker-end="url(#f11-ah)"/>
+<path class="blk-t" d="M380 80L387 73H405L398 80Z"/><path class="blk-s" d="M398 80L405 73V113L398 120Z"/><rect class="blk" x="380" y="80" width="18" height="40"/>
+<text x="389" y="182" text-anchor="middle" font-size="12" font-weight="600">Avg pool</text><text x="389" y="197" text-anchor="middle" font-size="11" class="t-2">adaptive</text>
+<path class="arrow" d="M408 100H432" marker-end="url(#f11-ah)"/>
+<path class="blk-t" d="M438 80L445 73H463L456 80Z"/><path class="blk-s" d="M456 80L463 73V113L456 120Z"/><rect class="blk" x="438" y="80" width="18" height="40" stroke-dasharray="3 2.5"/>
+<text x="447" y="182" text-anchor="middle" font-size="12" font-weight="600">Dropout</text>
+<path class="arrow" d="M466 100H490" marker-end="url(#f11-ah)"/>
+<path class="blk-t" d="M496 58L502 52H512L506 58Z"/><path class="blk-s" d="M506 58L512 52V136L506 142Z"/><rect class="blk" x="496" y="58" width="10" height="84"/>
+<text x="501" y="182" text-anchor="middle" font-size="12" font-weight="600">FC 128</text>
+<path class="arrow" d="M515 100H539" marker-end="url(#f11-ah)"/>
+<path class="blk-t" d="M545 77L551 71H561L555 77Z"/><path class="blk-s" d="M555 77L561 71V117L555 123Z"/><rect class="blk" x="545" y="77" width="10" height="46"/>
+<text x="550" y="182" text-anchor="middle" font-size="12" font-weight="600">FC 7</text><text x="550" y="197" text-anchor="middle" font-size="11" class="t-2">log-softmax</text>
+<path class="arrow" d="M564 100H588" marker-end="url(#f11-ah)"/>
+<text x="596" y="30" font-size="11" class="t-2">7 primary emotions</text>
+<circle class="fam f-happy" cx="602" cy="50" r="4.5"/><text x="612" y="54" font-size="11.5">Happy</text>
+<circle class="fam f-surprised" cx="602" cy="67" r="4.5"/><text x="612" y="71" font-size="11.5">Surprised</text>
+<circle class="fam f-bad" cx="602" cy="84" r="4.5"/><text x="612" y="88" font-size="11.5">Bad</text>
+<circle class="fam f-fearful" cx="602" cy="101" r="4.5"/><text x="612" y="105" font-size="11.5">Fearful</text>
+<circle class="fam f-angry" cx="602" cy="118" r="4.5"/><text x="612" y="122" font-size="11.5">Angry</text>
+<circle class="fam f-disgusted" cx="602" cy="135" r="4.5"/><text x="612" y="139" font-size="11.5">Disgusted</text>
+<circle class="fam f-sad" cx="602" cy="152" r="4.5"/><text x="612" y="156" font-size="11.5">Sad</text>
+  </svg>
+  </div>
+  <figcaption id="cap-cnn"><b>Figure 11. The baseline.</b> A small residual CNN trained with cross-entropy, AdamW <a class="cite" href="#ref-adamw">(Loshchilov &amp; Hutter, 2017)</a> and a one-cycle learning-rate schedule <a class="cite" href="#ref-onecycle">(Smith &amp; Topin, 2019)</a>.</figcaption>
+</figure>
+
+<figure id="tab-voice" aria-labelledby="cap-voice">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Trained and tested on</th><th scope="col" class="num">AUC</th><th scope="col" class="num">F-score</th><th scope="col" class="num">Precision</th><th scope="col" class="num">Recall</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Singing</th><td class="num">0.598</td><td class="num best">0.219</td><td class="num">0.146</td><td class="num">0.178</td></tr>
+        <tr><th scope="row">Speech</th><td class="num">0.573</td><td class="num">0.153</td><td class="num best">0.225</td><td class="num best">0.221</td></tr>
+        <tr><th scope="row">Both</th><td class="num best">0.611</td><td class="num">0.129</td><td class="num">0.120</td><td class="num">0.167</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <figcaption id="cap-voice"><b>Table 5. Seven-class voice emotion tagging</b> (paper, Table 7). Bold marks the best value in each column.</figcaption>
+</figure>
+
+<p>The scores leave plenty of room. Recognising emotion from the voice alone, and especially from singing, is hard, and this baseline is meant as a starting point rather than a ceiling.</p>
+
+<h2 id="limits"><span class="no" aria-hidden="true">08</span>Limitations</h2>
+
+<ul class="leadlist">
+  <li><b>Twenty films.</b> Mostly Western, English-language musicals. More films, live performances and other theatre traditions would widen the range of expression and reduce cultural bias.</li>
+  <li><b>People in the loop.</b> Timestamps and speaker labels still need manual checks; automating them would make the pipeline scale.</li>
+  <li><b>Fine tags are hard.</b> With 128 tags, neighbouring emotions can be difficult to tell apart, for people as well as models.</li>
+  <li><b>Tags inherit the LLM's mistakes.</b> The annotations are only as good as the language model's reading of a scene, and highly nuanced moments can come out inconsistent.</li>
+  <li><b>Short memory.</b> Scene summaries and personas do not fully capture how an emotion develops over a whole film.</li>
+  <li><b>Separation quality.</b> Isolated vocals are cleaner under sparse accompaniment than under a dense orchestra.</li>
+  <li><b>Subjective evaluation.</b> Opinion scores vary from rater to rater; more objective measures for emotion labels are still needed.</li>
+</ul>
+
+<h2 id="data"><span class="no" aria-hidden="true">09</span>Get the data</h2>
+
+<p>Films are copyrighted, so Emosical is distributed as a recipe rather than as media: the repository holds the corrected subtitles, the metadata and the processing scripts, and you supply the films.</p>
+
+<ol>
+  <li>Clone the repository with its submodules (Demucs and SGMSE):
+<pre><code>git clone --recursive https://github.com/gillosae/emosical.git</code></pre></li>
+  <li>Get the films (the README lists where to find them) and put them in <code>data/raw/theatre/</code>, named after their subtitle files in <code>data/raw/srt/</code>: <code>frozen.srt</code> goes with <code>frozen.mp4</code> or <code>frozen.mkv</code>.</li>
+  <li>Build the clips:
+<pre><code>python run.py</code></pre></li>
+</ol>
+
+<p>The metadata gives each clip's emotion tag, whether it is spoken or sung, and the scene it belongs to, alongside the global personas and scene summaries used for tagging and the data split.</p>
+
+<figure id="fig-tree" aria-labelledby="cap-tree">
+<ul class="sr-only">
+  <li>data/<ul>
+    <li>raw/<ul><li>theatre/: your copies of the films, for example frozen.mp4</li><li>srt/: corrected, speaker-labelled subtitles, for example frozen.srt</li></ul></li>
+    <li>audio/: built by run.py, one folder per film, for example frozen/1.wav</li>
+    <li>video/</li>
+    <li>text/</li>
+  </ul></li>
+  <li>metadata/<ul><li>number_info.csv</li><li>global_persona/: one YAML file per film, for example frozen.yaml</li><li>scene_summarization/: one YAML file per film</li></ul></li>
+</ul>
+<pre class="tree" aria-hidden="true"><span class="d">data/</span>
+├── <span class="d">raw/</span>
+│   ├── <span class="d">theatre/</span>      <span class="c"># your copies of the films</span>
+│   │   └── frozen.mp4 …
+│   └── <span class="d">srt/</span>          <span class="c"># corrected, speaker-labelled subtitles</span>
+│       └── frozen.srt …
+├── <span class="d">audio/</span>            <span class="c"># built by run.py</span>
+│   └── <span class="d">frozen/</span>
+│       └── 1.wav …
+├── <span class="d">video/</span>
+└── <span class="d">text/</span>
+<span class="d">metadata/</span>
+├── number_info.csv
+├── <span class="d">global_persona/</span>
+│   └── frozen.yaml …
+└── <span class="d">scene_summarization/</span>
+    └── frozen.yaml …</pre>
+  <figcaption id="cap-tree"><b>Figure 12. Folder layout</b> after running the build script.</figcaption>
+</figure>
+
+<h2 id="cite"><span class="no" aria-hidden="true">10</span>Cite</h2>
+
+<div class="bib">
+<pre id="bibtex"><code>@inproceedings{kim-etal-2024-emosical,
+    title = "Emosical: An Emotion-Annotated Musical Theatre Dataset",
+    author = "Kim, Hayoon  and
+      Choi, Ahyeon  and
+      Lee, Sungho  and
+      Jung, Hyun Jin  and
+      Lee, Kyogu",
+    editor = "Al-Onaizan, Yaser  and
+      Bansal, Mohit  and
+      Chen, Yun-Nung",
+    booktitle = "Findings of the {A}ssociation for {C}omputational {L}inguistics: {EMNLP} 2024",
+    month = nov,
+    year = "2024",
+    address = "Miami, Florida, USA",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/2024.findings-emnlp.241/",
+    doi = "10.18653/v1/2024.findings-emnlp.241",
+    pages = "4169--4180"
+}</code></pre>
+<button class="btn" type="button" data-copy="#bibtex"><span class="label">Copy</span><span class="sr-only"> BibTeX</span></button>
+<p class="sr-only" role="status"></p>
+</div>
+
+<h3>Acknowledgments</h3>
+<p class="small muted">This work was partly supported by Institute of Information &amp; Communications Technology Planning &amp; Evaluation (IITP) grants funded by the Korea government (MSIT): No. RS-2021-II211343, Artificial Intelligence Graduate School Program (Seoul National University), and No. RS-2022-II220320, Artificial intelligence research about cross-modal dialogue modeling for one-on-one multimodal interactions.</p>
+
+<h3 id="references">References</h3>
+<p class="small muted">Selected works mentioned on this page; the full list is in the paper.</p>
+<ol class="refs">
+  <li id="ref-verbalize">Bhattacharya, A., Singla, Y. K., Krishnamurthy, B., Shah, R. R. and Chen, C. (2023). <b>A video is worth 4096 tokens: verbalize videos to understand them in zero shot.</b> <a href="https://arxiv.org/abs/2305.09758">arXiv:2305.09758</a>.</li>
+  <li id="ref-gpt">Brown, T. et al. (2020). <b>Language models are few-shot learners.</b> NeurIPS 33.</li>
+  <li id="ref-hartmann">Hartmann, J. (2022). <b>Emotion English DistilRoBERTa-base.</b> <a href="https://huggingface.co/j-hartmann/emotion-english-distilroberta-base">Hugging Face model</a>.</li>
+  <li id="ref-gentle">Hawkins et al. (2024). <b>Gentle, a forced aligner.</b> <a href="https://github.com/lowerquality/gentle">github.com/lowerquality/gentle</a>.</li>
+  <li id="ref-dspy">Khattab, O. et al. (2023). <b>DSPy: compiling declarative language model calls into self-improving pipelines.</b> <a href="https://arxiv.org/abs/2310.03714">arXiv:2310.03714</a>.</li>
+  <li id="ref-cnceleb">Li, L. et al. (2022). <b>CN-Celeb: multi-genre speaker recognition.</b> Speech Communication 137, 77–91.</li>
+  <li id="ref-ravdess">Livingstone, S. R. and Russo, F. A. (2018). <b>The Ryerson Audio-Visual Database of Emotional Speech and Song (RAVDESS).</b> PLOS ONE 13(5).</li>
+  <li id="ref-adamw">Loshchilov, I. and Hutter, F. (2017). <b>Decoupled weight decay regularization.</b> <a href="https://arxiv.org/abs/1711.05101">arXiv:1711.05101</a>.</li>
+  <li id="ref-plutchik">Plutchik, R. and Kellerman, H. (2013). <b>Theories of emotion.</b> Academic Press.</li>
+  <li id="ref-rf">r-f (2022). <b>wav2vec English speech emotion recognition.</b> <a href="https://huggingface.co/r-f/wav2vec-english-speech-emotion-recognition">Hugging Face model</a>.</li>
+  <li id="ref-sgmse">Richter, J., Welker, S., Lemercier, J.-M., Lay, B. and Gerkmann, T. (2023). <b>Speech enhancement and dereverberation with diffusion-based generative models.</b> <a href="https://arxiv.org/abs/2208.05830">arXiv:2208.05830</a>.</li>
+  <li id="ref-roberts">Roberts, G. (2024). <b>The Feelings Wheel.</b></li>
+  <li id="ref-demucs">Rouard, S., Massa, F. and Défossez, A. (2023). <b>Hybrid transformers for music source separation.</b> ICASSP 2023.</li>
+  <li id="ref-assert">Singhvi, A. et al. (2024). <b>DSPy Assertions: computational constraints for self-refining language model pipelines.</b> <a href="https://arxiv.org/abs/2312.13382">arXiv:2312.13382</a>.</li>
+  <li id="ref-onecycle">Smith, L. N. and Topin, N. (2019). <b>Super-convergence: very fast training of neural networks using large learning rates.</b> Proc. SPIE 11006.</li>
+  <li id="ref-wespeaker">Wang, H. et al. (2023). <b>WeSpeaker: a research and production oriented speaker embedding learning toolkit.</b> ICASSP 2023.</li>
+  <li id="ref-cot">Wei, J. et al. (2022). <b>Chain-of-thought prompting elicits reasoning in large language models.</b> NeurIPS 35.</li>
+</ol>
+
+</main>
