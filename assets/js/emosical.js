@@ -1,12 +1,13 @@
 // Emosical page: the emotion wheel (Figure 6). Pointing at a segment lights up its
-// branch, from the primary emotion out to the tertiary ones, and names it in the centre.
+// branch, from the primary emotion out to the tertiary ones, and names it below the wheel.
 // The wheel is also listed in full under the figure, so nothing here is required to read it.
 (() => {
   const wheel = document.querySelector('svg.wheel');
   if (!wheel) return;
   const segs = Array.from(wheel.querySelectorAll('.seg'));
-  const name = wheel.querySelector('.wc-1');
-  const where = wheel.querySelector('.wc-2');
+  const read = document.querySelector('.wheel-read');
+  const name = read.querySelector('b');
+  const where = read.querySelector('span');
   const idle = [name.textContent, where.textContent];
   // words that sit on two branches of the wheel
   const twice = {};
