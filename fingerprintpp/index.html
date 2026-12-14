@@ -817,11 +817,16 @@
               <span id="segSylPill" class="meta-tag tag-syl">-- Syllables</span>
             </div>
 
-            <!-- Original vs Delexicalized Audio Mode Toggle -->
+            <!-- 4-Stage Audio Progression Toggle: Raw Mix -> Original Vocal -> Plain (Dereverb + SR) -> Delexicalized -->
             <div class="inspector-audio-box">
-              <div class="segmented-control full-width" role="group" aria-label="Segment Audio Resynthesis Mode">
-                <button id="btnModeOrig" class="seg-btn active" type="button">Original Human Vocal</button>
-                <button id="btnModeDelex" class="seg-btn" type="button">Delexicalized (/la/ Studio Vocalise)</button>
+              <div class="segmented-control full-width seg-4way" role="group" aria-label="Segment 4-Stage Audio Pipeline Mode">
+                <button id="btnModeMix" class="seg-btn" type="button" title="Unseparated original song recording with accompaniment and room acoustics">Raw Mix</button>
+                <button id="btnModeOrig" class="seg-btn" type="button" title="Raw RoFormer-separated human vocal before dereverb, denoise, lead isolation &amp; SR">Original Vocal</button>
+                <button id="btnModePlain" class="seg-btn active" type="button" title="Purified solo vocal with Lead Isolation, Dereverb, Denoise &amp; 48 kHz FlashSR super-resolution">Plain (Dereverb &middot; SR)</button>
+                <button id="btnModeDelex" class="seg-btn" type="button" title="Lyrics-free RMVPE + 48 kHz studio /la/ vocalise">Delexicalized (/la/)</button>
+              </div>
+              <div id="segAudioStageCaption" class="seg-stage-caption">
+                Stage 1b &middot; Purified Plain Vocal (RoFormer Vocal Sep &rarr; Dereverb &rarr; Denoise &rarr; 48 kHz FlashSR)
               </div>
               <div class="audio-bar-wrap compact">
                 <audio id="audioPlayer" controls preload="metadata"></audio>

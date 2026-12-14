@@ -399,7 +399,7 @@ let activeSlerpPath = null;
 let activeSlerpStepIdx = 0;
 let selectedSeg = null;
 let hoveredMapItem = null;
-let segAudioMode = "orig"; // "orig" | "delex"
+let segAudioMode = "plain"; // "mix" | "orig" | "plain" | "delex"
 const audioPlayer = document.getElementById("audioPlayer");
 
 /* Section 3 — Blind Perceptual ABX Lab state */
@@ -3992,7 +3992,8 @@ function selectSegment(seg, autoPlay = false, preservePlayhead = false) {
   const nMarkers = syls.filter(s => s.is_marker).length;
   document.getElementById("segSylPill").textContent = `${syls.length} Syllables (${nMarkers} H1)`;
 
-  const rawPath = segAudioMode === "orig" ? seg.orig_wav : seg.delex_wav;
+  const rawPath = resolveSegmentAudioPath(seg, segAudioMode);
+  updateSegAudioStageCaption(seg, segAudioMode);
   setAudioSourceWithFallback(audioPlayer, rawPath, {
     preserveTime: preservePlayhead,
     seekTime: 0,
@@ -4106,7 +4107,7 @@ function drawTimeline() {
       tlCtx.fillStyle = "#ffffff";
       tlCtx.font = "700 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
       tlCtx.textAlign = "center";
-      const rawPh = segAudioMode === "delex" ? "/ə-a/" : String(s.phonemes || "");
+      const rawPh = segAudioMode === "delex" ? "/la/" : String(s.phonemes || "");
       const label = rawPh.length > 7 ? rawPh.slice(0, 6) + "…" : rawPh;
       tlCtx.fillText(label, x0 + 0.6 + bw * 0.5, sylTop + 26);
       if (bw >= 30) {
@@ -4166,22 +4167,67 @@ function setProjection(proj) {
 document.getElementById("btnProjUmap").addEventListener("click", () => setProjection("umap"));
 document.getElementById("btnProjPca").addEventListener("click", () => setProjection("pca"));
 
-document.getElementById("btnModeOrig").addEventListener("click", () => {
-  if (segAudioMode === "orig") return;
-  const wasPlaying = !audioPlayer.paused;
-  segAudioMode = "orig";
-  document.getElementById("btnModeOrig").classList.add("active");
-  document.getElementById("btnModeDelex").classList.remove("active");
-  if (selectedSeg) selectSegment(selectedSeg, wasPlaying, true);
-});
+function resolveSegmentAudioPath(seg, mode) {
+  if (!seg) return "";
+  if (mode === "mix") return seg.mix_wav || seg.orig_wav || "";
+  if (mode === "orig") return seg.orig_wav || "";
+  if (mode === "plain") return seg.plain_wav || seg.orig_wav || "";
+  return seg.delex_wav || "";
+}
 
-document.getElementById("btnModeDelex").addEventListener("click", () => {
-  if (segAudioMode === "delex") return;
+function updateSegAudioStageCaption(seg, mode) {
+  const el = document.getElementById("segAudioStageCaption");
+  if (!el) return;
+  if (mode === "mix") {
+    el.textContent =
+      seg && seg.has_raw_accompaniment === false
+        ? "Stage 0 · Unaccompanied Dry Studio Source Recording (44.1 kHz)"
+        : "Stage 0 · Unseparated Raw Mix (Original Accompaniment & Room Acoustics)";
+  } else if (mode === "orig") {
+    el.textContent =
+      "Stage 1a · Original Separated Vocal (Mel-Band RoFormer Only — Pre-Dereverb / Pre-Denoise / Pre-SR)";
+  } else if (mode === "plain") {
+    const steps =
+      seg && Array.isArray(seg.purification_steps) && seg.purification_steps.length
+        ? seg.purification_steps.join(" → ")
+        : "RoFormer Vocal Sep → Dereverb → Denoise → 48 kHz FlashSR";
+    el.textContent = `Stage 1b · Purified Plain Vocal (${steps})`;
+  } else {
+    el.textContent =
+      "Stage 4 · Delexicalized Vocalise (RMVPE + Octave-Lattice Viterbi F0 → 48 kHz Studio /la/)";
+  }
+}
+
+function setSegmentAudioMode(mode) {
+  if (!["mix", "orig", "plain", "delex"].includes(mode) || segAudioMode === mode) return;
   const wasPlaying = !audioPlayer.paused;
-  segAudioMode = "delex";
-  document.getElementById("btnModeDelex").classList.add("active");
-  document.getElementById("btnModeOrig").classList.remove("active");
-  if (selectedSeg) selectSegment(selectedSeg, wasPlaying, true);
+  segAudioMode = mode;
+  const btnMap = {
+    mix: "btnModeMix",
+    orig: "btnModeOrig",
+    plain: "btnModePlain",
+    delex: "btnModeDelex"
+  };
+  Object.entries(btnMap).forEach(([m, id]) => {
+    const btn = document.getElementById(id);
+    if (btn) btn.classList.toggle("active", m === mode);
+  });
+  if (selectedSeg) {
+    selectSegment(selectedSeg, wasPlaying, true);
+  } else {
+    updateSegAudioStageCaption(null, mode);
+  }
+}
+
+["mix", "orig", "plain", "delex"].forEach(mode => {
+  const id = {
+    mix: "btnModeMix",
+    orig: "btnModeOrig",
+    plain: "btnModePlain",
+    delex: "btnModeDelex"
+  }[mode];
+  const btn = document.getElementById(id);
+  if (btn) btn.addEventListener("click", () => setSegmentAudioMode(mode));
 });
 
 function updateFilterChipUI() {
