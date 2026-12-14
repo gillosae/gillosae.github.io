@@ -7,6 +7,7 @@
   "airline": "KE",            // 항공사 id (airlines.json의 id, 보통 IATA 코드; customAirlines면 그 id). 모르면 생략
   "date": "2024-03-01",       // YYYY-MM-DD
   "time": "11:25",            // 출발 시각, 현지 (선택)
+  "arrival": "07:00+1",       // 도착 시각, 현지. 다음 날이면 +1 (선택)
   "from": "ICN",              // 출발 공항 IATA 코드
   "to": "NRT",                // 도착 공항 IATA 코드
   "flightNumber": "KE001",    // 편명 (선택)
