@@ -1,0 +1,127 @@
+---
+layout: default
+intro: "I study how machines process speech, music, and multimodal signals and where they break compared to human perception. My work spans physical vocal modeling, diagnostic benchmarks (from auditory illusions to emergent protocols), and practical systems for accessibility and creative media."
+---
+<style>
+  /* research matrix: same monospace look as the homepage, wider than the text column */
+  .rm-wrap { position: relative; left: 50%; transform: translateX(-50%); width: min(1080px, 94vw); margin: 2.2rem 0 1rem; }
+  .rm { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: .82rem; line-height: 1.5; }
+  .rm th, .rm td { border: 1px solid rgba(128,128,128,.38); padding: .8rem .85rem; vertical-align: top; text-align: left; }
+  .rm thead th { font-weight: 700; }
+  .rm .corner { width: 17%; font-weight: 400; opacity: .72; }
+  .rm .ko { display: block; font-weight: 400; opacity: .68; font-size: .92em; margin-top: .15rem; }
+  .rm tbody th { font-weight: 700; }
+  .rm ul { margin: 0; padding: 0; list-style: none; }
+  .rm li { margin: 0 0 .55rem; padding-left: .9em; text-indent: -.9em; }
+  .rm li:last-child { margin-bottom: 0; }
+  .rm li::before { content: "• "; }
+  .rm .v { opacity: .68; white-space: nowrap; }
+  .rm .cl { display: none; }
+  /* phones: one block per contribution, with the target named above each list */
+  @media (max-width: 700px) {
+    .rm-wrap { left: auto; transform: none; width: auto; }
+    .rm, .rm tbody, .rm tr, .rm th, .rm td { display: block; width: auto; }
+    .rm { border: 0; }
+    .rm thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+    .rm tr { margin-bottom: 1.6rem; }
+    .rm tbody th { border: 0; border-bottom: 1px solid rgba(128,128,128,.5); padding: 0 0 .45rem; font-size: .95rem; }
+    .rm td { border: 0; padding: .75rem 0 0; }
+    .rm .cl { display: block; font-weight: 700; margin-bottom: .35rem; }
+    .rm .cl .ko { display: inline; margin-left: .4em; }
+  }
+</style>
+
+<header>
+  <h1>Hayoon Kim</h1>
+  <p>{{ page.intro }}</p>
+</header>
+
+<div class="rm-wrap">
+  <table class="rm" role="table">
+    <caption class="sr-only">Research by contribution (rows) and target (columns)</caption>
+    <thead role="rowgroup">
+      <tr role="row">
+        <th scope="col" class="corner" role="columnheader">Contribution \ Target</th>
+        <th scope="col" role="columnheader">Speech &amp; Audio Signal<span class="ko" lang="ko">음성·음향 신호</span></th>
+        <th scope="col" role="columnheader">Perception &amp; Language<span class="ko" lang="ko">지각·언어·기호</span></th>
+        <th scope="col" role="columnheader">Media &amp; Interaction<span class="ko" lang="ko">영상·공연·대화</span></th>
+      </tr>
+    </thead>
+    <tbody role="rowgroup">
+      <tr role="row">
+        <th scope="row" role="rowheader">Modeling &amp; Analysis<span class="ko" lang="ko">모델링·데이터·분석</span></th>
+        <td role="cell">
+          <span class="cl" aria-hidden="true">Speech &amp; Audio Signal<span class="ko" lang="ko">음성·음향 신호</span></span>
+          <ul>
+            <li>Pneuma</li>
+            <li>OOD Vocal Dataset</li>
+            <li><a href="/phoneme_conditional">Vocal Music Phoneme Analysis</a> <span class="v">(ISMIR 26)</span></li>
+            <li><a href="/fingerprintpp/">Linguistic Fingerprints of Vocal Music</a></li>
+          </ul>
+        </td>
+        <td role="cell">
+          <span class="cl" aria-hidden="true">Perception &amp; Language<span class="ko" lang="ko">지각·언어·기호</span></span>
+          <ul>
+            <li>Emergent Vocal Communication</li>
+          </ul>
+        </td>
+        <td role="cell">
+          <span class="cl" aria-hidden="true">Media &amp; Interaction<span class="ko" lang="ko">영상·공연·대화</span></span>
+          <ul>
+            <li><a href="/emosical">Emosical</a> <span class="v">(EMNLP Findings 24)</span></li>
+          </ul>
+        </td>
+      </tr>
+      <tr role="row">
+        <th scope="row" role="rowheader">Evaluation &amp; Diagnostics<span class="ko" lang="ko">벤치마크·진단</span></th>
+        <td role="cell">
+          <span class="cl" aria-hidden="true">Speech &amp; Audio Signal<span class="ko" lang="ko">음성·음향 신호</span></span>
+          <ul>
+            <li>PAW: Watermark Attribution</li>
+          </ul>
+        </td>
+        <td role="cell">
+          <span class="cl" aria-hidden="true">Perception &amp; Language<span class="ko" lang="ko">지각·언어·기호</span></span>
+          <ul>
+            <li><a href="/aib">Auditory Illusion Benchmark</a> <span class="v">(ICASSP 26)</span></li>
+            <li>Multimodal Illusion Benchmark</li>
+            <li>Six Linguistic Branches</li>
+          </ul>
+        </td>
+        <td role="cell">
+          <span class="cl" aria-hidden="true">Media &amp; Interaction<span class="ko" lang="ko">영상·공연·대화</span></span>
+          <ul>
+            <li>The Condescension Trap</li>
+          </ul>
+        </td>
+      </tr>
+      <tr role="row">
+        <th scope="row" role="rowheader">Systems &amp; Interfaces<span class="ko" lang="ko">도구·응용 시스템</span></th>
+        <td role="cell">
+          <span class="cl" aria-hidden="true">Speech &amp; Audio Signal<span class="ko" lang="ko">음성·음향 신호</span></span>
+          <ul>
+            <li>Actionable Pronunciation Feedback</li>
+            <li>Clear Speech for Visually Impaired</li>
+          </ul>
+        </td>
+        <td role="cell">
+          <span class="cl" aria-hidden="true">Perception &amp; Language<span class="ko" lang="ko">지각·언어·기호</span></span>
+          <ul>
+            <li>Universal Braille-to-Text</li>
+            <li>Document-to-Braille</li>
+            <li><a href="/lipcoder">LipCoder</a> <span class="v">(ASSETS 26)</span></li>
+          </ul>
+        </td>
+        <td role="cell">
+          <span class="cl" aria-hidden="true">Media &amp; Interaction<span class="ko" lang="ko">영상·공연·대화</span></span>
+          <ul>
+            <li>Mudogen (Variety Subtitles)</li>
+            <li>Synthetic Overlay Detection &amp; Inpainting</li>
+            <li>Emotion/Context Video Moment Retrieval</li>
+            <li>Interactive Dramaturgy (Accessible Theatre)</li>
+          </ul>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
