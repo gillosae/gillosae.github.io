@@ -1,0 +1,506 @@
+---
+layout: paper
+title: "LipCoder: Voice-Enabled Coding Toolkit"
+description: "LipCoder is a VSCode extension that brings editor-level features to blind and low-vision programmers through speech and earcons, from natural-language navigation to LLM-based code generation. An exploratory study with five visually impaired programmers (and twenty sighted ones). ACM ASSETS 2026, Poster and Demo."
+styles: [/assets/css/lipcoder.css]
+toc:
+  - { id: why, title: "Why" }
+  - { id: landscape, title: "Landscape" }
+  - { id: system, title: "System" }
+  - { id: features, title: "Features" }
+  - { id: study, title: "Study" }
+  - { id: results, title: "Results" }
+  - { id: voices, title: "Voices" }
+  - { id: lessons, title: "Lessons" }
+  - { id: cite, title: "Cite" }
+---
+<main class="page" id="article">
+
+<header class="hero" id="top">
+  <p class="eyebrow">ASSETS 2026 · Poster &amp; Demo</p>
+  <h1>LipCoder<span class="sr-only">: </span><span class="subtitle">Voice-Enabled Coding Toolkit</span></h1>
+  <p class="authors">Hayoon Kim, Sungho Lee, Juhwi Kim, Bongwon Suh, Kyogu Lee</p>
+  <p class="affil">Seoul National University (Music and Audio Research Group; Human-Centered Computing Lab), Seoul, Republic of Korea. Juhwi Kim: Independent Researcher.</p>
+  <ul class="links">
+    <li><a href="https://arxiv.org/abs/2608.30793"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h6"/></svg>Paper<span class="sr-only"> on arXiv</span></a></li>
+    <li><a href="https://arxiv.org/pdf/2608.30793"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>PDF<span class="sr-only"> (arXiv)</span></a></li>
+    <li><a href="#cite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17c2 0 3-1.5 3-4V7H5v6h3"/><path d="M15 17c2 0 3-1.5 3-4V7h-4v6h3"/></svg>Cite</a></li>
+  </ul>
+  <p class="lede">AI coding assistants have sped up programming, but almost all of that speed is delivered through the screen. LipCoder is a VSCode extension that moves the whole loop into sound: you speak to navigate, ask for changes and run code, and LipCoder answers in short spoken summaries and earcons. We tried it with five blind and low-vision programmers against the tools they use today, and with twenty sighted programmers for comparison.</p>
+</header>
+
+<figure class="wide" id="fig-teaser" aria-labelledby="cap-teaser">
+  <div class="scroll-x">
+<svg class="dgm teaser" viewBox="0 0 1000 440" role="img" aria-labelledby="tz-t tz-d">
+<title id="tz-t">A programmer codes by voice and listens to LipCoder's replies</title>
+<desc id="tz-d">Composition, left to right. A programmer with closed eyes types on a keyboard while speaking; a speech bubble lists what they say: 1 Open training.py, 3 Run this code to start training, 6 Go to the problematic line, 7 Navigating through line, 8 Fix the syntax error and save, 10 Run the code again. A block arrow leads to an ASR icon; below it Parse Intent and LipCoder Action blocks; below those a TTS icon; a block arrow leads on to a second speech bubble with LipCoder's replies: 2 In editor, training.py; 4 Running main.py to start training; 5 an earcon followed by Error occurred in line 27, training.py, seems like a syntax error; 9 Added missing bracket, saved training.py; 11 Running main.py; 12 Successfully ran main.py, logs and results saved at run_251106. At the far right a monitor shows the code editor. The full dialogue is listed as text below.</desc>
+<defs><marker id="tz-ah" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="9" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path class="head" d="M0 0 10 4 0 8z"/></marker></defs>
+<g aria-hidden="true">
+<rect class="ppanel" x="0" y="8" width="380" height="424" rx="12"/>
+<image href="/assets/images/lipcoder/teaser-person.webp" x="0" y="14" width="372" height="410" preserveAspectRatio="xMidYMid meet"/>
+<path class="bub" d="M205 96 L184 114 L205 132Z"/>
+<rect class="bub" x="205" y="18" width="245" height="272" rx="3"/>
+<rect class="cover" x="203" y="97" width="4" height="34"/>
+<rect class="en" x="213" y="34" width="224" height="30" rx="4"/><rect class="chip" x="219" y="40" width="19" height="16" rx="2"/><text class="chip-t" x="228.5" y="52" text-anchor="middle">1</text><text x="245" y="52" font-size="12.5">“Open training.py.”</text><rect class="en" x="213" y="76" width="224" height="44" rx="4"/><rect class="chip" x="219" y="82" width="19" height="16" rx="2"/><text class="chip-t" x="228.5" y="94" text-anchor="middle">3</text><text x="245" y="94" font-size="12.5">“Run this code to</text><text x="245" y="109" font-size="12.5">start training”</text><rect class="en" x="213" y="130" width="224" height="30" rx="4"/><rect class="chip" x="219" y="136" width="19" height="16" rx="2"/><text class="chip-t" x="228.5" y="148" text-anchor="middle">6</text><text x="245" y="148" font-size="12.5">“Go to the problematic line.”</text><rect class="en" x="213" y="166" width="224" height="30" rx="4"/><rect class="chip" x="219" y="172" width="19" height="16" rx="2"/><text class="chip-t" x="228.5" y="184" text-anchor="middle">7</text><text x="245" y="184" font-size="12.5">Navigating through line…</text><rect class="en" x="213" y="202" width="224" height="30" rx="4"/><rect class="chip" x="219" y="208" width="19" height="16" rx="2"/><text class="chip-t" x="228.5" y="220" text-anchor="middle">8</text><text x="245" y="220" font-size="12.5">“Fix the syntax error and save”</text><rect class="en" x="213" y="246" width="224" height="30" rx="4"/><rect class="chip" x="219" y="252" width="19" height="16" rx="2"/><text class="chip-t" x="228.5" y="264" text-anchor="middle">10</text><text x="245" y="264" font-size="12.5">“Run the code again”</text>
+<path class="blk" d="M453 84 h20 v-10 l24 20 l-24 20 v-10 h-20z"/>
+<g class="ic"><rect class="ib" x="500" y="60" width="72" height="84" rx="8"/>
+<rect class="line" x="526" y="72" width="20" height="34" rx="10"/><path class="line" d="M518 94 a18 18 0 0 0 36 0 M536 112 v10 M526 122 h20 M508 82 q-6 12 0 24 M564 82 q6 12 0 24"/>
+<text x="536" y="138" text-anchor="middle" font-size="13" font-weight="700">ASR</text></g>
+<path class="arw" d="M520 146 L496 170"/>
+<g class="ic"><rect class="ib" x="452" y="172" width="62" height="74" rx="8"/>
+<path class="line" d="M468 202 a9 9 0 0 1 4 -17 a11 11 0 0 1 21 3 a8 8 0 0 1 0 14z"/><circle class="line" cx="464" cy="212" r="2.5"/>
+<text x="483" y="228" text-anchor="middle" font-size="10.5" font-weight="700">PARSE</text><text x="483" y="240" text-anchor="middle" font-size="10.5" font-weight="700">INTENT</text></g>
+<path class="arw" d="M516 208 H538"/>
+<g class="ic"><rect class="ib" x="540" y="172" width="62" height="74" rx="8"/>
+<text x="571" y="200" text-anchor="middle" font-size="16" font-weight="700">{ }</text><circle class="line" cx="571" cy="211" r="4"/>
+<text x="571" y="228" text-anchor="middle" font-size="10.5" font-weight="700">LIPCODER</text><text x="571" y="240" text-anchor="middle" font-size="10.5" font-weight="700">ACTION</text></g>
+<path class="arw" d="M566 250 L546 274"/>
+<g class="ic"><rect class="ib" x="480" y="276" width="72" height="76" rx="8"/>
+<path class="solid" d="M512 296 l10 -8 v30 l-10 -8 h-8 v-14z"/><path class="line" d="M496 298 q-4 8 0 16 M490 292 q-8 14 0 28 M530 294 q5 8 0 18"/>
+<text x="516" y="344" text-anchor="middle" font-size="13" font-weight="700">TTS</text></g>
+<path class="blk" d="M556 306 h24 v-9 l22 18 l-22 18 v-9 h-24z" transform="translate(0 0)"/>
+<path class="bub" d="M830 200 L852 222 L830 244Z"/>
+<rect class="bub" x="610" y="18" width="220" height="410" rx="3"/>
+<rect class="cover" x="828" y="201" width="4" height="42"/>
+<rect class="en" x="618" y="34" width="204" height="30" rx="4"/><rect class="chip" x="624" y="40" width="19" height="16" rx="2"/><text class="chip-t" x="633.5" y="52" text-anchor="middle">2</text><text x="650" y="52" font-size="12.5">“In editor, training.py”</text><rect class="en" x="618" y="88" width="204" height="44" rx="4"/><rect class="chip" x="624" y="94" width="19" height="16" rx="2"/><text class="chip-t" x="633.5" y="106" text-anchor="middle">4</text><text x="650" y="106" font-size="12.5">“Running main.py to</text><text x="650" y="121" font-size="12.5">start training…”</text><rect class="en" x="618" y="140" width="204" height="58" rx="4"/><rect class="chip" x="624" y="146" width="19" height="16" rx="2"/><text class="chip-t" x="633.5" y="158" text-anchor="middle">5</text><text x="650" y="158" font-size="12.5">[Earcon] “Error occurred in</text><text x="650" y="173" font-size="12.5">line 27, training.py.</text><text x="650" y="188" font-size="12.5">Seems like a syntax error”</text><rect class="en" x="618" y="262" width="204" height="44" rx="4"/><rect class="chip" x="624" y="268" width="19" height="16" rx="2"/><text class="chip-t" x="633.5" y="280" text-anchor="middle">9</text><text x="650" y="280" font-size="12.5">“Added missing bracket.</text><text x="650" y="295" font-size="12.5">Saved training.py”</text><rect class="en" x="618" y="318" width="204" height="30" rx="4"/><rect class="chip" x="624" y="324" width="19" height="16" rx="2"/><text class="chip-t" x="633.5" y="336" text-anchor="middle">11</text><text x="650" y="336" font-size="12.5">“Running main.py”</text><rect class="en" x="618" y="356" width="204" height="58" rx="4"/><rect class="chip" x="624" y="362" width="19" height="16" rx="2"/><text class="chip-t" x="633.5" y="374" text-anchor="middle">12</text><text x="650" y="374" font-size="12.5">“Successfully ran main.py.</text><text x="650" y="389" font-size="12.5">Logs and results saved</text><text x="650" y="404" font-size="12.5">at run_251106”</text>
+<g class="mon"><rect x="858" y="140" width="136" height="104" rx="6"/><rect class="scr" x="866" y="148" width="120" height="86" rx="2"/>
+<path class="code" d="M874 160h50M882 170h70M882 180h42M874 190h60M882 200h78M874 210h30M882 220h56"/>
+<path d="M918 244 v14 h22 v-14z"/></g>
+</g></svg>
+  </div>
+  <figcaption id="cap-teaser"><b>Figure 1. Overview of the LipCoder system.</b> A programmer speaks; ASR turns the speech into text, LipCoder parses the intent and acts, and TTS and earcons speak the result back. The numbers give the order of the turns. The same dialogue, as text:</figcaption>
+  <ol class="lc-turns" aria-label="The dialogue in Figure 1, in order">
+    <li><span class="who">You</span> “Open training.py.”</li>
+    <li><span class="who">LipCoder</span> “In editor, training.py”</li>
+    <li><span class="who">You</span> “Run this code to start training”</li>
+    <li><span class="who">LipCoder</span> “Running main.py to start training…”</li>
+    <li><span class="who">LipCoder</span> [earcon] “Error occurred in line 27, training.py. Seems like a syntax error”</li>
+    <li><span class="who">You</span> “Go to the problematic line.”</li>
+    <li><span class="who">LipCoder</span> “Navigating through line…”</li>
+    <li><span class="who">You</span> “Fix the syntax error and save”</li>
+    <li><span class="who">LipCoder</span> “Added missing bracket. Saved training.py”</li>
+    <li><span class="who">You</span> “Run the code again”</li>
+    <li><span class="who">LipCoder</span> “Running main.py”</li>
+    <li><span class="who">LipCoder</span> “Successfully ran main.py. Logs and results saved at run_251106”</li>
+  </ol>
+</figure>
+
+<ul class="stats" aria-label="LipCoder in numbers">
+  <li><span class="v">17</span><span class="l">features in six categories, all reachable by voice</span></li>
+  <li><span class="v">5 + 20</span><span class="l">visually impaired programmers, plus a sighted comparison group</span></li>
+  <li><span class="v">41.2 → 68.8</span><span class="l">mean SUS for the visually impaired group, baseline → LipCoder, overall</span></li>
+  <li><span class="v">q &gt; .05</span><span class="l">for every comparison after correction: with five people, the trends are descriptive</span></li>
+</ul>
+
+<h2 id="why"><span class="no" aria-hidden="true">01</span>Why a coding toolkit for the ears?</h2>
+
+<p>Modern editors are built to be looked at. Syntax highlighting, outline panes, live linting and refactoring tools lean on colour, layout and quick visual cues <a class="cite" href="#ref-xia">(Xia et al., 2018)</a>. LLM assistants add a new style of working, <em>vibe coding</em> <a class="cite" href="#ref-sarkar">(Sarkar &amp; Drosos, 2025)</a>, built on conversation and context-aware generation. For a sighted programmer, accepting a Copilot suggestion takes a glance. For a blind programmer it can mean moving through auxiliary panels in a fragmented, multi-step process <a class="cite" href="#ref-saviaga">(Flores-Saviaga et al., 2025)</a>, and screen readers and braille displays cannot carry most of these features efficiently <a class="cite" href="#ref-chen">(Chen et al., 2025)</a>.</p>
+
+<p>Earlier non-visual tools, such as auditory debuggers, screen-reader enhancements and tactile interfaces, restore individual cues. They remain fragmented, and none of them offers a unified, accessible AI-assisted coding experience. LipCoder is our attempt at one.</p>
+
+<div class="cards">
+  <div class="card"><span class="ix" aria-hidden="true">01</span><h3>Auditory accessibility</h3><p>Bring the glanceable efficiency of a modern editor into auditory form, so that blind and low-vision programmers can reach parity with sighted peers.</p></div>
+  <div class="card"><span class="ix" aria-hidden="true">02</span><h3>Speech-driven vibe coding</h3><p>Extend conversational coding workflows through speech, so that code can be generated, changed and checked without a screen.</p></div>
+  <div class="card"><span class="ix" aria-hidden="true">03</span><h3>Swappable parts</h3><p>ASR, TTS and LLM components are modular, so they can be replaced to fit different accessibility needs.</p></div>
+</div>
+
+<p>Concretely, LipCoder is implemented as a VSCode extension that combines neural speech recognition, text-to-speech with designed earcons, and an LLM-powered intent engine. In short, the paper contributes (i) the toolkit itself, (ii) its modular architecture, and (iii) an exploratory evaluation with blind and low-vision programmers, reporting quantitative trends and qualitative insights against a real-world baseline.</p>
+
+<h3>Four kinds of coding tool</h3>
+<p>To place related work, the paper uses two axes. One is the interaction mode: traditional visual, or accessible with voice. The other is the abstraction level of coding: manual utility coding, or AI-assisted vibe coding. Together they give four quadrants, and LipCoder aims at the two on the right.</p>
+
+<figure id="fig-quad" aria-labelledby="cap-quad">
+  <div class="quad-wrap">
+<svg class="dgm quad" viewBox="0 0 540 520" role="img" aria-labelledby="qd-t qd-d">
+<title id="qd-t">The quadrant model of programming paradigms</title>
+<desc id="qd-d">A two-by-two diagram. The horizontal axis runs from Unaccessible with Voice on the left to Accessible with Voice on the right; the vertical axis runs from Low Programming Abstraction at the bottom to High Programming Abstraction at the top. Quadrant C, top left, yellow: Vision-Centric Vibe Coding. Quadrant D, top right, pink: Audio-Centric Vibe Coding. Quadrant A, bottom left, green: Vision-Centric Utility Coding. Quadrant B, bottom right, blue: Audio-Centric Utility Coding.</desc>
+<defs><marker id="qd-ah" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="9" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path class="head" d="M0 0 10 4 0 8z"/></marker>
+<marker id="qd-at" viewBox="0 0 10 8" refX="1" refY="4" markerWidth="9" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path class="head" d="M10 0 0 4 10 8z"/></marker></defs>
+<rect class="qa" x="70" y="270" width="200" height="200"/><rect class="qb" x="270" y="270" width="200" height="200"/>
+<rect class="qc" x="70" y="70" width="200" height="200"/><rect class="qd" x="270" y="70" width="200" height="200"/>
+<path class="axis" d="M270 470 V70" marker-start="url(#qd-at)" marker-end="url(#qd-ah)"/><path class="axis" d="M70 270 H470" marker-start="url(#qd-at)" marker-end="url(#qd-ah)"/>
+<g class="ql" text-anchor="middle">
+<text class="big" x="170" y="150">C</text><text x="170" y="182">Vision-Centric</text><text x="170" y="205">Vibe Coding</text>
+<text class="big" x="370" y="150">D</text><text x="370" y="182">Audio-Centric</text><text x="370" y="205">Vibe Coding</text>
+<text class="big" x="170" y="350">A</text><text x="170" y="382">Vision-Centric</text><text x="170" y="405">Utility Coding</text>
+<text class="big" x="370" y="350">B</text><text x="370" y="382">Audio-Centric</text><text x="370" y="405">Utility Coding</text></g>
+<g class="al" text-anchor="middle"><text x="270" y="50">High Programming Abstraction</text><text x="270" y="500">Low Programming Abstraction</text>
+<text transform="translate(40 270) rotate(-90)">Unaccessible with Voice</text><text transform="translate(504 270) rotate(90)">Accessible with Voice</text></g>
+</svg>
+  </div>
+  <figcaption id="cap-quad"><b>Figure 2. The quadrant model of programming paradigms.</b> The <i>x</i> axis corresponds to interaction mode (traditional visual vs. voice-based), and the <i>y</i> axis to the abstraction level of coding (manual utility coding vs. AI-assisted coding). A is vision-centric utility coding, B audio-centric utility coding, C vision-centric vibe coding and D audio-centric vibe coding.</figcaption>
+</figure>
+
+<h2 id="landscape"><span class="no" aria-hidden="true">02</span>Where it sits</h2>
+
+<p>Traditional IDEs support four activities: navigation, comprehension, modification and validation. Audio-based toolkits cover parts of them. Some add voice input, such as VoiceCode and Dragon NaturallySpeaking. Others add auditory output, from screen-reader augmentations (CodeTalk <a class="cite" href="#ref-codetalk">(Potluri et al., 2018)</a>, StructJumper <a class="cite" href="#ref-structjumper">(Baker et al., 2015)</a>, IndentNav) to non-visual IDEs (Emacspeak <a class="cite" href="#ref-emacspeak">(Raman, 1996)</a>, Sodbeans <a class="cite" href="#ref-sodbeans">(Stefik et al., 2009)</a>). They target discoverability, glanceability, navigability and alertability, but they stay fragmented and have steep learning curves.</p>
+
+<p>AI-assisted tools such as GitHub Copilot, Codex and Cursor assume a visual workflow: suggestions appear on screen, and blind developers must navigate secondary lists and listen line by line. Hybrid voice-plus-AI systems (Copilot Voice, Serenade, Talon) pair speech input with AI generation, yet still present their output visually, which forces sequential screen-reader traversal to verify a change. No prior system unifies speech input, auditory output and AI assistance in a single interaction loop. That is the gap LipCoder targets (<a href="#tab-tools">Table 1</a>).</p>
+<figure class="wide lc-tab" id="tab-tools" aria-labelledby="cap-tools">
+<figcaption id="cap-tools"><b>Table 1. Comparison of non-visual development environments</b> across purposes, programming and accessibility aspects, and quadrant classification (paper, Table 4). The quadrants are those of <a href="#fig-quad">Figure 2</a>.</figcaption>
+<div class="table-wrap"><table class="bt tools">
+<caption class="sr-only">Comparison of non-visual development environments</caption>
+<thead><tr><th scope="col">Environment &amp; Tool</th><th scope="col">Main purposes</th><th scope="col">Functionality</th><th scope="col">Accessibility</th><th scope="col" class="ctr">Q</th></tr></thead>
+<tbody>
+<tr><th scope="row">StructJumper <small>(Emacs extension)</small></th><td>Structure navigation, AST exploration</td><td>Navigation</td><td>Navigability</td><td class="ctr">A</td></tr>
+<tr><th scope="row">CodeTalk <small>(Visual Studio plugin)</small></th><td>Token reading and summary, structure navigation</td><td>Comprehension</td><td>Glanceability</td><td class="ctr">B</td></tr>
+<tr><th scope="row">Tactile Code Skimmer <small>(Hardware)</small></th><td>Rendering of indentation profiles</td><td>Comprehension</td><td>Glanceability</td><td class="ctr">B</td></tr>
+<tr><th scope="row">Emacspeak <small>(Built into Emacs)</small></th><td>Menu and buffer event narration</td><td>Navigation</td><td>Navigability</td><td class="ctr">B</td></tr>
+<tr><th scope="row">JavaSpeak <small>(Java IDE integration)</small></th><td>Java project navigation</td><td>Navigation</td><td>Navigability</td><td class="ctr">B</td></tr>
+<tr><th scope="row">Sodbeans <small>(NetBeans fork)</small></th><td>GUI menu navigation, button and event announcements</td><td>Navigation</td><td>Navigability</td><td class="ctr">B</td></tr>
+<tr><th scope="row">Wicked Audio Debugger <small>(Standalone)</small></th><td>Control-flow sonification, variable-change timeline</td><td>Validation</td><td>Alertability</td><td class="ctr">B</td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row">Copilot Voice <small>(VSCode plugin)</small></th><td>Voice commands for code generation and completions</td><td>Modification</td><td>Discoverability</td><td class="ctr">D</td></tr>
+<tr><th scope="row">Serenade AI <small>(VSCode/Sublime plugin)</small></th><td>Voice-based code completion using AI</td><td>Modification</td><td>Discoverability</td><td class="ctr">D</td></tr>
+<tr><th scope="row">VoiceCode <small>(Atom/VSCode plugin)</small></th><td>Speech-input coding with AI-driven scaffolding</td><td>Modification</td><td>Discoverability</td><td class="ctr">D</td></tr>
+<tr><th scope="row">Talon Voice <small>(Voice-control engine)</small></th><td>Customizable voice-command framework for coding</td><td>Modification</td><td>Navigability</td><td class="ctr">B</td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row">Baseline <small>(VSCode + Copilot + VoiceOver)</small></th><td>Editor + AI completion + screen reader</td><td>All</td><td>All</td><td class="ctr">B, D</td></tr>
+<tr><th scope="row"><b>LipCoder (ours)</b> <small>(VSCode extension)</small></th><td>Integrated features with ASR, TTS and LLM</td><td>All</td><td>All</td><td class="ctr">B, D</td></tr>
+</tbody>
+</table></div>
+</figure>
+
+<h2 id="system"><span class="no" aria-hidden="true">03</span>The system</h2>
+
+<p>LipCoder unifies the screen-reader and vibe-coding paradigms into one auditory-centric model. Speech input, auditory output (speech and earcons) and an LLM-based intent engine together allow both high-level code generation and fine-grained navigation without visual confirmation. Where existing systems spread their functions across tools, LipCoder combines accessibility features with vibe-coding principles, to cut context switching and pursue auditory parity for blind programmers.</p>
+
+<p>It is a Visual Studio Code extension written in TypeScript. VSCode was chosen for its cross-platform stability and rich extension ecosystem. The core is event-driven and modular, and spans three layers: IDE integration (edits and AST diffs via the Language Server Protocol), a core engine (state management, event dispatch, AI command parsing) and backend services (ASR, TTS, LLM APIs). Three pipelines run on top:</p>
+
+<dl class="defs">
+  <dt>Voice pipeline</dt><dd>Whisper <a class="cite" href="#ref-whisper">(Radford et al., 2022)</a> or Silero, with lightweight voice activity detection, parses spoken commands at low latency.</dd>
+  <dt>Syntax pipeline</dt><dd>Supplies AST diffs for navigation and debugging.</dd>
+  <dt>Audio scheduler</dt><dd>Renders speech and earcons as concise, non-overlapping feedback.</dd>
+</dl>
+
+<p>Decoupling the layers makes the backends hot-swappable, which matters because visually impaired developers' needs differ. <a href="#fig-system">Figure 3</a> shows the architecture. Commands go through a two-stage intention analysis: a curated command dictionary is searched first, for speed, and an LLM-based intent classifier is the fallback for out-of-template phrasings. A status-and-history store of open files, recent commands and suggestions supplies context. Each feature executes only the part of the system it needs.</p>
+
+<figure class="wide" id="fig-system" aria-labelledby="cap-system">
+  <div class="scroll-x">
+<svg class="dgm sys" viewBox="0 0 870 650" role="img" aria-labelledby="sy-t sy-d">
+<title id="sy-t">Implementation architecture of LipCoder</title>
+<desc id="sy-d">Block diagram. Four pink input blocks on the left: Voice, Chat, Code from VSCode, and Shortcuts. Voice feeds Voice Analysis (activity detection and ASR), whose transcription goes to Intention Analysis (dictionary search with fallback to an LLM). A Command Dictionary also feeds Intention Analysis, and a Status and History store of files, suggestions and commands feeds it with real-time updates. Chat goes straight to Intention Analysis. Code feeds Syntax Analysis (LSP listener and AST parser). Intention Analysis, Syntax Analysis results, Status and History, and Shortcuts all converge on Feature Execution. Feature Execution leads to UI Interaction (panel change, navigation), UI Rendering then Visual Feedback (git diff, syntax error list), Response Generation (an LLM) then Text Responses (code and chat response), and Audio Scheduling (saved speech and earcons) then Audio Outputs (speech and earcons). Response Generation also feeds Audio Scheduling. Audio Scheduling sends requests to Speech Synthesis (concatenative or neural TTS) and receives speech back. Keyboard inputs from Shortcuts go directly to Audio Scheduling for auditory feedback. Legend: pink is input, green is a client module, yellow with a dashed outline is a server module, blue is output.</desc>
+<defs><marker id="sy-ah" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="9" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path class="head" d="M0 0 10 4 0 8z"/></marker></defs>
+<g aria-hidden="true">
+<rect class="pan" x="122" y="10" width="552" height="600"/>
+<rect class="grey" x="4" y="122" width="104" height="226" rx="3"/>
+<text class="ttl" x="134" y="28" font-size="13.5">LipCoder</text>
+<g class="arrow" marker-end="url(#sy-ah)">
+<path d="M100 58H150"/><path d="M320 58H345V128"/><path d="M480 58H345"/><path d="M100 153H250"/>
+<path d="M100 225H150"/><path d="M320 225H345"/><path d="M345 176V288"/>
+<path d="M565 176V250H400V288"/><path d="M100 310H250"/>
+<path d="M440 310H700"/><path d="M270 330V502H330"/><path d="M270 374H330"/><path d="M270 438H330"/>
+<path d="M520 374H700"/><path d="M520 438H700"/><path d="M520 502H700"/><path d="M425 460V480"/>
+<path d="M55 348V514H330"/><path d="M380 524V544"/><path d="M470 544V524"/><path d="M640 130V102H600V128"/></g>
+<rect class="in" x="10" y="42" width="90" height="32" rx="9"/><text x="55.0" y="62.5" text-anchor="middle" font-size="13.5">Voice</text><rect class="in" x="10" y="137" width="90" height="32" rx="9"/><text x="55.0" y="157.5" text-anchor="middle" font-size="13.5">Chat</text><rect class="in" x="10" y="203" width="90" height="44" rx="9"/><text x="55.0" y="222.0" text-anchor="middle" font-size="13">Code</text><text class="sub" x="55.0" y="238.0" text-anchor="middle" font-size="11.5">From VSCode</text><rect class="in" x="10" y="294" width="90" height="32" rx="9"/><text x="55.0" y="314.5" text-anchor="middle" font-size="13.5">Shortcuts</text><rect class="srv" x="150" y="36" width="170" height="44" rx="4"/><text x="235.0" y="55.0" text-anchor="middle" font-size="13">Voice Analysis</text><text class="sub" x="235.0" y="71.0" text-anchor="middle" font-size="11.5">Activity detection &amp; ASR</text><rect class="cli" x="480" y="36" width="170" height="44" rx="4"/><text x="565.0" y="62.5" text-anchor="middle" font-size="13.5">Command Dictionary</text><rect class="srv" x="250" y="130" width="190" height="46" rx="4"/><text x="345.0" y="150.0" text-anchor="middle" font-size="13">Intention Analysis</text><text class="sub" x="345.0" y="166.0" text-anchor="middle" font-size="11.5">Dict search &amp; fallback to LLM</text><rect class="cli" x="480" y="130" width="170" height="46" rx="4"/><text x="565.0" y="150.0" text-anchor="middle" font-size="13">Status &amp; History</text><text class="sub" x="565.0" y="166.0" text-anchor="middle" font-size="11.5">Files, suggestions, commands</text><rect class="cli" x="150" y="203" width="170" height="44" rx="4"/><text x="235.0" y="222.0" text-anchor="middle" font-size="13">Syntax Analysis</text><text class="sub" x="235.0" y="238.0" text-anchor="middle" font-size="11.5">LSP listener &amp; AST parser</text><rect class="cli" x="250" y="290" width="190" height="40" rx="4"/><text x="345.0" y="314.5" text-anchor="middle" font-size="13.5">Feature Execution</text><rect class="cli" x="330" y="352" width="190" height="44" rx="4"/><text x="425.0" y="378.5" text-anchor="middle" font-size="13.5">UI Rendering</text><rect class="srv" x="330" y="416" width="190" height="44" rx="4"/><text x="425.0" y="435.0" text-anchor="middle" font-size="13">Response Generation</text><text class="sub" x="425.0" y="451.0" text-anchor="middle" font-size="11.5">LLM</text><rect class="cli" x="330" y="480" width="190" height="44" rx="4"/><text x="425.0" y="499.0" text-anchor="middle" font-size="13">Audio Scheduling</text><text class="sub" x="425.0" y="515.0" text-anchor="middle" font-size="11.5">+ Saved speech &amp; earcons</text><rect class="srv" x="330" y="544" width="190" height="44" rx="4"/><text x="425.0" y="563.0" text-anchor="middle" font-size="13">Speech Synthesis</text><text class="sub" x="425.0" y="579.0" text-anchor="middle" font-size="11.5">Concatenative or Neural TTS</text><rect class="out" x="700" y="288" width="160" height="44" rx="9"/><text x="780.0" y="307.0" text-anchor="middle" font-size="13">UI Interaction</text><text class="sub" x="780.0" y="323.0" text-anchor="middle" font-size="11.5">Panel change, navigation, …</text><rect class="out" x="700" y="352" width="160" height="44" rx="9"/><text x="780.0" y="371.0" text-anchor="middle" font-size="13">Visual Feedback</text><text class="sub" x="780.0" y="387.0" text-anchor="middle" font-size="11.5">git diff, syntax error list, …</text><rect class="out" x="700" y="416" width="160" height="44" rx="9"/><text x="780.0" y="435.0" text-anchor="middle" font-size="13">Text Responses</text><text class="sub" x="780.0" y="451.0" text-anchor="middle" font-size="11.5">Code &amp; chat response</text><rect class="out" x="700" y="480" width="160" height="44" rx="9"/><text x="780.0" y="499.0" text-anchor="middle" font-size="13">Audio Outputs</text><text class="sub" x="780.0" y="515.0" text-anchor="middle" font-size="11.5">Speech &amp; earcons</text><g class="it" font-size="11.5"><text x="352" y="106">Transcription</text><text x="596" y="94" text-anchor="end">real-time update</text>
+<text x="150" y="266">Code &amp; syntax analysis results</text>
+<text x="66" y="492">Keyboard inputs</text><text x="66" y="506">(For auditory feedback)</text>
+<text x="374" y="538" text-anchor="end">request</text><text x="476" y="538">speech</text></g>
+</g>
+<g aria-hidden="true" font-size="13">
+<rect class="in" x="130" y="622" width="22" height="16" rx="4"/><text x="160" y="635">Input</text>
+<rect class="cli" x="250" y="622" width="22" height="16" rx="2"/><text x="280" y="635">Client module</text>
+<rect class="srv" x="420" y="622" width="22" height="16" rx="2"/><text x="450" y="635">Server module</text>
+<rect class="out" x="600" y="622" width="22" height="16" rx="4"/><text x="630" y="635">Output</text></g>
+</svg>
+  </div>
+  <figcaption id="cap-system"><b>Figure 3. Implementation architecture of LipCoder.</b> Some modules run on the server side and others on the client side; see the legend at the bottom. LipCoder supports four input types: voice, chat, code and shortcuts. The latter three are keyboard inputs, and immediate auditory feedback is provided. Voice goes to voice analysis (voice activity detection and ASR), which transcribes speech into commands. Command text, from chat or from voice, goes to intention analysis: a dictionary-based command search first, falling back to an LLM if it finds nothing. The execution results in UI interaction, visual feedback in the VSCode UI, text responses (generated with an LLM) and audio outputs, which the audio scheduler controls, calling the speech-synthesis modules on the server side when needed.</figcaption>
+</figure>
+
+<h2 id="features"><span class="no" aria-hidden="true">04</span>Seventeen features</h2>
+
+<p>LipCoder provides 17 features in six categories, all invocable by voice and answered with speech or an earcon (<a href="#tab-features">Table 2</a>).</p>
+
+<h3>A custom screen reader (F1–F4)</h3>
+<p>The screen reader works passively during every interaction. The team first studied VoiceOver, which reads programming tokens literally, then piloted several open-source TTS engines with five visually impaired programmers. The consensus was that neural voices were largely ineffective for code comprehension, and concatenative speech, especially VoiceOver, was preferred. So LipCoder emulates VoiceOver's interaction patterns (line-by-line and word-level reading, character echo, cursor navigation) and adds experimental cues on top:</p>
+<ul class="leadlist">
+  <li><b>Timbre for syntax highlighting (F1).</b> Different voices for different token types. In the experiments this was limited to Python keywords, spoken in a male voice, to keep the initial learning burden low.</li>
+  <li><b>Delimiter earcons (F2).</b> Short motifs mark opening and closing delimiters: a rising do–mi for “(” and a falling mi–do for “)”. In the experiments, only parentheses were covered.</li>
+  <li><b>Depth earcons (F3).</b> Indentation depth is conveyed by stacked intervals: do, do–mi, do–mi–sol, do–mi–sol–si, reversed on dedent. VoiceOver, by contrast, says the number of spaces.</li>
+  <li><b>Spatial cursor panning (F4).</b> When a full line is read, the sound moves from left to right to give a sense of the cursor's horizontal position.</li>
+</ul>
+
+<h3>Overviews, navigation and code operations (F5–F13)</h3>
+<p>Spoken summaries cover the project structure and individual files, including images, without opening them (F5, F6). Navigation works over units such as symbols, functions and syntax errors (F7), and in natural language, for the code (F8) and the interface (F9): “Go to the top of the editor”, “Open snowball.js”, “Go to terminal”. LLM-based code generation and modification (F10), code explanation (F11), code execution (F12) and log and error summarization (F13) are each confirmed with a spoken summary and an earcon.</p>
+
+<h3>Alerts, suggestions and control (F14–F17)</h3>
+<p>Pressing Enter parses the line just written: a minor earcon signals a syntax error, a major one a clean line (F14). When you pause typing and LLM suggestions are available, an earcon says so, and Shift+Enter speaks the top suggestion (F15). Saying “Show suggestions” opens a voice-navigable list (F16). “Stop” immediately halts ongoing speech and features, and settings and help (F17) cover things like TTS speed and a spoken command cheat sheet.</p>
+
+<p>The paper also follows a fictional programmer, Flea, through a working day: a spoken file tree on loading the workspace, a symbol tree and function list to skim a long file, a spoken log that leads to the failing function, a voiced refactor and a generated test, and a final “Summarize changes” before committing.</p>
+<figure class="wide lc-tab" id="tab-features" aria-labelledby="cap-features">
+<figcaption id="cap-features"><b>Table 2. Mapping of LipCoder features</b> across modules, programming aspects, accessible programming aspects and quadrant classification (paper, Table 5). All features can be executed with ASR, text input or shortcuts; “(ASR +)” marks the optional voice front end. AS: audio scheduler.</figcaption>
+<div class="table-wrap"><table class="bt feats">
+<caption class="sr-only">Mapping of LipCoder features across modules, programming aspects, accessible programming aspects and quadrant classification</caption>
+<thead><tr><th scope="col" class="ctr">Label</th><th scope="col">Feature</th><th scope="col">Modules</th><th scope="col">Functionality</th><th scope="col">Accessibility</th><th scope="col" class="ctr">Q</th></tr></thead>
+<tbody>
+<tr class="grow"><th scope="rowgroup" colspan="6"><i>Screen reader</i></th></tr>
+<tr><td class="ctr">F1</td><td>Diverse timbre vocal per token type</td><td>AS + TTS</td><td>Comprehension</td><td>Glanceability</td><td class="ctr">B</td></tr>
+<tr><td class="ctr">F2</td><td>Earcons for matching delimiters</td><td>AS</td><td>Comprehension</td><td>Glanceability</td><td class="ctr">B</td></tr>
+<tr><td class="ctr">F3</td><td>Depth-level earcons for structure hierarchy</td><td>AS</td><td>Comprehension</td><td>Glanceability</td><td class="ctr">B</td></tr>
+<tr><td class="ctr">F4</td><td>Spatial cursor panning</td><td>AS + TTS</td><td>Navigation</td><td>Glanceability</td><td class="ctr">B</td></tr>
+</tbody>
+<tbody>
+<tr class="grow"><th scope="rowgroup" colspan="6"><i>Project overview readouts</i></th></tr>
+<tr><td class="ctr">F5</td><td>Project summarization</td><td>(ASR +) LLM + AS + TTS</td><td>Comprehension</td><td>Glanceability</td><td class="ctr">D</td></tr>
+<tr><td class="ctr">F6</td><td>File explanation</td><td>(ASR +) LLM + AS</td><td>Comprehension</td><td>Glanceability</td><td class="ctr">D</td></tr>
+</tbody>
+<tbody>
+<tr class="grow"><th scope="rowgroup" colspan="6"><i>Navigation and search</i></th></tr>
+<tr><td class="ctr">F7</td><td>Unit-wise navigation</td><td>(ASR +) LLM + AS + TTS</td><td>Navigation</td><td>Navigability</td><td class="ctr">B</td></tr>
+<tr><td class="ctr">F8</td><td>Natural-language code navigation</td><td>(ASR +) LLM + AS + TTS</td><td>Navigation</td><td>Navigability</td><td class="ctr">D</td></tr>
+<tr><td class="ctr">F9</td><td>Natural-language interface navigation</td><td>(ASR +) LLM + AS + TTS</td><td>Navigation</td><td>Navigability</td><td class="ctr">D</td></tr>
+</tbody>
+<tbody>
+<tr class="grow"><th scope="rowgroup" colspan="6"><i>Code operations</i></th></tr>
+<tr><td class="ctr">F10</td><td>Code generation and modification</td><td>(ASR +) LLM + AS + TTS</td><td>Modification</td><td>Glanceability</td><td class="ctr">D</td></tr>
+<tr><td class="ctr">F11</td><td>Code explanation</td><td>(ASR +) LLM + AS + TTS</td><td>Comprehension</td><td>Glanceability</td><td class="ctr">D</td></tr>
+<tr><td class="ctr">F12</td><td>Code execution</td><td>(ASR +) LLM + AS + TTS</td><td>Validation</td><td>Alertability</td><td class="ctr">B</td></tr>
+<tr><td class="ctr">F13</td><td>Log and error summarization</td><td>(ASR +) LLM + AS + TTS</td><td>Validation</td><td>Alertability</td><td class="ctr">D</td></tr>
+</tbody>
+<tbody>
+<tr class="grow"><th scope="rowgroup" colspan="6"><i>Alerts and suggestions</i></th></tr>
+<tr><td class="ctr">F14</td><td>Real-time syntax-error check</td><td>(ASR +) AS + TTS</td><td>Validation</td><td>Alertability</td><td class="ctr">B</td></tr>
+<tr><td class="ctr">F15</td><td>Pause-triggered completion suggestions</td><td>(ASR +) LLM + AS + TTS</td><td>Modification</td><td>Alertability</td><td class="ctr">D</td></tr>
+<tr><td class="ctr">F16</td><td>Continuous suggestions</td><td>(ASR +) LLM + AS + TTS</td><td>Modification</td><td>Alertability</td><td class="ctr">D</td></tr>
+</tbody>
+<tbody>
+<tr class="grow"><th scope="rowgroup" colspan="6"><i>Control, settings and help</i></th></tr>
+<tr><td class="ctr">F17</td><td>Settings and help (cheat sheet)</td><td>(ASR +) LLM + AS + TTS</td><td>Comprehension</td><td>Discoverability</td><td class="ctr">B</td></tr>
+</tbody>
+</table></div>
+</figure>
+
+<h2 id="study"><span class="no" aria-hidden="true">05</span>The study</h2>
+
+<p>The evaluation was exploratory and formative, in part because recruiting blind and low-vision developers is hard. It was a within-subjects comparison of two conditions: <strong>Baseline</strong> (VSCode + Copilot + VoiceOver), the prevailing state of practice among blind and low-vision developers in mid-2025, and <strong>LipCoder</strong> (VSCode + LipCoder).</p>
+
+<div class="cards two">
+  <div class="card"><h3>Visually impaired group</h3><p><strong>5 programmers</strong>: 3 blind and 2 with low vision, 4 men and 1 woman, aged 17 to 50, recruited through local accessibility networks. All had at least a year of Python; years of Python experience ranged from 1 to 20 across the group. Preferred editors included VSCode, PyCharm, Nano and Xcode.</p></div>
+  <div class="card"><h3>Sighted comparison group</h3><p><strong>20 programmers</strong>: 11 men and 9 women, aged 21 to 31, with at least 2 years of Python (mean 3.7 years), recruited from a university programming community. They ran the identical protocol.</p></div>
+</div>
+
+<h3>Procedure and tasks</h3>
+<p>After informed consent and a demographic survey, participants trained on both systems, then did three types of task in each condition, six tasks in all, each capped at 15 minutes (<a href="#fig-proc">Figure 4</a>). Pilot-verified A and B versions of every task were counterbalanced; the task-type order was fixed and the system order randomised. After each task came the SUS and NASA-TLX questionnaires. At the end there was a feature-acceptance survey (TAM) and a semi-structured interview. The task design follows the navigation–comprehension–modification–validation framework of programming activity <a class="cite" href="#ref-xia">(Xia et al., 2018</a>; <a class="cite" href="#ref-minelli">Minelli et al., 2014)</a>.</p>
+
+<figure class="wide" id="fig-proc" aria-labelledby="cap-proc">
+  <div class="scroll-x">
+<svg class="dgm proc" viewBox="0 0 800 190" role="img" aria-labelledby="pr-t pr-d">
+<title id="pr-t">Experiment procedure, in minutes</title>
+<desc id="pr-d">Horizontal timeline. A 3-minute pre-survey, then 15 minutes of training. Then a block that is repeated three times, 108 minutes in all: a 15-minute programming task (version A or B), a 3-minute post-survey, a second 15-minute programming task (A or B), and a second 3-minute post-survey. Then a 5-minute final survey and a 15-minute interview.</desc>
+<g aria-hidden="true">
+<g class="ruler"><path d="M20 46H780"/><path d="M20 40V52"/><path d="M46 40V52"/><path d="M146 40V52"/><path d="M160 40V52"/><path d="M290 40V52"/><path d="M306 40V52"/><path d="M436 40V52"/><path d="M452 40V52"/><path d="M480 40V52"/><path d="M550 40V52"/><path d="M780 40V52"/></g>
+<g class="num" text-anchor="middle" font-size="12"><text x="33" y="34">3</text><text x="96" y="34">15</text><text x="225" y="34">15</text><text x="298" y="34">3</text><text x="371" y="34">15</text><text x="444" y="34">3</text><text x="515" y="34">5</text><text x="665" y="34">15</text>
+<text x="306" y="12" font-size="12.5">108</text></g>
+<path class="brk" d="M160 20H452M160 20V28M452 20V28"/>
+<rect class="loop" x="152" y="56" width="308" height="86" rx="14"/><text class="x3" x="450" y="137" text-anchor="end" font-size="13">×3</text><rect class="pre" x="20" y="64" width="26" height="62"/><rect class="trn" x="46" y="64" width="100" height="62"/><text x="96.0" y="99.0" text-anchor="middle" font-size="13">Training</text><rect class="tsk" x="160" y="64" width="130" height="62"/><text x="225.0" y="91.5" text-anchor="middle" font-size="13">Programming</text><text x="225.0" y="106.5" text-anchor="middle" font-size="13">Task (A or B)</text><rect class="pre" x="290" y="64" width="16" height="62"/><rect class="tsk" x="306" y="64" width="130" height="62"/><text x="371.0" y="91.5" text-anchor="middle" font-size="13">Programming</text><text x="371.0" y="106.5" text-anchor="middle" font-size="13">Task (A or B)</text><rect class="pre" x="436" y="64" width="16" height="62"/><rect class="pre" x="480" y="64" width="70" height="62"/><text x="515.0" y="91.5" text-anchor="middle" font-size="13">Final</text><text x="515.0" y="106.5" text-anchor="middle" font-size="13">Survey</text><rect class="int" x="550" y="64" width="230" height="62"/><text x="665.0" y="99.0" text-anchor="middle" font-size="13">Interview</text><path class="lead" d="M33 126V158M298 142V158M444 142V158"/>
+<text x="20" y="176" font-size="13">Pre-Survey</text><text x="371" y="176" text-anchor="middle" font-size="13">Post-Survey</text>
+</g></svg>
+  </div>
+  <figcaption id="cap-proc"><b>Figure 4. Experiment procedure.</b> Number units are minutes. The block in the rounded box, two 15-minute tasks each followed by a 3-minute post-survey, is repeated three times, 108 minutes in all. In words: a 3-minute pre-survey; 15 minutes of training; three rounds of (task, post-survey, task, post-survey); a 5-minute final survey; a 15-minute interview.</figcaption>
+</figure>
+
+<dl class="defs">
+  <dt>Basic</dt><dd>Introductory problems using only Python's standard library, starting from function stubs that raise <code>NotImplementedError</code> (a <code>BirthdayCalculator</code> and a <code>PasswordStrengthChecker</code>).</dd>
+  <dt>Boost</dt><dd>External libraries for data analysis and plotting with <code>matplotlib</code>, over a JSON dataset of U.S. universities and a CSV dataset of movies; five functions each, from loading data to drawing a chart.</dd>
+  <dt>Debugging</dt><dd>Locate and fix three syntax errors and two logic errors in pre-written code: a faulty calculator and a string utilities module.</dd>
+</dl>
+
+<p>We measured completion time, accuracy, SUS, NASA-TLX, per-feature TAM constructs (perceived usefulness, ease of use, behavioural intention) and interview transcripts. The TAM constructs were single items, so they are indicative signals rather than validated scales.</p>
+
+<h2 id="results"><span class="no" aria-hidden="true">06</span>What the numbers say</h2>
+
+<p>Overall, LipCoder was associated with numerically favourable scores across nearly all metrics for the visually impaired group (<a href="#tab-vi">Table 3</a>). Mean completion times were numerically lower with LipCoder in basic and boost tasks, while in debugging the baseline had the lower mean (7.1 ± 3.8 vs. 7.6 ± 5.0 minutes). Workload was numerically lower in every task, and SUS higher in every task (overall 41.2 ± 14.3 → 68.8 ± 14.4). Accuracy was at ceiling under both systems for boost and debugging, so it separates them only in basic tasks, where the baseline was low and highly variable (52.0 ± 48.2) against 96.0 ± 8.9 with LipCoder.</p>
+<figure class="wide lc-tab" id="tab-vi" aria-labelledby="cap-tab-vi">
+<figcaption id="cap-tab-vi"><b>Table 3. Outcomes by task condition for visually impaired participants (<i>n</i>=5),</b> reported as <i>mean</i> ± <i>standard deviation</i>. SUS: System Usability Scale ↑ (0–100); TLX: NASA Task Load Index ↓ (0–100); Time ↓ (min); Accuracy ↑ (%). Shaded rows are LipCoder; the better value of each pair is in bold (paper, Table 1).</figcaption>
+<div class="table-wrap"><table class="bt res">
+<caption class="sr-only">Outcomes by task condition for visually impaired participants</caption>
+<thead>
+<tr><th rowspan="2" scope="col" class="bottom">Task</th><th rowspan="2" scope="col" class="bottom">System</th><th colspan="4" scope="colgroup" class="ctr grp">Visually Impaired (<i>n</i>=5)</th></tr>
+<tr><th scope="col" class="ctr">SUS ↑</th><th scope="col" class="ctr">TLX ↓</th><th scope="col" class="ctr">Time ↓</th><th scope="col" class="ctr">Acc. ↑</th></tr>
+</thead>
+<tbody>
+<tr><th rowspan="2" scope="rowgroup" class="task">Basic</th><th scope="row" class="sys">Baseline</th><td class="ctr">37.0 ± 12.2</td><td class="ctr">61.7 ± 25.1</td><td class="ctr">13.1 ± 4.2</td><td class="ctr">52.0 ± 48.2</td></tr>
+<tr class="lc-shade"><th scope="row" class="sys">LipCoder</th><td class="ctr"><b>64.5 ± 13.6</b><span class="sr-only"> (better or equal)</span></td><td class="ctr"><b>33.9 ± 12.3</b><span class="sr-only"> (better or equal)</span></td><td class="ctr"><b>10.9 ± 4.0</b><span class="sr-only"> (better or equal)</span></td><td class="ctr"><b>96.0 ± 8.9</b><span class="sr-only"> (better or equal)</span></td></tr>
+</tbody>
+<tbody>
+<tr><th rowspan="2" scope="rowgroup" class="task">Boost</th><th scope="row" class="sys">Baseline</th><td class="ctr">41.5 ± 17.0</td><td class="ctr">42.2 ± 20.2</td><td class="ctr">12.9 ± 2.1</td><td class="ctr"><b>100.0 ± 0.0</b><span class="sr-only"> (better or equal)</span></td></tr>
+<tr class="lc-shade"><th scope="row" class="sys">LipCoder</th><td class="ctr"><b>70.5 ± 14.7</b><span class="sr-only"> (better or equal)</span></td><td class="ctr"><b>29.4 ± 12.8</b><span class="sr-only"> (better or equal)</span></td><td class="ctr"><b>10.7 ± 4.3</b><span class="sr-only"> (better or equal)</span></td><td class="ctr"><b>100.0 ± 0.0</b><span class="sr-only"> (better or equal)</span></td></tr>
+</tbody>
+<tbody>
+<tr><th rowspan="2" scope="rowgroup" class="task">Debug</th><th scope="row" class="sys">Baseline</th><td class="ctr">45.0 ± 15.4</td><td class="ctr">36.7 ± 21.5</td><td class="ctr"><b>7.1 ± 3.8</b><span class="sr-only"> (better or equal)</span></td><td class="ctr"><b>100.0 ± 0.0</b><span class="sr-only"> (better or equal)</span></td></tr>
+<tr class="lc-shade"><th scope="row" class="sys">LipCoder</th><td class="ctr"><b>71.5 ± 17.0</b><span class="sr-only"> (better or equal)</span></td><td class="ctr"><b>26.1 ± 10.1</b><span class="sr-only"> (better or equal)</span></td><td class="ctr">7.6 ± 5.0</td><td class="ctr"><b>100.0 ± 0.0</b><span class="sr-only"> (better or equal)</span></td></tr>
+</tbody>
+<tbody>
+<tr><th rowspan="2" scope="rowgroup" class="task">Overall</th><th scope="row" class="sys">Baseline</th><td class="ctr">41.2 ± 14.3</td><td class="ctr">46.9 ± 23.5</td><td class="ctr">11.0 ± 4.3</td><td class="ctr">84.0 ± 34.8</td></tr>
+<tr class="lc-shade"><th scope="row" class="sys">LipCoder</th><td class="ctr"><b>68.8 ± 14.4</b><span class="sr-only"> (better or equal)</span></td><td class="ctr"><b>29.8 ± 11.4</b><span class="sr-only"> (better or equal)</span></td><td class="ctr"><b>9.8 ± 4.4</b><span class="sr-only"> (better or equal)</span></td><td class="ctr"><b>98.7 ± 5.2</b><span class="sr-only"> (better or equal)</span></td></tr>
+</tbody>
+</table></div>
+</figure>
+
+
+<h3>Significance</h3>
+<p>Paired-sample <i>t</i>-tests or Wilcoxon signed-rank tests were chosen per Shapiro–Wilk normality, with Holm–Bonferroni correction. No comparison reached significance (<i>q</i> &gt; .05 in all cases; <a href="#tab-stats">Table 4</a>), so with <i>n</i> = 5 the trends are descriptive. Effect sizes are large for SUS (<i>d<sub>z</sub></i> = 4.49 to 10.15), but they are unstable at this sample size.</p>
+<figure class="wide lc-tab" id="tab-stats" aria-labelledby="cap-tab-stats">
+<figcaption id="cap-tab-stats"><b>Table 4. Statistical significance test between the baseline and LipCoder for visually impaired participants (<i>n</i>=5):</b> <i>p</i>-values (paired <i>t</i>-test or Wilcoxon as appropriate), corrected <i>q</i>-values and effect sizes (Cohen’s <i>d<sub>z</sub></i>). Shaded cells mark comparisons where LipCoder did better than the baseline (paper, Table 2).</figcaption>
+<div class="table-wrap"><table class="bt stat">
+<caption class="sr-only">Statistical significance tests for visually impaired participants</caption>
+<thead>
+<tr><th rowspan="2" scope="col" class="bottom">Task</th><th colspan="3" scope="colgroup" class="ctr grp">SUS</th><th colspan="3" scope="colgroup" class="ctr grp">TLX</th><th colspan="3" scope="colgroup" class="ctr grp">Time</th><th colspan="3" scope="colgroup" class="ctr grp">Acc.</th></tr>
+<tr><th scope="col" class="ctr"><i>p</i></th><th scope="col" class="ctr"><i>q</i></th><th scope="col" class="ctr"><i>d<sub>z</sub></i></th><th scope="col" class="ctr"><i>p</i></th><th scope="col" class="ctr"><i>q</i></th><th scope="col" class="ctr"><i>d<sub>z</sub></i></th><th scope="col" class="ctr"><i>p</i></th><th scope="col" class="ctr"><i>q</i></th><th scope="col" class="ctr"><i>d<sub>z</sub></i></th><th scope="col" class="ctr"><i>p</i></th><th scope="col" class="ctr"><i>q</i></th><th scope="col" class="ctr"><i>d<sub>z</sub></i></th></tr>
+</thead>
+<tbody>
+<tr><th scope="row">Basic</th><td class="ctr lc-shade">0.06</td><td class="ctr lc-shade">0.27</td><td class="ctr lc-shade">4.49<span class="sr-only"> (favours LipCoder)</span></td><td class="ctr lc-shade">0.13</td><td class="ctr lc-shade">0.40</td><td class="ctr lc-shade">−1.15<span class="sr-only"> (favours LipCoder)</span></td><td class="ctr lc-shade">0.59</td><td class="ctr lc-shade">0.76</td><td class="ctr lc-shade">−0.30<span class="sr-only"> (favours LipCoder)</span></td><td class="ctr lc-shade">0.19</td><td class="ctr lc-shade">0.42</td><td class="ctr lc-shade">0.82<span class="sr-only"> (favours LipCoder)</span></td></tr>
+<tr><th scope="row">Boost</th><td class="ctr lc-shade">0.06</td><td class="ctr lc-shade">0.27</td><td class="ctr lc-shade">5.59<span class="sr-only"> (favours LipCoder)</span></td><td class="ctr lc-shade">0.13</td><td class="ctr lc-shade">0.40</td><td class="ctr lc-shade">−1.08<span class="sr-only"> (favours LipCoder)</span></td><td class="ctr lc-shade">0.28</td><td class="ctr lc-shade">0.52</td><td class="ctr lc-shade">−0.60<span class="sr-only"> (favours LipCoder)</span></td><td class="ctr">1.00</td><td class="ctr">1.00</td><td class="ctr">0.00</td></tr>
+<tr><th scope="row">Debug</th><td class="ctr lc-shade">0.06</td><td class="ctr lc-shade">0.27</td><td class="ctr lc-shade">6.33<span class="sr-only"> (favours LipCoder)</span></td><td class="ctr lc-shade">0.19</td><td class="ctr lc-shade">0.42</td><td class="ctr lc-shade">−0.78<span class="sr-only"> (favours LipCoder)</span></td><td class="ctr">0.63</td><td class="ctr">0.77</td><td class="ctr">0.09</td><td class="ctr">1.00</td><td class="ctr">1.00</td><td class="ctr">0.00</td></tr>
+<tr><th scope="row">Overall</th><td class="ctr lc-shade">0.06</td><td class="ctr lc-shade">0.27</td><td class="ctr lc-shade">10.15<span class="sr-only"> (favours LipCoder)</span></td><td class="ctr lc-shade">0.13</td><td class="ctr lc-shade">0.40</td><td class="ctr lc-shade">−1.37<span class="sr-only"> (favours LipCoder)</span></td><td class="ctr lc-shade">0.63</td><td class="ctr lc-shade">0.77</td><td class="ctr lc-shade">−0.26<span class="sr-only"> (favours LipCoder)</span></td><td class="ctr lc-shade">0.19</td><td class="ctr lc-shade">0.42</td><td class="ctr lc-shade">0.82<span class="sr-only"> (favours LipCoder)</span></td></tr>
+</tbody></table></div>
+</figure>
+
+
+<h3>Which features were liked</h3>
+<p>Participants rated each feature on a 7-point scale for perceived usefulness (PU), perceived ease of use (PEOU) and behavioural intention to use it (BI) (<a href="#tab-accept">Table 5</a>). Maximum (7.0) ratings clustered on settings and help, continuous suggestions, code generation, code explanation, code execution and pause-triggered suggestions. The lowest went to the distinct keyword voices (F1: 3.4 for usefulness and for intention) and the depth-level earcons (F3: 4.2 for usefulness).</p>
+<figure class="wide lc-tab" id="tab-accept" aria-labelledby="cap-tab-accept">
+<figcaption id="cap-tab-accept"><b>Table 5. Perceived acceptance measures across LipCoder features for visually impaired participants (<i>n</i>=5),</b> on a 7-point Likert scale (1 = strongly disagree, 7 = strongly agree). PU: Perceived Usefulness ↑, PEOU: Perceived Ease of Use ↑, BI: Behavioral Intention to use ↑. Cells are shaded blue for ratings above 4 and red for ratings below 4, darker for larger distances; the values are printed in every cell (paper, Table 3). Feature labels F1–F17 are those of <a href="#tab-features">Table 2</a>.</figcaption>
+<div class="table-wrap"><table class="bt heat">
+<caption class="sr-only">Perceived acceptance of LipCoder features, visually impaired participants</caption>
+<thead><tr><td></td><th scope="col">Metric</th><th scope="col" class="ctr">F1</th><th scope="col" class="ctr">F2</th><th scope="col" class="ctr">F3</th><th scope="col" class="ctr">F4</th><th scope="col" class="ctr">F5</th><th scope="col" class="ctr">F6</th><th scope="col" class="ctr">F7</th><th scope="col" class="ctr">F8</th><th scope="col" class="ctr">F9</th><th scope="col" class="ctr">F10</th><th scope="col" class="ctr">F11</th><th scope="col" class="ctr">F12</th><th scope="col" class="ctr">F13</th><th scope="col" class="ctr">F14</th><th scope="col" class="ctr">F15</th><th scope="col" class="ctr">F16</th><th scope="col" class="ctr">F17</th></tr></thead>
+<tbody>
+<tr><th scope="rowgroup" rowspan="3" class="vlabel"><span>VI</span></th><th scope="row">PU ↑</th><td class="ctr hr" style="--p:20">3.40</td><td class="ctr hb" style="--p:40">5.20</td><td class="ctr hb" style="--p:7">4.20</td><td class="ctr hb" style="--p:60">5.80</td><td class="ctr hb" style="--p:87">6.60</td><td class="ctr hb" style="--p:80">6.40</td><td class="ctr hb" style="--p:80">6.40</td><td class="ctr hb" style="--p:73">6.20</td><td class="ctr hb" style="--p:73">6.20</td><td class="ctr hb" style="--p:100">7.00</td><td class="ctr hb" style="--p:93">6.80</td><td class="ctr hb" style="--p:93">6.80</td><td class="ctr hb" style="--p:93">6.80</td><td class="ctr hb" style="--p:80">6.40</td><td class="ctr hb" style="--p:87">6.60</td><td class="ctr hb" style="--p:100">7.00</td><td class="ctr hb" style="--p:100">7.00</td></tr>
+<tr><th scope="row">PEOU ↑</th><td class="ctr hb" style="--p:20">4.60</td><td class="ctr hb" style="--p:20">4.60</td><td class="ctr hb" style="--p:80">6.40</td><td class="ctr hb" style="--p:87">6.60</td><td class="ctr hb" style="--p:73">6.20</td><td class="ctr hb" style="--p:93">6.80</td><td class="ctr hb" style="--p:80">6.40</td><td class="ctr hb" style="--p:80">6.40</td><td class="ctr hb" style="--p:87">6.60</td><td class="ctr hb" style="--p:87">6.60</td><td class="ctr hb" style="--p:80">6.40</td><td class="ctr hb" style="--p:87">6.60</td><td class="ctr hb" style="--p:67">6.00</td><td class="ctr hb" style="--p:80">6.40</td><td class="ctr hb" style="--p:87">6.60</td><td class="ctr hb" style="--p:100">7.00</td><td class="ctr hb" style="--p:100">7.00</td></tr>
+<tr><th scope="row">BI ↑</th><td class="ctr hr" style="--p:20">3.40</td><td class="ctr hb" style="--p:47">5.40</td><td class="ctr hb" style="--p:20">4.60</td><td class="ctr hb" style="--p:40">5.20</td><td class="ctr hb" style="--p:93">6.80</td><td class="ctr hb" style="--p:80">6.40</td><td class="ctr hb" style="--p:67">6.00</td><td class="ctr hb" style="--p:87">6.60</td><td class="ctr hb" style="--p:73">6.20</td><td class="ctr hb" style="--p:93">6.80</td><td class="ctr hb" style="--p:100">7.00</td><td class="ctr hb" style="--p:100">7.00</td><td class="ctr hb" style="--p:93">6.80</td><td class="ctr hb" style="--p:80">6.40</td><td class="ctr hb" style="--p:100">7.00</td><td class="ctr hb" style="--p:100">7.00</td><td class="ctr hb" style="--p:93">6.80</td></tr>
+</tbody></table></div>
+</figure>
+
+
+<h3>The sighted comparison group</h3>
+<p>The same directional trends held for the 20 sighted programmers, but at a far smaller magnitude: SUS rose from 62.7 ± 15.5 to 66.7 ± 13.7 and NASA-TLX fell from 40.5 ± 14.5 to 38.8 ± 14.1, while completion time was unchanged (13.1 ± 3.5 vs. 13.2 ± 3.4 minutes). Again, no comparison survived correction. The largest effect was for basic-task accuracy (<i>d<sub>z</sub></i> = 0.63, <i>p</i> = 0.042, <i>q</i> = 0.273). Sighted participants rated the LLM-driven features highest and the screen-reader-style cues lowest, while finding every cue easy to use. The full tables follow.</p>
+<figure class="wide lc-tab" id="tab-si" aria-labelledby="cap-tab-si">
+<figcaption id="cap-tab-si"><b>Table 6. Outcomes by task condition for sighted participants (<i>n</i>=20).</b> Each metric is reported as <i>mean</i> ± <i>standard deviation</i>. Shaded rows are LipCoder; boldface numbers indicate better results. SUS ↑ (0–100), TLX ↓ (0–100), Time ↓ (min), Accuracy ↑ (%) (paper, Table 7).</figcaption>
+<div class="table-wrap"><table class="bt res">
+<caption class="sr-only">Outcomes by task condition for sighted participants</caption>
+<thead>
+<tr><th rowspan="2" scope="col" class="bottom">Task</th><th rowspan="2" scope="col" class="bottom">System</th><th colspan="4" scope="colgroup" class="ctr grp">Sighted (<i>n</i>=20)</th></tr>
+<tr><th scope="col" class="ctr">SUS ↑</th><th scope="col" class="ctr">TLX ↓</th><th scope="col" class="ctr">Time ↓</th><th scope="col" class="ctr">Acc. ↑</th></tr>
+</thead>
+<tbody>
+<tr><th rowspan="2" scope="rowgroup" class="task">Basic</th><th scope="row" class="sys">Baseline</th><td class="ctr">57.6 ± 14.4</td><td class="ctr">45.4 ± 12.1</td><td class="ctr"><b>14.2 ± 2.2</b><span class="sr-only"> (better or equal)</span></td><td class="ctr">57.0 ± 33.3</td></tr>
+<tr class="lc-shade"><th scope="row" class="sys">LipCoder</th><td class="ctr"><b>63.5 ± 13.4</b><span class="sr-only"> (better or equal)</span></td><td class="ctr"><b>41.2 ± 14.4</b><span class="sr-only"> (better or equal)</span></td><td class="ctr"><b>14.2 ± 1.3</b><span class="sr-only"> (better or equal)</span></td><td class="ctr"><b>82.0 ± 28.2</b><span class="sr-only"> (better or equal)</span></td></tr>
+</tbody>
+<tbody>
+<tr><th rowspan="2" scope="rowgroup" class="task">Boost</th><th scope="row" class="sys">Baseline</th><td class="ctr">62.6 ± 16.5</td><td class="ctr">41.4 ± 15.8</td><td class="ctr"><b>12.7 ± 3.6</b><span class="sr-only"> (better or equal)</span></td><td class="ctr"><b>75.0 ± 33.6</b><span class="sr-only"> (better or equal)</span></td></tr>
+<tr class="lc-shade"><th scope="row" class="sys">LipCoder</th><td class="ctr"><b>65.3 ± 14.7</b><span class="sr-only"> (better or equal)</span></td><td class="ctr"><b>40.9 ± 14.6</b><span class="sr-only"> (better or equal)</span></td><td class="ctr">14.0 ± 2.3</td><td class="ctr">71.0 ± 29.4</td></tr>
+</tbody>
+<tbody>
+<tr><th rowspan="2" scope="rowgroup" class="task">Debug</th><th scope="row" class="sys">Baseline</th><td class="ctr">67.8 ± 14.5</td><td class="ctr">34.7 ± 13.8</td><td class="ctr">12.2 ± 4.2</td><td class="ctr"><b>91.0 ± 10.2</b><span class="sr-only"> (better or equal)</span></td></tr>
+<tr class="lc-shade"><th scope="row" class="sys">LipCoder</th><td class="ctr"><b>71.2 ± 12.3</b><span class="sr-only"> (better or equal)</span></td><td class="ctr"><b>34.4 ± 13.1</b><span class="sr-only"> (better or equal)</span></td><td class="ctr"><b>11.4 ± 4.9</b><span class="sr-only"> (better or equal)</span></td><td class="ctr"><b>91.0 ± 10.2</b><span class="sr-only"> (better or equal)</span></td></tr>
+</tbody>
+<tbody>
+<tr><th rowspan="2" scope="rowgroup" class="task">Overall</th><th scope="row" class="sys">Baseline</th><td class="ctr">62.7 ± 15.5</td><td class="ctr">40.5 ± 14.5</td><td class="ctr"><b>13.1 ± 3.5</b><span class="sr-only"> (better or equal)</span></td><td class="ctr">74.3 ± 30.8</td></tr>
+<tr class="lc-shade"><th scope="row" class="sys">LipCoder</th><td class="ctr"><b>66.7 ± 13.7</b><span class="sr-only"> (better or equal)</span></td><td class="ctr"><b>38.8 ± 14.1</b><span class="sr-only"> (better or equal)</span></td><td class="ctr">13.2 ± 3.4</td><td class="ctr"><b>81.3 ± 25.2</b><span class="sr-only"> (better or equal)</span></td></tr>
+</tbody>
+</table></div>
+</figure>
+<figure class="wide lc-tab" id="tab-si-stats" aria-labelledby="cap-tab-si-stats">
+<figcaption id="cap-tab-si-stats"><b>Table 7. Statistical significance test between the baseline and LipCoder for sighted participants (<i>n</i>=20):</b> <i>p</i>-values (paired <i>t</i>-test or Wilcoxon as appropriate), corrected <i>q</i>-values and effect sizes (Cohen’s <i>d<sub>z</sub></i>). Shaded cells mark comparisons where LipCoder did better than the baseline (paper, Table 8).</figcaption>
+<div class="table-wrap"><table class="bt stat">
+<caption class="sr-only">Statistical significance tests for sighted participants</caption>
+<thead>
+<tr><th rowspan="2" scope="col" class="bottom">Task</th><th colspan="3" scope="colgroup" class="ctr grp">SUS</th><th colspan="3" scope="colgroup" class="ctr grp">TLX</th><th colspan="3" scope="colgroup" class="ctr grp">Time</th><th colspan="3" scope="colgroup" class="ctr grp">Acc.</th></tr>
+<tr><th scope="col" class="ctr"><i>p</i></th><th scope="col" class="ctr"><i>q</i></th><th scope="col" class="ctr"><i>d<sub>z</sub></i></th><th scope="col" class="ctr"><i>p</i></th><th scope="col" class="ctr"><i>q</i></th><th scope="col" class="ctr"><i>d<sub>z</sub></i></th><th scope="col" class="ctr"><i>p</i></th><th scope="col" class="ctr"><i>q</i></th><th scope="col" class="ctr"><i>d<sub>z</sub></i></th><th scope="col" class="ctr"><i>p</i></th><th scope="col" class="ctr"><i>q</i></th><th scope="col" class="ctr"><i>d<sub>z</sub></i></th></tr>
+</thead>
+<tbody>
+<tr><th scope="row">Basic</th><td class="ctr lc-shade">0.145</td><td class="ctr lc-shade">0.419</td><td class="ctr lc-shade">0.38<span class="sr-only"> (favours LipCoder)</span></td><td class="ctr lc-shade">0.350</td><td class="ctr lc-shade">0.579</td><td class="ctr lc-shade">−0.26<span class="sr-only"> (favours LipCoder)</span></td><td class="ctr lc-shade">0.388</td><td class="ctr lc-shade">0.600</td><td class="ctr lc-shade">−0.01<span class="sr-only"> (favours LipCoder)</span></td><td class="ctr lc-shade">0.042</td><td class="ctr lc-shade">0.273</td><td class="ctr lc-shade">0.63<span class="sr-only"> (favours LipCoder)</span></td></tr>
+<tr><th scope="row">Boost</th><td class="ctr lc-shade">0.420</td><td class="ctr lc-shade">0.611</td><td class="ctr lc-shade">0.18<span class="sr-only"> (favours LipCoder)</span></td><td class="ctr lc-shade">0.794</td><td class="ctr lc-shade">0.886</td><td class="ctr lc-shade">0.00<span class="sr-only"> (favours LipCoder)</span></td><td class="ctr">0.192</td><td class="ctr">0.419</td><td class="ctr">0.28</td><td class="ctr">0.412</td><td class="ctr">0.611</td><td class="ctr">−0.11</td></tr>
+<tr><th scope="row">Debug</th><td class="ctr lc-shade">0.302</td><td class="ctr lc-shade">0.537</td><td class="ctr lc-shade">0.28<span class="sr-only"> (favours LipCoder)</span></td><td class="ctr lc-shade">0.513</td><td class="ctr lc-shade">0.704</td><td class="ctr lc-shade">−0.02<span class="sr-only"> (favours LipCoder)</span></td><td class="ctr lc-shade">0.535</td><td class="ctr lc-shade">0.714</td><td class="ctr lc-shade">−0.14<span class="sr-only"> (favours LipCoder)</span></td><td class="ctr">1.000</td><td class="ctr">1.000</td><td class="ctr">0.00</td></tr>
+<tr><th scope="row">Overall</th><td class="ctr lc-shade">0.245</td><td class="ctr lc-shade">0.491</td><td class="ctr lc-shade">0.34<span class="sr-only"> (favours LipCoder)</span></td><td class="ctr lc-shade">0.701</td><td class="ctr lc-shade">0.838</td><td class="ctr lc-shade">−0.17<span class="sr-only"> (favours LipCoder)</span></td><td class="ctr">0.793</td><td class="ctr">0.886</td><td class="ctr">0.06</td><td class="ctr lc-shade">0.190</td><td class="ctr lc-shade">0.419</td><td class="ctr lc-shade">0.38<span class="sr-only"> (favours LipCoder)</span></td></tr>
+</tbody></table></div>
+</figure>
+<figure class="wide lc-tab" id="tab-si-accept" aria-labelledby="cap-tab-si-accept">
+<figcaption id="cap-tab-si-accept"><b>Table 8. Perceived acceptance measures across LipCoder features for sighted participants (<i>n</i>=20).</b> Each metric is reported on a 7-point Likert scale (1 = strongly disagree, 7 = strongly agree). PU, PEOU and BI as in <a href="#tab-accept">Table 5</a>; shading as there, with the values printed in every cell (paper, Table 9).</figcaption>
+<div class="table-wrap"><table class="bt heat">
+<caption class="sr-only">Perceived acceptance of LipCoder features, sighted participants</caption>
+<thead><tr><td></td><th scope="col">Metric</th><th scope="col" class="ctr">F1</th><th scope="col" class="ctr">F2</th><th scope="col" class="ctr">F3</th><th scope="col" class="ctr">F4</th><th scope="col" class="ctr">F5</th><th scope="col" class="ctr">F6</th><th scope="col" class="ctr">F7</th><th scope="col" class="ctr">F8</th><th scope="col" class="ctr">F9</th><th scope="col" class="ctr">F10</th><th scope="col" class="ctr">F11</th><th scope="col" class="ctr">F12</th><th scope="col" class="ctr">F13</th><th scope="col" class="ctr">F14</th><th scope="col" class="ctr">F15</th><th scope="col" class="ctr">F16</th><th scope="col" class="ctr">F17</th></tr></thead>
+<tbody>
+<tr><th scope="rowgroup" rowspan="3" class="vlabel"><span>Sighted</span></th><th scope="row">PU ↑</th><td class="ctr hr" style="--p:53">2.40</td><td class="ctr hr" style="--p:13">3.60</td><td class="ctr hr" style="--p:63">2.10</td><td class="ctr hr" style="--p:26">3.21</td><td class="ctr hb" style="--p:23">4.68</td><td class="ctr hr" style="--p:7">3.79</td><td class="ctr hb" style="--p:9">4.26</td><td class="ctr hb" style="--p:37">5.11</td><td class="ctr hb" style="--p:5">4.16</td><td class="ctr hb" style="--p:51">5.53</td><td class="ctr hb" style="--p:47">5.42</td><td class="ctr hb" style="--p:15">4.45</td><td class="ctr hb" style="--p:26">4.79</td><td class="ctr hb" style="--p:13">4.40</td><td class="ctr hb" style="--p:4">4.11</td><td class="ctr hb" style="--p:65">5.95</td><td class="ctr hb" style="--p:26">4.79</td></tr>
+<tr><th scope="row">PEOU ↑</th><td class="ctr hb" style="--p:80">6.40</td><td class="ctr hb" style="--p:87">6.60</td><td class="ctr hb" style="--p:68">6.05</td><td class="ctr hb" style="--p:75">6.26</td><td class="ctr hb" style="--p:75">6.26</td><td class="ctr hb" style="--p:68">6.05</td><td class="ctr hb" style="--p:70">6.11</td><td class="ctr hb" style="--p:81">6.42</td><td class="ctr hb" style="--p:77">6.32</td><td class="ctr hb" style="--p:75">6.26</td><td class="ctr hb" style="--p:79">6.37</td><td class="ctr hb" style="--p:73">6.20</td><td class="ctr hb" style="--p:75">6.26</td><td class="ctr hb" style="--p:67">6.00</td><td class="ctr hb" style="--p:44">5.33</td><td class="ctr hb" style="--p:79">6.37</td><td class="ctr hb" style="--p:75">6.26</td></tr>
+<tr><th scope="row">BI ↑</th><td class="ctr hr" style="--p:45">2.65</td><td class="ctr">4.00</td><td class="ctr hr" style="--p:50">2.50</td><td class="ctr hr" style="--p:4">3.89</td><td class="ctr hb" style="--p:30">4.89</td><td class="ctr hr" style="--p:4">3.89</td><td class="ctr hb" style="--p:19">4.58</td><td class="ctr hb" style="--p:42">5.26</td><td class="ctr hr" style="--p:9">3.74</td><td class="ctr hb" style="--p:61">5.84</td><td class="ctr hb" style="--p:58">5.74</td><td class="ctr hb" style="--p:13">4.40</td><td class="ctr hb" style="--p:39">5.16</td><td class="ctr hb" style="--p:17">4.50</td><td class="ctr hb" style="--p:17">4.50</td><td class="ctr hb" style="--p:79">6.37</td><td class="ctr hb" style="--p:44">5.32</td></tr>
+</tbody></table></div>
+</figure>
+
+<h2 id="voices"><span class="no" aria-hidden="true">07</span>What participants said</h2>
+
+<p>Across the five visually impaired participants, several patterns were consistent.</p>
+
+<h3>Navigation, summaries and generation</h3>
+<p>Everyone relied on auditory navigation and summarisation to avoid line-by-line traversal. Error and file-level summaries were called “essential”, and natural-language navigation commands “game-changing”. Speech-driven code generation was widely adopted, at granularities from function by function (P4) to whole files (P5). P4 called LipCoder a “tool built with us in mind”.</p>
+
+<h3>Divisive and valued cues</h3>
+<p>Keyword voice differentiation was the most divisive feature. The low-vision P1 found the tonal variation clarifying and less tiring, while P2 to P5 found multiple voices redundant or distracting. Delimiter earcons and indentation cues were broadly valued, except by P5, and workflows adapted to residual vision and prior experience: P1 leaned almost entirely on speech commands, while P3, the only participant who can still read magnified text, kept using visual strategies too.</p>
+
+<h3>What would help adoption</h3>
+<p>Participants asked for hybrid voice-plus-text input, configurability and built-in tutorials so features can be discovered. P4 noted that Copilot with VoiceOver keeps an advantage for fine-grained review of AI suggestions. P5, whose workplace bars LLM tools, valued speech-driven generation but worried about ceding control to AI-initiated restructuring. P2 singled out spoken image captioning as what made tasks over charts and other visual assets workable.</p>
+
+<h3>Sighted programmers hear it differently</h3>
+<p>The comparison group inverted several of these priorities. They dismissed audio that duplicated what they could already see: voice differentiation and cursor panning were “distracting”, and several observed that “reading is faster than listening”. They did value audio as a peripheral channel. Delimiter and indentation earcons made them “snap back to attention”, concise summaries sped up comprehension where verbatim readout overwhelmed, and progress sonification let them monitor long jobs away from the screen. Speech input was accepted for short commands but rejected for sustained entry, since articulating evolving ideas aloud forces premature linearisation and leaves little traceability of what changed. The same cues that were foundational for visually impaired participants were merely supplementary here, which suggests auditory-first features transfer to sighted workflows only where they augment vision rather than replicate it.</p>
+
+<h2 id="lessons"><span class="no" aria-hidden="true">08</span>Lessons and limits</h2>
+
+<ul class="leadlist">
+  <li><b>Preferences diverge.</b> Participants preferred consistent concatenative synthesis over neural TTS, whose content-dependent prosody reads like text “constantly changing its font”.</li>
+  <li><b>Use auditory strengths thoughtfully.</b> Earcons and spatial panning aided comprehension, but effectiveness varied (panning helped low-vision but not congenitally blind users), so cues must be configurable.</li>
+  <li><b>Speech input streamlines navigation.</b> Natural-language commands replace sequential traversal and complex shortcuts.</li>
+  <li><b>Voice commands are ambiguous.</b> LipCoder prioritises the current code context for underspecified requests; asking clarifying questions is future work.</li>
+  <li><b>Be concise, coarse to fine.</b> Short explanations, expanded only on request, reduce working-memory load.</li>
+  <li><b>Tutorials matter.</b> Comprehensive onboarding is critical for real-world adoption.</li>
+  <li><b>Unified yet modular.</b> One system with core features reduces tool-juggling, while swappable, cross-platform components serve diverse needs.</li>
+</ul>
+
+<h3>Limitations</h3>
+<ul class="leadlist">
+  <li><b>Coverage.</b> LipCoder does not yet cover all modern IDE features, such as build automation, testing and version control.</li>
+  <li><b>Dependence on ASR and LLMs.</b> Misrecognition under noise or with unfamiliar accents can cascade into misinterpreted intent, and high latency interrupts the coding flow.</li>
+  <li><b>Scope of the study.</b> Only five visually impaired participants took part. Group dynamics and longitudinal use remain unstudied, and the tasks were small, controlled problems.</li>
+</ul>
+
+<p>The authors conclude that auditory parity and speech-driven coding look feasible and valued by visually impaired programmers. Broader evaluations are needed, and the paper says it open-sources LipCoder to foster continued research; at the time of writing this page, no public code link is given in the paper.</p>
+
+<h2 id="cite"><span class="no" aria-hidden="true">09</span>Cite</h2>
+
+<div class="bib">
+<pre id="bibtex"><code>@inproceedings{kim2026lipcoder,
+  title     = {LipCoder: Voice-Enabled Coding Toolkit},
+  author    = {Kim, Hayoon and Lee, Sungho and Kim, Juhwi and
+               Suh, Bongwon and Lee, Kyogu},
+  booktitle = {The 28th International ACM SIGACCESS Conference
+               on Computers and Accessibility (ASSETS '26)},
+  year      = {2026},
+  address   = {Vila Nova de Gaia, Portugal},
+  doi       = {10.1145/3797867.3841242},
+  eprint    = {2608.30793},
+  archivePrefix = {arXiv}
+}</code></pre>
+<button class="btn" type="button" data-copy="#bibtex"><span class="label">Copy</span><span class="sr-only"> BibTeX</span></button>
+<p class="sr-only" role="status"></p>
+</div>
+
+<h3>Acknowledgments</h3>
+<p class="small muted">This work was partly supported by the research grant (No. 0767-20260032) from the Learning Sciences Research Institute at Seoul National University [50%]; Youlchon Foundation (Nongshim Corporation and affiliated companies), Korea [45%]; and by the Institute of Information &amp; communications Technology Planning &amp; Evaluation (IITP) grant (No. RS-2021-II211343), funded by the Korea government (MSIT) [5%]. We thank Seungkyun Jeong, Donghyeon Han, Chanhong Kim, Sungjun Choi, Suvin Kim, Hyeonah Song, Hyongsop Kim, and Inho Seo for their support.</p>
+
+<h3 id="references">References</h3>
+<p class="small muted">Selected works mentioned on this page; the full list is in the paper.</p>
+<ol class="refs">
+  <li id="ref-structjumper">Baker, C. M., Milne, L. R. and Ladner, R. E. (2015). <b>StructJumper: a tool to help blind programmers navigate and understand the structure of code.</b> CHI '15.</li>
+  <li id="ref-chen">Chen, N. et al. (2025). <b>Screen reader users in the vibe coding era: adaptation, empowerment, and new accessibility landscape.</b> <a href="https://arxiv.org/abs/2506.13270">arXiv:2506.13270</a>.</li>
+  <li id="ref-saviaga">Flores-Saviaga, C. et al. (2025). <b>The impact of generative AI coding assistants on developers who are visually impaired.</b> CHI '25.</li>
+  <li id="ref-minelli">Minelli, R., Mocci, A., Lanza, M. and Kobayashi, T. (2014). <b>Quantifying program comprehension with interaction data.</b> QSIC 2014.</li>
+  <li id="ref-codetalk">Potluri, V. et al. (2018). <b>CodeTalk: improving programming environment accessibility for visually impaired developers.</b> CHI '18.</li>
+  <li id="ref-whisper">Radford, A. et al. (2022). <b>Robust speech recognition via large-scale weak supervision.</b> <a href="https://arxiv.org/abs/2212.04356">arXiv:2212.04356</a>.</li>
+  <li id="ref-emacspeak">Raman, T. V. (1996). <b>Emacspeak: a speech interface.</b> CHI '96.</li>
+  <li id="ref-sarkar">Sarkar, A. and Drosos, I. (2025). <b>Vibe coding: programming through conversation with artificial intelligence.</b> <a href="https://arxiv.org/abs/2506.23253">arXiv:2506.23253</a>.</li>
+  <li id="ref-sodbeans">Stefik, A. et al. (2009). <b>Sodbeans.</b> ICPC 2009.</li>
+  <li id="ref-xia">Xia, X. et al. (2018). <b>Measuring program comprehension: a large-scale field study with professionals.</b> ICSE '18.</li>
+</ol>
+
+</main>

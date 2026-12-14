@@ -1,0 +1,124 @@
+/* LipCoder page (lipcoder.html): the paper's own figures and tables, redrawn.
+   Shared article styles live in paper.css. Colours follow the paper's figures. */
+
+:root {
+  --lc-teal: rgba(0, 128, 128, 0.11);
+  --lc-blue: #97c0f6; --lc-red: #eb5757;
+  --c-in: #ffcccc; --c-in-s: #b85450;
+  --c-cli: #cceb8b; --c-cli-s: #6f8f2e;
+  --c-srv: #ffff87; --c-srv-s: #8a7a00;
+  --c-out: #cce5ff; --c-out-s: #5f84b8;
+  --c-pan: #f9f7ed; --c-grey: #eeeeee;
+  --qa: #c8e6c9; --qb: #bbdefb; --qc: #fff9c4; --qd: #f8bbd0;
+  --p-pre: #c5e1a5; --p-trn: #f4b6b6; --p-tsk: #fff59d; --p-int: #b9dcf5;
+  --chip: #8fd3ee;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --lc-teal: rgba(70, 190, 190, 0.16);
+    --lc-blue: #2f64ab; --lc-red: #a83a3a;
+    --c-in: #5a2e30; --c-in-s: #c4777a;
+    --c-cli: #29432a; --c-cli-s: #6f9e5f;
+    --c-srv: #4d4520; --c-srv-s: #b59a2a;
+    --c-out: #223a57; --c-out-s: #6d93c9;
+    --c-pan: #1f1d18; --c-grey: #2a2a2a;
+    --qa: #2c4a31; --qb: #234059; --qc: #4a4520; --qd: #58293c;
+    --p-pre: #355a2a; --p-trn: #61302f; --p-tsk: #57501c; --p-int: #26486a;
+  }
+}
+
+/* ---------- Figure 1: teaser ---------- */
+.scroll-x > svg.teaser { min-width: 58rem; }
+svg.teaser .ppanel { fill: #ffffff; }
+svg.teaser .en { fill: var(--surface); stroke: var(--ink-2); stroke-width: 1; }
+svg.teaser .chip { fill: var(--chip); }
+svg.dgm text.chip-t { fill: #0b2d3d; font-size: 11px; font-weight: 700; }
+svg.teaser .bub { fill: var(--surface); stroke: var(--ink-2); stroke-width: 1.3; stroke-linejoin: round; }
+svg.teaser .cover { fill: var(--surface); }
+svg.teaser .blk { fill: var(--surface); stroke: var(--ink-2); stroke-width: 1.6; stroke-linejoin: round; }
+svg.teaser .ib { fill: var(--panel); stroke: var(--ink-2); stroke-width: 1.5; }
+svg.teaser .line { fill: none; stroke: var(--ink-2); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+svg.teaser .solid { fill: var(--ink-2); }
+svg.teaser .arw { fill: none; stroke: var(--ink-2); stroke-width: 2.4; marker-end: url(#tz-ah); }
+svg.teaser .skin { fill: var(--panel); stroke: var(--ink-2); stroke-width: 1.6; stroke-linejoin: round; }
+svg.teaser .hair { fill: var(--ink-2); }
+svg.teaser .kb > path:first-child { fill: var(--surface); stroke: var(--ink-2); stroke-width: 1.6; }
+svg.teaser .mon rect:first-child, svg.teaser .mon > path:last-child { fill: #2b2d33; }
+svg.teaser .scr { fill: #14161b; }
+svg.teaser .code { fill: none; stroke: #8a8f99; stroke-width: 3; stroke-linecap: round; }
+svg.teaser .person path.line { stroke-width: 1.8; }
+
+.lc-turns { max-width: var(--measure); margin: 1rem auto 0; padding-left: 1.6rem; font: 400 0.8125rem/1.55 var(--sans); color: var(--ink-2); }
+.lc-turns li { margin: 0.15rem 0; }
+.lc-turns .who { display: inline-block; min-width: 4.4rem; font-weight: 600; color: var(--ink); }
+
+/* ---------- Figure 2: quadrants ---------- */
+.quad-wrap { max-width: 33rem; margin: 0 auto; }
+svg.quad .qa { fill: var(--qa); } svg.quad .qb { fill: var(--qb); } svg.quad .qc { fill: var(--qc); } svg.quad .qd { fill: var(--qd); }
+svg.quad .axis { fill: none; stroke: var(--ink); stroke-width: 1.6; }
+svg.quad .ql text { font: italic 400 21px var(--sans); fill: var(--ink-2); }
+svg.quad .ql text.big { font-size: 58px; font-weight: 400; }
+svg.quad .al text { font: 400 18px var(--sans); }
+svg.quad .head { fill: var(--ink); }
+svg.quad { color: var(--ink); }
+.page > figure:not(.wide) .quad-wrap + figcaption { margin-left: 0; }
+
+/* ---------- Figure 3: architecture ---------- */
+.scroll-x > svg.sys { min-width: 54rem; }
+svg.sys .in, svg.sys .cli, svg.sys .srv, svg.sys .out { stroke-width: 1.2; }
+svg.sys .in { fill: var(--c-in); stroke: var(--c-in-s); }
+svg.sys .cli { fill: var(--c-cli); stroke: var(--c-cli-s); }
+svg.sys .srv { fill: var(--c-srv); stroke: var(--c-srv-s); stroke-dasharray: 2.5 2.5; }
+svg.sys .out { fill: var(--c-out); stroke: var(--c-out-s); }
+svg.sys .pan { fill: var(--c-pan); }
+svg.sys .grey { fill: var(--c-grey); }
+svg.sys .ttl { font-style: italic; font-weight: 700; }
+svg.sys .sub { fill: var(--ink-2); }
+svg.sys .it text, svg.sys text.it { font-style: italic; }
+svg.sys .it text { fill: var(--ink-2); }
+svg.sys .head { fill: var(--ink); }
+svg.sys .arrow { stroke: var(--ink); stroke-width: 1.4; }
+
+/* ---------- Figure 4: procedure ---------- */
+.scroll-x > svg.proc { min-width: 44rem; }
+svg.proc rect.pre { fill: var(--p-pre); } svg.proc rect.trn { fill: var(--p-trn); }
+svg.proc rect.tsk { fill: var(--p-tsk); } svg.proc rect.int { fill: var(--p-int); }
+svg.proc rect.pre, svg.proc rect.trn, svg.proc rect.tsk, svg.proc rect.int { stroke: var(--ink-2); stroke-width: 0.9; }
+svg.proc .loop { fill: none; stroke: var(--ink); stroke-width: 1.4; }
+svg.proc .ruler path, svg.proc .brk, svg.proc .lead { fill: none; stroke: var(--ink-2); stroke-width: 1; }
+
+/* ---------- tables: booktabs like the paper ---------- */
+figure.lc-tab { margin: 2rem 0 2.25rem; }
+figure.lc-tab > figcaption { margin: 0 auto 0.75rem; }
+table.bt { font-size: 0.8125rem; border-top: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink); }
+.bt th, .bt td { border-bottom: 0; padding: 0.3rem 0.65rem; }
+.bt thead tr:last-child > th, .bt thead tr:last-child > td { border-bottom: 1px solid var(--ink); }
+.bt thead th.grp { border-bottom: 1px solid var(--ink-3); }
+.bt tbody + tbody > tr:first-child > * { border-top: 1px solid var(--ink-3); }
+.bt tbody tr:last-child > * { border-bottom: 0; }
+.bt td.ctr, .bt th.ctr { text-align: center; }
+.bt small { font-size: 0.78em; color: var(--ink-2); font-weight: 400; }
+.bt th.task, .bt th.sys { font-weight: 600; }
+.bt th.sys { font-weight: 500; }
+.bt th.task { vertical-align: middle; }
+.lc-shade > *, .bt td.lc-shade { background: var(--lc-teal); }
+.bt.res td, .bt.stat td { white-space: nowrap; }
+.bt.res { min-width: 34rem; }
+.bt.stat { min-width: 44rem; }
+.bt.tools { min-width: 52rem; }
+.bt.tools td, .bt.tools th { vertical-align: top; }
+.bt.feats { min-width: 44rem; }
+.bt.feats .grow th { padding-top: 0.55rem; font-weight: 600; text-align: left; }
+.bt.feats .grow + tr > * { border-top: 0; }
+.bt.heat { min-width: 52rem; }
+.bt.heat th, .bt.heat td { padding: 0.35rem 0.4rem; }
+.bt.heat td.hb { background: color-mix(in srgb, var(--lc-blue) calc(var(--p) * 1%), transparent); }
+.bt.heat td.hr { background: color-mix(in srgb, var(--lc-red) calc(var(--p) * 1%), transparent); }
+.bt.heat th.vlabel { padding: 0; text-align: center; vertical-align: middle; border-right: 1px solid var(--ink-3); }
+.bt.heat th.vlabel span { display: inline-block; writing-mode: vertical-rl; transform: rotate(180deg); font-weight: 600; padding: 0.4rem 0.3rem; }
+.bt.heat thead td { padding: 0; }
+
+/* ---------- misc ---------- */
+.cards.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 52rem) { .cards.two { grid-template-columns: 1fr; } }
+.bib pre { max-width: 100%; }
