@@ -16,6 +16,7 @@
       </a>
       <div class="nav-links" role="navigation">
         <a href="#overview" class="nav-link active" data-section="overview">Overview</a>
+        <a href="#pipeline-audit" class="nav-link" data-section="pipeline-audit">Pipeline &amp; Audit</a>
         <a href="#average-songs" class="nav-link" data-section="average-songs">Vocal Studio (3 Modes)</a>
         <a href="#latent-space" class="nav-link" data-section="latent-space">2D Latent Space &amp; SLERP</a>
         <a href="#abx-lab" class="nav-link" data-section="abx-lab">Blind ABX Lab</a>
@@ -87,8 +88,8 @@
         </div>
         <div class="metric-item">
           <span class="metric-label">Latent Space &amp; Prototypes</span>
-          <strong class="metric-value" id="metricSegsVal">1,031 Vocal Segments</strong>
-          <span class="metric-sub" id="metricSegsSub">127 Delexicalized Prototypes · 10 SLERP Geodesics</span>
+          <strong class="metric-value" id="metricSegsVal">16,569 Vocal Segments</strong>
+          <span class="metric-sub" id="metricSegsSub">121 Delexicalized Prototypes · 10 SLERP Geodesics</span>
         </div>
         <div class="metric-item">
           <span class="metric-label">Matched Speech &amp; Vocalise</span>
@@ -100,12 +101,224 @@
   </header>
 
   <main class="main-content">
+    <!-- SECTION 1: Preprocessing Architecture & Sample Attrition Audit -->
+    <section id="pipeline-audit" class="section-block">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow">Section 01 · End-to-End DSP Architecture &amp; Forensic Attrition Audit</span>
+            <h2 class="section-title">5-Stage Vocal Purification Pipeline &amp; Sample Attrition Transparency</h2>
+          </div>
+          <p class="section-desc">
+            Every statistical track passes an uncompromising 5-stage DSP and linguistic verification chain—from <strong>15,147 raw candidate recordings</strong> down to <strong>4,540 100%-L1 native soloists</strong> (plus <strong>218 paired L1+L2 bilingual control tracks</strong>)—with <strong>0% synthetic vocals</strong>, <strong>0% ASR-only lyric fallback</strong>, and <strong>0% super-resolution</strong> on statistical features.
+          </p>
+        </div>
+
+        <!-- PART A: Interactive 5-Stage Vector Architecture Schematic & Technical Specification Inspector -->
+        <div class="card arch-schematic-card">
+          <div class="arch-card-head">
+            <div>
+              <span class="fp-eyebrow">Part A · Signal &amp; Linguistic Verification Topology</span>
+              <h3 class="card-title">5-Stage Preprocessing &amp; Dual-Policy Isolation Schematic</h3>
+            </div>
+            <span class="subtle-pill">Click or hover any stage (0–4) to inspect models &amp; mathematical gates</span>
+          </div>
+
+          <!-- Responsive Publication-Grade Vector SVG Flowchart -->
+          <div class="arch-svg-wrap" aria-label="5-Stage Preprocessing Vector Flowchart">
+            <svg id="pipelineSvgFlow" class="arch-svg" viewBox="0 0 1180 164" role="img" aria-label="Five-stage preprocessing pipeline from 15,147 raw candidates to 4,540 L1 primary songs and 218 bilingual cohort tracks">
+              <defs>
+                <marker id="archArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#64748b" />
+                </marker>
+                <marker id="archArrowAccent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1d4ed8" />
+                </marker>
+                <marker id="archArrowPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#7c3aed" />
+                </marker>
+              </defs>
+
+              <!-- Horizontal Connector Arrows -->
+              <line x1="214" y1="56" x2="244" y2="56" stroke="#64748b" stroke-width="2" marker-end="url(#archArrow)" />
+              <line x1="450" y1="56" x2="480" y2="56" stroke="#64748b" stroke-width="2" marker-end="url(#archArrow)" />
+              <line x1="686" y1="56" x2="716" y2="56" stroke="#64748b" stroke-width="2" marker-end="url(#archArrow)" />
+              <line x1="922" y1="56" x2="952" y2="56" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#archArrowAccent)" />
+
+              <!-- Dual-Policy SR Isolation Note under Stage 1 -->
+              <path d="M 347 98 L 347 132 L 365 132" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#archArrow)" />
+              <rect x="370" y="116" width="320" height="32" rx="6" fill="#f8fafc" stroke="#cbd5e1" />
+              <text x="382" y="136" font-size="11" font-weight="600" fill="#475569">Dual-Policy: 0% SR on Stats · FlashSR 48kHz Demo-Only</text>
+
+              <!-- Stage 4 Bifurcation to Bilingual Crossover Control Cohort -->
+              <path d="M 1058 98 L 1058 132 L 1036 132" fill="none" stroke="#7c3aed" stroke-width="1.7" stroke-dasharray="4 3" marker-end="url(#archArrowPurple)" />
+              <rect x="722" y="116" width="308" height="32" rx="6" fill="#f5f3ff" stroke="#ddd6fe" />
+              <text x="734" y="136" font-size="11" font-weight="700" fill="#6d28d9" id="svgBilingualLabel">Bilingual Control Cohort: 45 Soloists · 218 L1+L2 Songs</text>
+
+              <!-- Stage 0 Node -->
+              <g class="svg-stage-node active" data-stage-idx="0" tabindex="0" role="button" aria-label="Stage 0: L1 Soloist and Official GT Lyric Harvest">
+                <rect x="12" y="14" width="202" height="84" rx="10" class="svg-node-rect" />
+                <text x="26" y="36" class="svg-node-kicker">STAGE 0 · HARVEST</text>
+                <text x="26" y="56" class="svg-node-title">L1 Catalog &amp; 3-Source GT</text>
+                <text x="26" y="74" class="svg-node-sub">44.1kHz · LRCLIB / 163 / OVH</text>
+                <text x="26" y="90" class="svg-node-count" id="svgCountStage0">15,147 raw candidates</text>
+              </g>
+
+              <!-- Stage 1 Node -->
+              <g class="svg-stage-node" data-stage-idx="1" tabindex="0" role="button" aria-label="Stage 1: 5-Stage Vocal Purification and Wideband Choir Gate">
+                <rect x="248" y="14" width="202" height="84" rx="10" class="svg-node-rect" />
+                <text x="262" y="36" class="svg-node-kicker">STAGE 1 · PURIFICATION</text>
+                <text x="262" y="56" class="svg-node-title">RoFormer &amp; Choir/BW Gate</text>
+                <text x="262" y="74" class="svg-node-sub">LBR&ge;4dB · &ge;7.5kHz · SDR&ge;3dB</text>
+                <text x="262" y="90" class="svg-node-count" id="svgCountStage1">11,685 vocal stems kept</text>
+              </g>
+
+              <!-- Stage 2 Node -->
+              <g class="svg-stage-node" data-stage-idx="2" tabindex="0" role="button" aria-label="Stage 2: Cross-Script GT Lyric Stanza Alignment and Loanword Gate">
+                <rect x="484" y="14" width="202" height="84" rx="10" class="svg-node-rect" />
+                <text x="498" y="36" class="svg-node-kicker">STAGE 2 · LYRIC GATE</text>
+                <text x="498" y="56" class="svg-node-title">GT Stanza &amp; &le;5% Loanword</text>
+                <text x="498" y="74" class="svg-node-sub">Whisper LID · Sim&ge;0.52 (0% ASR)</text>
+                <text x="498" y="90" class="svg-node-count" id="svgCountStage2">6,842 GT-verified songs</text>
+              </g>
+
+              <!-- Stage 3 Node -->
+              <g class="svg-stage-node" data-stage-idx="3" tabindex="0" role="button" aria-label="Stage 3: 3-Tracker Viterbi F0 and Dual-CTC Forced Alignment">
+                <rect x="720" y="14" width="202" height="84" rx="10" class="svg-node-rect" />
+                <text x="734" y="36" class="svg-node-kicker">STAGE 3 · DSP &amp; ALIGN</text>
+                <text x="734" y="56" class="svg-node-title">3-Tracker F0 &amp; Dual-CTC</text>
+                <text x="734" y="74" class="svg-node-sub">&Delta;&le;200ms · Anti-Rap &amp; Autotune</text>
+                <text x="734" y="90" class="svg-node-count" id="svgCountStage3">5,316 aligned vocals</text>
+              </g>
+
+              <!-- Stage 4 Node -->
+              <g class="svg-stage-node" data-stage-idx="4" tabindex="0" role="button" aria-label="Stage 4: 100% L1 Nativeness Split and Artist-Disjoint Stratification">
+                <rect x="956" y="14" width="212" height="84" rx="10" class="svg-node-rect svg-node-final" />
+                <text x="970" y="36" class="svg-node-kicker">STAGE 4 · L1 PRIMARY</text>
+                <text x="970" y="56" class="svg-node-title">100% L1 &amp; 5-Fold Disjoint</text>
+                <text x="970" y="74" class="svg-node-sub">&le;3 songs/artist · Zero leakage</text>
+                <text x="970" y="90" class="svg-node-count" id="svgCountStage4">4,540 L1 songs · 2,353 artists</text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- 5 Clickable Stage Summary Cards -->
+          <div class="stage-cards-grid" id="stageCardsGrid" role="tablist" aria-label="Pipeline Stage Technical Specifications"></div>
+
+          <!-- Live Selected Stage Technical Specification Drawer -->
+          <div class="stage-detail-drawer" id="stageInspectorCard" role="tabpanel" aria-live="polite"></div>
+        </div>
+
+        <!-- PART B: Forensic Hygiene Status Pills, Waterfall Attrition Funnel & 15-Language Rejection Table -->
+        <div class="audit-dashboard-stack">
+          <!-- 12-Check Forensic Hygiene Status Banner & Expandable Matrix -->
+          <div class="card hygiene-verdict-card">
+            <div class="hygiene-top-row">
+              <div class="hygiene-title-group">
+                <span id="auditVerdictPill" class="verdict-pass-pill">&#10003; 12 / 12 Forensic Invariants Passed</span>
+                <h3 class="card-title">Adversarial Corpus Hygiene &amp; Statistical Integrity Audit</h3>
+              </div>
+              <button type="button" id="btnToggleAllChecks" class="secondary-btn" aria-expanded="false">
+                Inspect All 12 Invariant Checks &#9662;
+              </button>
+            </div>
+
+            <div id="auditHeadlinePills" class="hygiene-headline-strip"></div>
+            <div id="auditChecksGrid" class="hygiene-checks-grid hidden"></div>
+          </div>
+
+          <!-- 2-Column Waterfall Funnel + Rejection Breakdown Bars -->
+          <div class="audit-two-col">
+            <!-- Left: Step-by-Step Waterfall Attrition Funnel -->
+            <div class="card funnel-card">
+              <div class="fp-header">
+                <div>
+                  <span class="fp-eyebrow">Part B.1 · Candidate Survival Waterfall</span>
+                  <h3 class="card-title">Stage-by-Stage Sample Attrition Funnel</h3>
+                </div>
+                <span id="funnelSummaryBadge" class="mono-pill">15,147 &rarr; 4,540 L1 (+218 L2)</span>
+              </div>
+              <p class="card-subtitle">
+                Click any stage row to expand its exact DSP and linguistic rejection subcategories.
+              </p>
+              <div id="attritionFunnelList" class="funnel-rows-wrap"></div>
+            </div>
+
+            <!-- Right: Ranked Rejection Reason Breakdown + Signal Quality Quartiles -->
+            <div class="card reasons-card">
+              <div class="fp-header">
+                <div>
+                  <span class="fp-eyebrow">Part B.2 · Empirical Exclusion &amp; Signal Telemetry</span>
+                  <h3 class="card-title">Cumulative Rejection Breakdown &amp; Quality Distributions</h3>
+                </div>
+                <span id="totalDroppedBadge" class="subtle-pill">10,607 Excluded / Routed</span>
+              </div>
+              <div id="rejectionReasonsChart" class="reasons-bar-list"></div>
+
+              <div class="fp-section">
+                <div class="fp-section-head">
+                  <h4>Verified Primary Corpus Signal &amp; Alignment Telemetry</h4>
+                  <span id="speechBaselineMini" class="fp-unit-note">FLEURS Speech: 5,250 utts (50/50 F/M)</span>
+                </div>
+                <div id="qualityDistStrip" class="quality-dist-grid"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Filterable & Sortable 15-Language Sample Attrition & Quality Table -->
+          <div class="card attrition-table-card">
+            <div class="table-toolbar">
+              <div>
+                <span class="fp-eyebrow">Part B.3 · Per-Language Forensic Accounting</span>
+                <h3 class="card-title">15-Language Sample Attrition, Survival &amp; Signal Quality Table</h3>
+              </div>
+              <div class="table-filter-controls">
+                <input
+                  type="search"
+                  id="attritionSearchInput"
+                  class="clean-input"
+                  placeholder="Filter language or ISO (e.g. ara, Uralic)..."
+                  aria-label="Filter 15-language attrition table"
+                />
+                <select id="attritionFamilySelect" class="clean-select compact-select" aria-label="Filter by Language Family">
+                  <option value="">All 8 Language Families</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="table-scroll-wrap">
+              <table class="attrition-table" id="attritionTable">
+                <thead>
+                  <tr>
+                    <th data-sort-col="lang" class="sortable-th">Language <span class="sort-ind"></span></th>
+                    <th data-sort-col="raw_candidates" class="sortable-th num-col">Raw Cands <span class="sort-ind"></span></th>
+                    <th data-sort-col="stage1_dropped" class="sortable-th num-col" title="Choir/polyphony, narrowband <7.5 kHz, or low separation SDR <3 dB">Stg 1: Choir/BW <span class="sort-ind"></span></th>
+                    <th data-sort-col="stage2_gt_lyric_dropped" class="sortable-th num-col" title="Missing official human GT lyrics or cross-script stanza match <0.52">Stg 2: No GT Lyric <span class="sort-ind"></span></th>
+                    <th data-sort-col="stage2_loanword_lid_dropped" class="sortable-th num-col" title="Foreign loanwords >5% or Whisper sung LID mismatch">Stg 2: Loan/LID <span class="sort-ind"></span></th>
+                    <th data-sort-col="stage3_alignment_gate_dropped" class="sortable-th num-col" title="Dual-CTC disagreement >200 ms, low HNR, speech-rap >7.5 syl/s, or hard autotune">Stg 3: Align/DSP <span class="sort-ind"></span></th>
+                    <th data-sort-col="stage4_l2_and_quota_trimmed" class="sortable-th num-col" title="Non-native L2 routed to Bilingual Cohort or >3 songs/artist quota trim">Stg 4: L2/Quota <span class="sort-ind"></span></th>
+                    <th data-sort-col="final_l1_songs" class="sortable-th num-col highlight-col">Final L1 (Artists) <span class="sort-ind">&#9660;</span></th>
+                    <th data-sort-col="final_syllables" class="sortable-th num-col">Aligned Syls <span class="sort-ind"></span></th>
+                    <th data-sort-col="median_gt_lyric_sim" class="sortable-th num-col">Med. GT Sim <span class="sort-ind"></span></th>
+                    <th data-sort-col="median_rolloff_hz" class="sortable-th num-col">Med. BW <span class="sort-ind"></span></th>
+                    <th data-sort-col="median_align_disagreement_ms" class="sortable-th num-col">Align &Delta; <span class="sort-ind"></span></th>
+                  </tr>
+                </thead>
+                <tbody id="attritionTableBody"></tbody>
+                <tfoot id="attritionTableFoot"></tfoot>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- SECTION 2: 3-Mode Interactive Vocal Generation Studio -->
     <section id="average-songs" class="section-block">
       <div class="container">
         <div class="section-header">
           <div>
-            <span class="section-eyebrow">Section 01 · Interactive 3-Mode Vocal Generation Studio</span>
+            <span class="section-eyebrow">Section 02 · Interactive 3-Mode Vocal Generation Studio</span>
             <h2 class="section-title">Language-Average Songs, Cross-Lingual Melody Bending &amp; Live Singing</h2>
           </div>
           <p class="section-desc">
@@ -514,7 +727,7 @@
       <div class="container">
         <div class="section-header">
           <div>
-            <span class="section-eyebrow">Section 02 · Spherical Metric Geometry &amp; Delexicalization</span>
+            <span class="section-eyebrow">Section 03 · Spherical Metric Geometry &amp; Delexicalization</span>
             <h2 class="section-title">2D Vocal Embedding Space &amp; SLERP Geodesics</h2>
           </div>
           <p class="section-desc">
@@ -552,10 +765,14 @@
           <div class="card map-card">
             <div class="card-head-inline">
               <div>
-                <h3 class="card-title">Breath-Bounded Vocal Manifold</h3>
-                <p class="card-subtitle" id="mapStatusSub">Hover any node to inspect · Click prototype or centroid to audition</p>
+                <div class="map-title-row">
+                  <h3 class="card-title">Breath-Bounded Vocal Manifold</h3>
+                  <span id="manifoldMetricsBadge" class="manifold-purity-pill hidden"></span>
+                </div>
+                <p class="card-subtitle" id="mapStatusSub">Hover any node to inspect · 1.2-SD cluster covariance halos · Click prototype or centroid to audition</p>
               </div>
               <div class="legend-inline">
+                <span><i class="dot dot-halo"></i> 1.2-SD Cluster</span>
                 <span><i class="dot dot-centroid"></i> Centroid</span>
                 <span><i class="dot dot-archetype"></i> Medoid Archetype</span>
                 <span><i class="dot dot-outlier"></i> Boundary / Pop</span>
@@ -641,7 +858,7 @@
       <div class="container">
         <div class="section-header">
           <div>
-            <span class="section-eyebrow">Section 03 · Psychoacoustic Discrimination Experiment</span>
+            <span class="section-eyebrow">Section 04 · Psychoacoustic Discrimination Experiment</span>
             <h2 class="section-title">Blind Perceptual ABX Listening Lab</h2>
           </div>
           <p class="section-desc">
@@ -753,7 +970,7 @@
       <div class="container">
         <div class="section-header">
           <div>
-            <span class="section-eyebrow">Section 04 · Statistical Proofs &amp; Publication Figures</span>
+            <span class="section-eyebrow">Section 05 · Statistical Proofs &amp; Publication Figures</span>
             <h2 class="section-title">Three-Level Hypothesis (H1 &rarr; H2 &rarr; H3) Empirical Findings</h2>
           </div>
           <p class="section-desc">
