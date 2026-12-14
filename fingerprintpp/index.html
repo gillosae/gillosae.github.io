@@ -760,23 +760,38 @@
           </div>
         </div>
 
-        <div class="explorer-grid">
-          <!-- Left: HiDPI 2D Scatter Canvas + Floating Tooltip + SLERP Stepper -->
-          <div class="card map-card">
-            <div class="card-head-inline">
+        <div class="explorer-grid" id="explorer">
+          <!-- Left: HiDPI 2D Scatter Canvas + Zoom Controls + Floating Tooltip + SLERP Stepper -->
+          <div class="card map-card" id="mapCard">
+            <div class="card-head-inline map-card-head">
               <div>
                 <div class="map-title-row">
                   <h3 class="card-title">Breath-Bounded Vocal Manifold</h3>
                   <span id="manifoldMetricsBadge" class="manifold-purity-pill hidden"></span>
                 </div>
-                <p class="card-subtitle" id="mapStatusSub">Hover any node to inspect · 1.2-SD cluster covariance halos · Click prototype or centroid to audition</p>
+                <p class="card-subtitle" id="mapStatusSub">Hover any node to inspect &middot; 1.2-SD cluster covariance halos &middot; Click prototype or centroid to audition</p>
               </div>
+
+              <!-- Interactive Manifold Zoom, Focus & Expand Toolbar -->
+              <div class="map-zoom-toolbar" role="toolbar" aria-label="Vocal Manifold Zoom and Viewport Controls">
+                <div class="zoom-stepper-group">
+                  <button type="button" id="btnMapZoomOut" class="zoom-ctrl-btn zoom-icon-btn" title="Zoom Out (1.35×)" aria-label="Zoom out manifold">&minus;</button>
+                  <button type="button" id="btnMapZoomReset" class="zoom-ctrl-btn zoom-readout-btn" title="Reset Zoom &amp; Pan to 1.0×" aria-label="Reset zoom to 1.0x">1.0&times;</button>
+                  <button type="button" id="btnMapZoomIn" class="zoom-ctrl-btn zoom-icon-btn" title="Zoom In (1.35×)" aria-label="Zoom in manifold">+</button>
+                </div>
+                <button type="button" id="btnMapFocusLang" class="zoom-ctrl-btn" title="Zoom 3.2× onto active filtered or selected language cluster">Focus Lang</button>
+                <button type="button" id="btnMapExpand" class="zoom-ctrl-btn zoom-expand-btn" aria-pressed="false" title="Expand manifold to full-width inspection layout">&#9974; Expand</button>
+              </div>
+            </div>
+
+            <div class="map-legend-bar">
               <div class="legend-inline">
                 <span><i class="dot dot-halo"></i> 1.2-SD Cluster</span>
                 <span><i class="dot dot-centroid"></i> Centroid</span>
                 <span><i class="dot dot-archetype"></i> Medoid Archetype</span>
                 <span><i class="dot dot-outlier"></i> Boundary / Pop</span>
               </div>
+              <span class="canvas-hint" id="mapGestureHint">Scroll to zoom &middot; Drag to pan &middot; Click point to audition</span>
             </div>
 
             <div class="canvas-stage map-stage">
@@ -799,7 +814,7 @@
             </div>
           </div>
 
-          <!-- Right: Vocal Segment Inspector + Synchronized F0 & IPA Timeline -->
+          <!-- Right: Vocal Segment Inspector + Song/Lyrics Attribution + Synchronized F0 & IPA Timeline -->
           <div class="card inspector-card">
             <div class="inspector-header">
               <div>
@@ -807,6 +822,23 @@
                 <h3 id="segTitle" class="card-title">Select a Vocal Prototype</h3>
               </div>
               <span id="segIdBadge" class="mono-pill">--</span>
+            </div>
+
+            <!-- Track Attribution Banner: Song Title, Singer Name, Release Year & Verified GT Lyric Badge -->
+            <div id="segTrackMetaCard" class="track-meta-card">
+              <div class="track-meta-main">
+                <div class="track-title-row">
+                  <strong id="segSongTitle" class="track-song-title" dir="auto">&ldquo;Select a Vocal Prototype&rdquo;</strong>
+                  <span id="segYearPill" class="track-year-pill hidden">--</span>
+                </div>
+                <div class="track-artist-row">
+                  <span class="track-vocalist-tag">Vocalist</span>
+                  <span id="segArtistName" class="track-artist-name" dir="auto">--</span>
+                </div>
+              </div>
+              <div class="track-meta-side">
+                <span id="segLyricSimPill" class="lyric-sim-pill">Official GT Lyrics</span>
+              </div>
             </div>
 
             <!-- Metadata Pills -->
@@ -831,6 +863,27 @@
               <div class="audio-bar-wrap compact">
                 <audio id="audioPlayer" controls preload="metadata"></audio>
                 <span id="segTimeReadout" class="mono-readout">0.00s / 0.00s</span>
+              </div>
+            </div>
+
+            <!-- Synchronized Ground-Truth Lyrics Box (Live Karaoke Syllable Highlighting + 30s Stanza Toggle) -->
+            <div id="segLyricsBox" class="seg-lyrics-box">
+              <div class="seg-lyrics-header">
+                <div class="seg-lyrics-heading">
+                  <span class="seg-lyrics-title">Aligned Ground-Truth Lyrics</span>
+                  <span id="segLyricsDelexBadge" class="lyrics-delex-pill hidden">Lexical Cues Masked &rarr; /la/ Vocalise</span>
+                </div>
+                <div class="seg-lyrics-tools">
+                  <span id="segLyricsHint" class="seg-lyrics-hint">Click token to seek &middot; Warm underline = H1 marker</span>
+                  <button type="button" id="btnToggleFullStanza" class="stanza-toggle-btn hidden" aria-expanded="false">
+                    Show Full 30s Stanza &#9662;
+                  </button>
+                </div>
+              </div>
+              <div id="segLyricsTokens" class="seg-lyrics-tokens" dir="auto"></div>
+              <div id="segFullStanzaWrap" class="seg-stanza-drawer hidden">
+                <div class="seg-stanza-head">Full 30s Verified Stanza Context</div>
+                <div id="segFullStanzaText" class="seg-stanza-body" dir="auto"></div>
               </div>
             </div>
 

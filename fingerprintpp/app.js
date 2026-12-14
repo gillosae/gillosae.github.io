@@ -402,6 +402,40 @@ let hoveredMapItem = null;
 let segAudioMode = "plain"; // "mix" | "orig" | "plain" | "delex"
 const audioPlayer = document.getElementById("audioPlayer");
 
+/* Interactive 2D Manifold Camera (Zoom, Pan, Touch Pinch & Expanded Layout) */
+const MAP_ZOOM_MIN = 1.0;
+const MAP_ZOOM_MAX = 14.0;
+const MAP_PLOT_PAD = 10;
+const MAP_DATA_PAD = 28;
+let mapZoom = 1.0;
+let mapPanX = 0.0;
+let mapPanY = 0.0;
+let mapExplorerExpanded = false;
+let mapCameraAnimId = null;
+
+let isDraggingMap = false;
+let dragStartClientX = 0;
+let dragStartClientY = 0;
+let dragStartPanX = 0;
+let dragStartPanY = 0;
+let dragMaxDist = 0;
+let suppressNextMapClick = false;
+
+let touchGestureMode = null; // "pan" | "pinch" | null
+let touchStartClientX = 0;
+let touchStartClientY = 0;
+let touchStartPanX = 0;
+let touchStartPanY = 0;
+let touchMaxDist = 0;
+let pinchStartDist = 0;
+let pinchStartZoom = 1.0;
+let pinchStartMidX = 0;
+let pinchStartMidY = 0;
+
+/* Segment Lyrics Karaoke & Full 30s Stanza state */
+let showFullStanza = false;
+let activeKaraokeSylIdx = -1;
+
 /* Section 3 — Blind Perceptual ABX Lab state */
 let abxTrial = null;
 let abxTrialSerial = 0;
@@ -551,6 +585,15 @@ if (adaptAudioPlayer) {
 }
 attachResilientAudioHandlers(audioPlayer, () => {
   updateSegTimeReadout();
+  updateLyricsKaraokeHighlight();
+  drawTimeline();
+});
+audioPlayer.addEventListener("pause", () => {
+  updateLyricsKaraokeHighlight();
+  drawTimeline();
+});
+audioPlayer.addEventListener("ended", () => {
+  updateLyricsKaraokeHighlight();
   drawTimeline();
 });
 attachResilientAudioHandlers(abxAudio, null);
@@ -586,13 +629,21 @@ function refreshAllCanvases() {
   canvasSizes.avg = resizeHiDPICanvas(avgCanvas, avgCtx, 0.50, 325, 405, canvasSizes.avg);
   canvasSizes.adapt = resizeHiDPICanvas(adaptCanvas, adaptCtx, 0.46, 305, 375, canvasSizes.adapt);
   canvasSizes.live = resizeHiDPICanvas(liveCanvas, liveCtx, 0.45, 285, 355, canvasSizes.live);
-  canvasSizes.map = resizeHiDPICanvas(mapCanvas, mapCtx, 0.68, 360, 500, canvasSizes.map);
+  const mapAspect = mapExplorerExpanded ? 0.52 : 0.68;
+  const mapMinH = mapExplorerExpanded ? 510 : 360;
+  const mapMaxH = mapExplorerExpanded ? 670 : 500;
+  canvasSizes.map = resizeHiDPICanvas(mapCanvas, mapCtx, mapAspect, mapMinH, mapMaxH, canvasSizes.map);
   canvasSizes.tl = resizeHiDPICanvas(tlCanvas, tlCtx, 0.40, 235, 290, canvasSizes.tl);
+  if (typeof clampMapCamera === "function") clampMapCamera();
   drawAvgSongCanvas();
   drawAdaptCanvas();
   drawLiveSynthCanvas();
   drawMap();
   drawTimeline();
+}
+
+function resizeCanvases() {
+  refreshAllCanvases();
 }
 
 /* ==========================================================================
@@ -3549,8 +3600,109 @@ if (liveCanvas) {
 }
 
 /* ==========================================================================
-   3. 2D Vocal Embedding Explorer & SLERP Geodesic Player
+   3. 2D Vocal Embedding Explorer, Interactive Camera & Song/Lyrics Inspector
    ========================================================================== */
+
+function escapeHtml(raw) {
+  return String(raw ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function isRtlScript(text) {
+  return /[\u0591-\u07FF\uFB1D-\uFDFD\uFE70-\uFEFC]/.test(String(text || ""));
+}
+
+function truncateTextChars(str, maxChars = 18) {
+  const clean = String(str || "").trim();
+  const glyphs = Array.from(clean);
+  if (glyphs.length <= maxChars) return clean;
+  return glyphs.slice(0, Math.max(1, maxChars - 1)).join("") + "…";
+}
+
+function fitCanvasText(ctx, text, maxWidthPx) {
+  const raw = String(text || "").trim();
+  if (!raw || maxWidthPx <= 6) return "";
+  if (ctx.measureText(raw).width <= maxWidthPx) return raw;
+  const glyphs = Array.from(raw);
+  for (let len = glyphs.length - 1; len >= 1; len--) {
+    const cand = glyphs.slice(0, len).join("") + "…";
+    if (ctx.measureText(cand).width <= maxWidthPx) return cand;
+  }
+  return "";
+}
+
+function humanizeArtistId(rawArtistId, lang) {
+  const raw = String(rawArtistId || "").trim();
+  if (!raw) return `${LANG_NAMES[lang] || String(lang || "").toUpperCase()} Soloist`;
+  const stripped = raw
+    .replace(/^(?:solo|art|artist|singer|biling|bi)_[a-z]{2,3}_/i, "")
+    .replace(/^(?:solo|bi|artist)_/i, "");
+  if (/^[0-9a-f]{8,20}$/i.test(stripped)) {
+    const lName = LANG_NAMES[lang] || String(lang || "").toUpperCase();
+    return `${lName} Soloist #${stripped.slice(0, 6)}`;
+  }
+  return stripped
+    .split(/[_\-]+/)
+    .filter(Boolean)
+    .map(w => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(" ");
+}
+
+function getSegmentArtistName(seg) {
+  if (!seg) return "--";
+  if (seg.artist_name && String(seg.artist_name).trim()) {
+    return String(seg.artist_name).trim();
+  }
+  return humanizeArtistId(seg.artist_id, seg.lang);
+}
+
+function getSegmentTrackTitle(seg) {
+  if (!seg) return "Select a Vocal Prototype";
+  if (seg.track_title && String(seg.track_title).trim()) {
+    return String(seg.track_title).trim();
+  }
+  return String(seg.song_id || seg.segment_id || "Vocal Segment").trim();
+}
+
+function getSegmentReleaseYear(seg) {
+  if (!seg || seg.release_year === null || seg.release_year === undefined || seg.release_year === "") {
+    return null;
+  }
+  const yr = Math.round(Number(seg.release_year));
+  return Number.isFinite(yr) && yr >= 1800 && yr <= 2100 ? yr : null;
+}
+
+function formatSegmentLyricProvenance(seg) {
+  if (!seg) {
+    return { text: "Official GT Lyrics", title: "Ground-truth lyric alignment provenance" };
+  }
+  const rawSrc = String(seg.lyric_source || "").trim();
+  const srcLower = rawSrc.toLowerCase();
+  let catalogName = "Official GT Catalog";
+  if (srcLower.includes("lrclib")) catalogName = "LRCLIB Official GT";
+  else if (srcLower.includes("163") || srcLower.includes("netease")) catalogName = "NetEase 163 Official GT";
+  else if (srcLower.includes("ovh")) catalogName = "Lyrics.ovh Official GT";
+  else if (srcLower.includes("bench") || srcLower.includes("human")) catalogName = "Human Benchmark GT";
+  else if (rawSrc) catalogName = rawSrc.replace(/_/g, " ");
+
+  const simNum = Number(seg.lyric_match_similarity);
+  if (Number.isFinite(simNum) && simNum > 0) {
+    const normSim = simNum <= 1.0 ? simNum : simNum / 100.0;
+    const pct = Math.round(normSim * 100);
+    return {
+      text: `\u2713 Official GT Lyrics \u00b7 ${pct}% match`,
+      title: `${catalogName} \u00b7 Sliding-window stanza similarity = ${normSim.toFixed(3)} (0% ASR fallback)`
+    };
+  }
+  return {
+    text: "\u2713 Official GT Lyrics",
+    title: `${catalogName} \u00b7 Dual-CTC force-aligned vocal segment`
+  };
+}
 
 function getCoord(item) {
   return currentProj === "umap" ? [item.umap_x, item.umap_y] : [item.pca_x, item.pca_y];
@@ -3568,17 +3720,210 @@ function computeViewport() {
     if (y < minY) minY = y;
     if (y > maxY) maxY = y;
   });
+  if (!Number.isFinite(minX)) {
+    return { minX: -1, maxX: 1, minY: -1, maxY: 1 };
+  }
   const padX = Math.max((maxX - minX) * 0.12, 0.5);
   const padY = Math.max((maxY - minY) * 0.12, 0.5);
   return { minX: minX - padX, maxX: maxX + padX, minY: minY - padY, maxY: maxY + padY };
 }
 
+function toMapBaseX(val, vp) {
+  const { w: W } = canvasSizes.map;
+  return MAP_DATA_PAD + ((val - vp.minX) / Math.max(1e-6, vp.maxX - vp.minX)) * (W - 2 * MAP_DATA_PAD);
+}
+
+function toMapBaseY(val, vp) {
+  const { h: H } = canvasSizes.map;
+  return H - MAP_DATA_PAD - ((val - vp.minY) / Math.max(1e-6, vp.maxY - vp.minY)) * (H - 2 * MAP_DATA_PAD);
+}
+
+function toX(val, vp) {
+  const { w: W } = canvasSizes.map;
+  const cx0 = W * 0.5;
+  const bx = toMapBaseX(val, vp);
+  return cx0 + (bx - cx0) * mapZoom + mapPanX;
+}
+
+function toY(val, vp) {
+  const { h: H } = canvasSizes.map;
+  const cy0 = H * 0.5;
+  const by = toMapBaseY(val, vp);
+  return cy0 + (by - cy0) * mapZoom + mapPanY;
+}
+
 function toMapScreen(x, y, vp) {
+  return [toX(x, vp), toY(y, vp)];
+}
+
+function clampMapCameraValues(rawZoom, rawPanX, rawPanY) {
+  const z = Math.max(MAP_ZOOM_MIN, Math.min(MAP_ZOOM_MAX, Number(rawZoom) || 1.0));
+  if (z <= 1.01) {
+    return { zoom: 1.0, panX: 0.0, panY: 0.0 };
+  }
   const { w: W, h: H } = canvasSizes.map;
-  const pad = 28;
-  const sx = pad + ((x - vp.minX) / (vp.maxX - vp.minX)) * (W - 2 * pad);
-  const sy = H - pad - ((y - vp.minY) / (vp.maxY - vp.minY)) * (H - 2 * pad);
-  return [sx, sy];
+  const ease = Math.min(1, (z - 1) / 0.5);
+  const maxPanX = (W * 0.5 - MAP_DATA_PAD) * (z - 1) + W * 0.32 * ease;
+  const maxPanY = (H * 0.5 - MAP_DATA_PAD) * (z - 1) + H * 0.32 * ease;
+  return {
+    zoom: z,
+    panX: Math.max(-maxPanX, Math.min(maxPanX, Number(rawPanX) || 0)),
+    panY: Math.max(-maxPanY, Math.min(maxPanY, Number(rawPanY) || 0))
+  };
+}
+
+function clampMapCamera() {
+  const c = clampMapCameraValues(mapZoom, mapPanX, mapPanY);
+  mapZoom = c.zoom;
+  mapPanX = c.panX;
+  mapPanY = c.panY;
+}
+
+function cancelMapCameraAnimation() {
+  if (mapCameraAnimId !== null) {
+    cancelAnimationFrame(mapCameraAnimId);
+    mapCameraAnimId = null;
+  }
+}
+
+function updateMapZoomUI() {
+  const resetBtn = document.getElementById("btnMapZoomReset");
+  const outBtn = document.getElementById("btnMapZoomOut");
+  const inBtn = document.getElementById("btnMapZoomIn");
+  const focusBtn = document.getElementById("btnMapFocusLang");
+
+  if (resetBtn) {
+    resetBtn.textContent = `${mapZoom.toFixed(1)}\u00d7`;
+    resetBtn.title =
+      mapZoom > 1.01
+        ? `Current zoom ${mapZoom.toFixed(2)}\u00d7 \u2014 Click to reset to 1.0\u00d7`
+        : "Viewport at 1.0\u00d7 full manifold overview";
+  }
+  if (outBtn) outBtn.disabled = mapZoom <= 1.005;
+  if (inBtn) inBtn.disabled = mapZoom >= MAP_ZOOM_MAX - 0.02;
+  if (focusBtn) {
+    const focusLg = activeLangFilter || selectedSeg?.lang || "ara";
+    const lName = LANG_NAMES[focusLg] || focusLg.toUpperCase();
+    focusBtn.title = `Zoom 3.2\u00d7 onto ${lName} [${focusLg.toUpperCase()}] cluster`;
+  }
+  if (mapCanvas) {
+    mapCanvas.style.touchAction = mapZoom > 1.02 ? "none" : "pan-y";
+    if (!isDraggingMap && !hoveredMapItem) {
+      mapCanvas.style.cursor = mapZoom > 1.02 ? "grab" : "default";
+    }
+  }
+}
+
+function computeZoomAroundScreenPoint(targetZoom, anchorX, anchorY) {
+  const zNew = Math.max(MAP_ZOOM_MIN, Math.min(MAP_ZOOM_MAX, targetZoom));
+  if (zNew <= 1.01) {
+    return { zoom: 1.0, panX: 0.0, panY: 0.0 };
+  }
+  const { w: W, h: H } = canvasSizes.map;
+  const cx0 = W * 0.5;
+  const cy0 = H * 0.5;
+  const ratio = zNew / Math.max(1.0, mapZoom);
+  const nextPanX = (anchorX - cx0) * (1 - ratio) + mapPanX * ratio;
+  const nextPanY = (anchorY - cy0) * (1 - ratio) + mapPanY * ratio;
+  return clampMapCameraValues(zNew, nextPanX, nextPanY);
+}
+
+function animateMapCameraTo(targetZoom, targetPanX, targetPanY, durationMs = 220) {
+  cancelMapCameraAnimation();
+  const clamped = clampMapCameraValues(targetZoom, targetPanX, targetPanY);
+  const startZ = mapZoom;
+  const startPX = mapPanX;
+  const startPY = mapPanY;
+  const t0 = performance.now();
+
+  if (
+    durationMs <= 0 ||
+    (Math.abs(clamped.zoom - startZ) < 0.005 &&
+      Math.abs(clamped.panX - startPX) < 0.5 &&
+      Math.abs(clamped.panY - startPY) < 0.5)
+  ) {
+    mapZoom = clamped.zoom;
+    mapPanX = clamped.panX;
+    mapPanY = clamped.panY;
+    updateMapZoomUI();
+    drawMap();
+    return;
+  }
+
+  const step = now => {
+    const u = Math.min(1, (now - t0) / durationMs);
+    const ease = 1 - Math.pow(1 - u, 3);
+    mapZoom = startZ + (clamped.zoom - startZ) * ease;
+    mapPanX = startPX + (clamped.panX - startPX) * ease;
+    mapPanY = startPY + (clamped.panY - startPY) * ease;
+    if (u >= 1) {
+      mapCameraAnimId = null;
+      clampMapCamera();
+    }
+    updateMapZoomUI();
+    drawMap();
+    if (u < 1) {
+      mapCameraAnimId = requestAnimationFrame(step);
+    }
+  };
+  mapCameraAnimId = requestAnimationFrame(step);
+}
+
+function focusMapOnLanguageCluster(langCode, desiredZoom = 3.2) {
+  if (!demoBundle) return;
+  const lg = langCode || activeLangFilter || selectedSeg?.lang || "ara";
+  const vp = computeViewport();
+  const { w: W, h: H } = canvasSizes.map;
+  const cx0 = W * 0.5;
+  const cy0 = H * 0.5;
+
+  let bx = cx0;
+  let by = cy0;
+  const centroid = (demoBundle.centroids || []).find(c => c.lang === lg);
+  if (centroid) {
+    const [dx, dy] = getCoord(centroid);
+    bx = toMapBaseX(dx, vp);
+    by = toMapBaseY(dy, vp);
+  } else {
+    const pts = (demoBundle.prototypes || []).filter(p => p.lang === lg);
+    if (pts.length) {
+      let sxSum = 0, sySum = 0;
+      pts.forEach(p => {
+        const [dx, dy] = getCoord(p);
+        sxSum += toMapBaseX(dx, vp);
+        sySum += toMapBaseY(dy, vp);
+      });
+      bx = sxSum / pts.length;
+      by = sySum / pts.length;
+    }
+  }
+
+  const z = Math.max(MAP_ZOOM_MIN, Math.min(MAP_ZOOM_MAX, desiredZoom));
+  const targetPanX = (cx0 - bx) * z;
+  const targetPanY = (cy0 - by) * z;
+  hoveredMapItem = null;
+  mapTooltip?.classList.add("hidden");
+  animateMapCameraTo(z, targetPanX, targetPanY, 260);
+}
+
+function toggleMapExpandedMode(forceState) {
+  const explorerEl = document.getElementById("explorer");
+  const expandBtn = document.getElementById("btnMapExpand");
+  if (!explorerEl || !expandBtn) return;
+
+  mapExplorerExpanded = typeof forceState === "boolean" ? forceState : !mapExplorerExpanded;
+  explorerEl.classList.toggle("explorer-expanded", mapExplorerExpanded);
+  expandBtn.classList.toggle("active", mapExplorerExpanded);
+  expandBtn.setAttribute("aria-pressed", mapExplorerExpanded ? "true" : "false");
+  expandBtn.innerHTML = mapExplorerExpanded ? "&#10005; Collapse" : "&#9974; Expand";
+  expandBtn.title = mapExplorerExpanded
+    ? "Collapse back to side-by-side 2-column layout (Esc)"
+    : "Expand manifold to full-width inspection layout";
+
+  hoveredMapItem = null;
+  mapTooltip?.classList.add("hidden");
+  resizeCanvases();
+  updateMapZoomUI();
 }
 
 function updateManifoldMetricsBadge() {
@@ -3610,21 +3955,25 @@ function updateManifoldMetricsBadge() {
 
 /**
  * Render subtle translucent 1.2-SD covariance ellipses / soft cluster halos
- * behind each language's points on `mapCanvas`.
+ * behind each language's points on `mapCanvas` (invariant under zoom & pan).
  */
 function drawLanguageClusterEllipses(vp, W, H) {
   const byLang = {};
   (demoBundle.background_points || []).forEach(p => {
     if (!byLang[p.lang]) byLang[p.lang] = [];
-    byLang[p.lang].push(toMapScreen(...getCoord(p), vp));
+    const [dx, dy] = getCoord(p);
+    byLang[p.lang].push([toMapBaseX(dx, vp), toMapBaseY(dy, vp)]);
   });
   (demoBundle.prototypes || []).forEach(p => {
     if (p.prototype_role === "slerp_waypoint") return;
     if (!byLang[p.lang]) byLang[p.lang] = [];
-    byLang[p.lang].push(toMapScreen(...getCoord(p), vp));
+    const [dx, dy] = getCoord(p);
+    byLang[p.lang].push([toMapBaseX(dx, vp), toMapBaseY(dy, vp)]);
   });
 
-  const maxAxis = 0.28 * Math.min(W, H);
+  const baseMaxAxis = 0.28 * Math.min(W, H);
+  const cx0 = W * 0.5;
+  const cy0 = H * 0.5;
 
   Object.entries(byLang).forEach(([lg, rawPts]) => {
     if (rawPts.length < 4) return;
@@ -3642,15 +3991,15 @@ function drawLanguageClusterEllipses(vp, W, H) {
       corePts = withD.slice(0, Math.max(6, Math.floor(rawPts.length * 0.92))).map(x => x.pt);
     }
 
-    let mx = 0, my = 0;
-    corePts.forEach(([x, y]) => { mx += x; my += y; });
-    mx /= corePts.length;
-    my /= corePts.length;
+    let bmx = 0, bmy = 0;
+    corePts.forEach(([x, y]) => { bmx += x; bmy += y; });
+    bmx /= corePts.length;
+    bmy /= corePts.length;
 
     let cxx = 0, cyy = 0, cxy = 0;
     corePts.forEach(([x, y]) => {
-      const dx = x - mx;
-      const dy = y - my;
+      const dx = x - bmx;
+      const dy = y - bmy;
       cxx += dx * dx;
       cyy += dy * dy;
       cxy += dx * dy;
@@ -3665,8 +4014,13 @@ function drawLanguageClusterEllipses(vp, W, H) {
     const lam2 = Math.max(25, 0.5 * (tr - disc));
     const theta = 0.5 * Math.atan2(2 * cxy, cxx - cyy);
 
-    const ra = Math.min(maxAxis, Math.max(15, 1.2 * Math.sqrt(lam1)));
-    const rb = Math.min(maxAxis * 0.88, Math.max(11, 1.2 * Math.sqrt(lam2)));
+    const baseRa = Math.min(baseMaxAxis, Math.max(15, 1.2 * Math.sqrt(lam1)));
+    const baseRb = Math.min(baseMaxAxis * 0.88, Math.max(11, 1.2 * Math.sqrt(lam2)));
+
+    const mx = cx0 + (bmx - cx0) * mapZoom + mapPanX;
+    const my = cy0 + (bmy - cy0) * mapZoom + mapPanY;
+    const ra = baseRa * mapZoom;
+    const rb = baseRb * mapZoom;
 
     const dimmed = activeLangFilter && activeLangFilter !== lg;
     const spotlight =
@@ -3690,49 +4044,178 @@ function drawLanguageClusterEllipses(vp, W, H) {
   });
 }
 
+function boxesOverlap(a, b, margin = 3) {
+  return !(
+    a.x + a.w + margin < b.x ||
+    b.x + b.w + margin < a.x ||
+    a.y + a.h + margin < b.y ||
+    b.y + b.h + margin < a.y
+  );
+}
+
+function drawSemanticPrototypeLabels(vp, W, H, rScale, occupiedBoxes) {
+  if (mapZoom < 2.4) return;
+  const pad = MAP_PLOT_PAD;
+  const minBoundX = pad + 4;
+  const maxBoundX = W - pad - 4;
+  const minBoundY = pad + 4;
+  const maxBoundY = H - pad - 22;
+
+  const candidates = (demoBundle.prototypes || [])
+    .filter(p => {
+      if (p.prototype_role === "slerp_waypoint") return false;
+      if (activeLangFilter && p.lang !== activeLangFilter && (!selectedSeg || selectedSeg.segment_id !== p.segment_id)) {
+        return false;
+      }
+      return true;
+    })
+    .map(p => {
+      const [sx, sy] = toMapScreen(...getCoord(p), vp);
+      const isSel = Boolean(selectedSeg && selectedSeg.segment_id === p.segment_id);
+      const isHov = Boolean(hoveredMapItem && hoveredMapItem.item.segment_id === p.segment_id);
+      return { p, sx, sy, isSel, isHov };
+    })
+    .filter(it => it.sx >= minBoundX && it.sx <= maxBoundX && it.sy >= minBoundY && it.sy <= maxBoundY);
+
+  candidates.sort((a, b) => {
+    if (a.isSel !== b.isSel) return a.isSel ? -1 : 1;
+    if (a.isHov !== b.isHov) return a.isHov ? -1 : 1;
+    const aArch = a.p.prototype_role === "archetype" ? 0 : 1;
+    const bArch = b.p.prototype_role === "archetype" ? 0 : 1;
+    if (aArch !== bArch) return aArch - bArch;
+    return (Number(a.p.rank_in_lang) || 99) - (Number(b.p.rank_in_lang) || 99);
+  });
+
+  mapCtx.font = "600 9.5px -apple-system, BlinkMacSystemFont, sans-serif";
+  const boxH = 14;
+
+  candidates.forEach(({ p, sx, sy, isSel }) => {
+    const hasTitle = Boolean(p.track_title && String(p.track_title).trim());
+    const artist = getSegmentArtistName(p);
+    let rawLabel = "";
+    if (hasTitle && mapZoom >= 5.0) {
+      rawLabel = `\u201c${truncateTextChars(p.track_title, 14)}\u201d \u00b7 ${truncateTextChars(artist, 11)}`;
+    } else if (hasTitle) {
+      rawLabel = `\u201c${truncateTextChars(p.track_title, 18)}\u201d`;
+    } else {
+      rawLabel = truncateTextChars(artist, 18);
+    }
+    if (!rawLabel) return;
+
+    const textW = mapCtx.measureText(rawLabel).width;
+    const boxW = Math.ceil(textW + 10);
+    const nodeR = (isSel ? 8.5 : p.rank_in_lang === 1 ? 6.4 : 5.2) * rScale;
+
+    const trials = [
+      { x: sx + nodeR + 5, y: sy - boxH * 0.5 },
+      { x: sx - nodeR - 5 - boxW, y: sy - boxH * 0.5 },
+      { x: sx - boxW * 0.5, y: sy - nodeR - boxH - 4 },
+      { x: sx - boxW * 0.5, y: sy + nodeR + 4 }
+    ];
+
+    let chosen = null;
+    for (const tr of trials) {
+      if (tr.x < minBoundX || tr.x + boxW > maxBoundX || tr.y < minBoundY || tr.y + boxH > maxBoundY) {
+        continue;
+      }
+      const candBox = { x: tr.x, y: tr.y, w: boxW, h: boxH };
+      if (!occupiedBoxes.some(ob => boxesOverlap(candBox, ob, 2.5))) {
+        chosen = candBox;
+        break;
+      }
+    }
+    if (!chosen) return;
+
+    occupiedBoxes.push(chosen);
+    const col = colorForLang(p.lang);
+
+    mapCtx.save();
+    mapCtx.fillStyle = isSel ? "rgba(255, 255, 255, 0.98)" : "rgba(255, 255, 255, 0.90)";
+    mapCtx.strokeStyle = isSel ? "#1d4ed8" : col;
+    mapCtx.lineWidth = isSel ? 1.3 : 0.9;
+    mapCtx.beginPath();
+    mapCtx.roundRect(chosen.x, chosen.y, chosen.w, chosen.h, 3.5);
+    mapCtx.fill();
+    mapCtx.stroke();
+
+    mapCtx.fillStyle = "#0f172a";
+    mapCtx.font = isSel
+      ? "700 9.5px -apple-system, BlinkMacSystemFont, sans-serif"
+      : "600 9.5px -apple-system, BlinkMacSystemFont, sans-serif";
+    mapCtx.textAlign = "left";
+    mapCtx.fillText(rawLabel, chosen.x + 5, chosen.y + 10.3);
+    mapCtx.restore();
+  });
+}
+
 function drawMap() {
   const { w: W, h: H } = canvasSizes.map;
   mapCtx.clearRect(0, 0, W, H);
   if (!demoBundle) return;
 
   const vp = computeViewport();
+  const pad = MAP_PLOT_PAD;
+  const plotW = W - 2 * pad;
+  const plotH = H - 2 * pad;
+  const cx0 = W * 0.5;
+  const cy0 = H * 0.5;
+  const rScale = 1 + 0.18 * Math.log2(Math.max(1, mapZoom));
 
-  // Subtle scientific gridlines
+  // Clip all zoomed manifold geometry cleanly to the plot area
+  mapCtx.save();
+  mapCtx.beginPath();
+  mapCtx.rect(pad, pad, plotW, plotH);
+  mapCtx.clip();
+
+  // Zoom-coupled scientific gridlines for tactile pan/zoom spatial feedback
+  const gridDivs = mapZoom >= 3.5 ? 12 : 6;
   mapCtx.strokeStyle = "#f1f5f9";
   mapCtx.lineWidth = 1;
-  for (let i = 1; i <= 5; i++) {
-    const gx = (W / 6) * i;
-    const gy = (H / 6) * i;
-    mapCtx.beginPath();
-    mapCtx.moveTo(gx, 0);
-    mapCtx.lineTo(gx, H);
-    mapCtx.moveTo(0, gy);
-    mapCtx.lineTo(W, gy);
-    mapCtx.stroke();
+  for (let i = -2; i <= gridDivs + 2; i++) {
+    const baseGx = (W / gridDivs) * i;
+    const baseGy = (H / gridDivs) * i;
+    const gx = cx0 + (baseGx - cx0) * mapZoom + mapPanX;
+    const gy = cy0 + (baseGy - cy0) * mapZoom + mapPanY;
+    if (gx >= pad && gx <= W - pad) {
+      mapCtx.beginPath();
+      mapCtx.moveTo(gx, pad);
+      mapCtx.lineTo(gx, H - pad);
+      mapCtx.stroke();
+    }
+    if (gy >= pad && gy <= H - pad) {
+      mapCtx.beginPath();
+      mapCtx.moveTo(pad, gy);
+      mapCtx.lineTo(W - pad, gy);
+      mapCtx.stroke();
+    }
   }
-
-  // Axis caption
-  mapCtx.fillStyle = "#94a3b8";
-  mapCtx.font = "600 10px -apple-system, BlinkMacSystemFont, sans-serif";
-  mapCtx.textAlign = "right";
-  mapCtx.fillText(
-    currentProj === "umap" ? "Out-of-Fold Metric UMAP Manifold (Dim 1 × Dim 2)" : "PCA Linear Subspace (PC 1 × PC 2)",
-    W - 12,
-    H - 10
-  );
 
   // 0. 1.2-SD Language Cluster Covariance Ellipses / Soft Halos
   drawLanguageClusterEllipses(vp, W, H);
 
-  // 1. Background segments
+  // 1. Background segments (cull offscreen points at high zoom)
+  const bgR = 3.1 * rScale;
+  const bgAlphaActive = mapZoom >= 2.2 ? 0.36 : 0.28;
   (demoBundle.background_points || []).forEach(p => {
     const [sx, sy] = toMapScreen(...getCoord(p), vp);
+    if (sx < pad - 10 || sx > W - pad + 10 || sy < pad - 10 || sy > H - pad + 10) return;
     const dimmed = activeLangFilter && p.lang !== activeLangFilter;
+    const isHovBg =
+      hoveredMapItem && hoveredMapItem.kind === "background" && hoveredMapItem.item === p;
     mapCtx.fillStyle = colorForLang(p.lang);
-    mapCtx.globalAlpha = dimmed ? 0.08 : 0.28;
+    mapCtx.globalAlpha = isHovBg ? 0.95 : dimmed ? 0.08 : bgAlphaActive;
     mapCtx.beginPath();
-    mapCtx.arc(sx, sy, 3.2, 0, Math.PI * 2);
+    mapCtx.arc(sx, sy, isHovBg ? bgR * 1.45 : bgR, 0, Math.PI * 2);
     mapCtx.fill();
+
+    if (isHovBg) {
+      mapCtx.globalAlpha = 1.0;
+      mapCtx.strokeStyle = "#0f172a";
+      mapCtx.lineWidth = 1.6;
+      mapCtx.beginPath();
+      mapCtx.arc(sx, sy, bgR * 2.1, 0, Math.PI * 2);
+      mapCtx.stroke();
+    }
   });
   mapCtx.globalAlpha = 1.0;
 
@@ -3757,17 +4240,24 @@ function drawMap() {
       mapCtx.strokeStyle = "#1d4ed8";
       mapCtx.lineWidth = 2;
       mapCtx.beginPath();
-      mapCtx.arc(sx, sy, isCur ? 7.5 : 4.5, 0, Math.PI * 2);
+      mapCtx.arc(sx, sy, (isCur ? 7.5 : 4.5) * rScale, 0, Math.PI * 2);
       mapCtx.fill();
       mapCtx.stroke();
     });
   }
 
+  // Track occupied screen boxes for collision-free semantic micro-labels
+  const occupiedBoxes = [];
+
   // 3. Prototypes (Medoid Archetypes & Modern Pop Boundary Outliers)
   (demoBundle.prototypes || []).forEach(p => {
     const [sx, sy] = toMapScreen(...getCoord(p), vp);
+    if (sx < pad - 20 || sx > W - pad + 20 || sy < pad - 20 || sy > H - pad + 20) return;
     const isSel = selectedSeg && selectedSeg.segment_id === p.segment_id;
-    const isHov = hoveredMapItem && hoveredMapItem.item.segment_id === p.segment_id;
+    const isHov =
+      hoveredMapItem &&
+      hoveredMapItem.kind === "prototype" &&
+      hoveredMapItem.item.segment_id === p.segment_id;
     const dimmed = activeLangFilter && p.lang !== activeLangFilter && !isSel;
 
     mapCtx.globalAlpha = dimmed ? 0.18 : 0.95;
@@ -3775,42 +4265,47 @@ function drawMap() {
     mapCtx.strokeStyle = isSel ? "#0f172a" : "#ffffff";
     mapCtx.lineWidth = isSel ? 2.6 : 1.3;
 
+    let drawnR = 5.4 * rScale;
     if (p.prototype_role === "boundary_outlier") {
-      const r = isSel ? 8.5 : isHov ? 7.5 : 5.6;
+      drawnR = (isSel ? 8.5 : isHov ? 7.5 : 5.6) * rScale;
       mapCtx.beginPath();
-      mapCtx.moveTo(sx, sy - r);
-      mapCtx.lineTo(sx + r, sy);
-      mapCtx.lineTo(sx, sy + r);
-      mapCtx.lineTo(sx - r, sy);
+      mapCtx.moveTo(sx, sy - drawnR);
+      mapCtx.lineTo(sx + drawnR, sy);
+      mapCtx.lineTo(sx, sy + drawnR);
+      mapCtx.lineTo(sx - drawnR, sy);
       mapCtx.closePath();
       mapCtx.fill();
       mapCtx.stroke();
     } else {
-      const r = isSel ? 8.5 : isHov ? 7.5 : p.rank_in_lang === 1 ? 6.4 : 5.2;
+      drawnR = (isSel ? 8.5 : isHov ? 7.5 : p.rank_in_lang === 1 ? 6.4 : 5.2) * rScale;
       mapCtx.beginPath();
-      mapCtx.arc(sx, sy, r, 0, Math.PI * 2);
+      mapCtx.arc(sx, sy, drawnR, 0, Math.PI * 2);
       mapCtx.fill();
       mapCtx.stroke();
     }
+
+    occupiedBoxes.push({ x: sx - drawnR, y: sy - drawnR, w: drawnR * 2, h: drawnR * 2 });
 
     if (isSel || isHov) {
       mapCtx.globalAlpha = 1.0;
       mapCtx.strokeStyle = isSel ? "#1d4ed8" : "#0f172a";
       mapCtx.lineWidth = 1.8;
       mapCtx.beginPath();
-      mapCtx.arc(sx, sy, 12, 0, Math.PI * 2);
+      mapCtx.arc(sx, sy, drawnR + 4.2, 0, Math.PI * 2);
       mapCtx.stroke();
     }
   });
   mapCtx.globalAlpha = 1.0;
 
   // 4. Language Centroids with High-Contrast Collision-Nudged Pill Badges
+  const cScale = Math.min(1.28, rScale);
   const centroidItems = (demoBundle.centroids || []).map(c => {
     const [sx, sy] = toMapScreen(...getCoord(c), vp);
     const lbl = c.lang.toUpperCase();
     mapCtx.font = "700 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
     const tw = mapCtx.measureText(lbl).width + 14;
-    return { c, sx, sy, lbl, tw, lx: sx - tw * 0.5, ly: Math.max(4, sy - 27) };
+    const lyInit = Math.max(pad + 3, sy - 27 * cScale);
+    return { c, sx, sy, lbl, tw, lx: sx - tw * 0.5, ly: lyInit };
   });
 
   // Gentle vertical collision repulsion between nearby centroid label pills
@@ -3821,11 +4316,11 @@ function drawMap() {
         const b = centroidItems[j];
         if (Math.abs(a.sx - b.sx) < (a.tw + b.tw) * 0.52 && Math.abs(a.ly - b.ly) < 16) {
           if (a.sy <= b.sy) {
-            a.ly = Math.max(4, a.ly - 6);
-            b.ly = Math.min(H - 20, b.sy + 12);
+            a.ly = Math.max(pad + 3, a.ly - 6);
+            b.ly = Math.min(H - pad - 20, b.sy + 12 * cScale);
           } else {
-            b.ly = Math.max(4, b.ly - 6);
-            a.ly = Math.min(H - 20, a.sy + 12);
+            b.ly = Math.max(pad + 3, b.ly - 6);
+            a.ly = Math.min(H - pad - 20, a.sy + 12 * cScale);
           }
         }
       }
@@ -3833,23 +4328,25 @@ function drawMap() {
   }
 
   centroidItems.forEach(({ c, sx, sy, lbl, tw, lx, ly }) => {
+    if (sx < pad - 36 || sx > W - pad + 36 || sy < pad - 36 || sy > H - pad + 36) return;
     const dimmed = activeLangFilter && c.lang !== activeLangFilter;
     const isHov = hoveredMapItem && hoveredMapItem.kind === "centroid" && hoveredMapItem.item.lang === c.lang;
     const col = colorForLang(c.lang);
+    const cRad = (isHov ? 10.5 : 8.8) * cScale;
 
     mapCtx.globalAlpha = dimmed ? 0.35 : 1.0;
     mapCtx.fillStyle = col;
     mapCtx.strokeStyle = "#0f172a";
     mapCtx.lineWidth = isHov ? 2.8 : 2.1;
     mapCtx.beginPath();
-    mapCtx.arc(sx, sy, isHov ? 10.5 : 8.8, 0, Math.PI * 2);
+    mapCtx.arc(sx, sy, cRad, 0, Math.PI * 2);
     mapCtx.fill();
     mapCtx.stroke();
 
     // Inner white target dot
     mapCtx.fillStyle = "#ffffff";
     mapCtx.beginPath();
-    mapCtx.arc(sx, sy, 2.7, 0, Math.PI * 2);
+    mapCtx.arc(sx, sy, 2.7 * cScale, 0, Math.PI * 2);
     mapCtx.fill();
 
     // High-contrast editorial pill badge with colored accent border
@@ -3868,16 +4365,53 @@ function drawMap() {
     mapCtx.font = "700 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
     mapCtx.textAlign = "center";
     mapCtx.fillText(lbl, sx + 1.5, ly + 11.5);
+
+    occupiedBoxes.push({ x: sx - cRad, y: sy - cRad, w: cRad * 2, h: cRad * 2 });
+    occupiedBoxes.push({ x: lx, y: ly, w: tw, h: 16 });
   });
   mapCtx.globalAlpha = 1.0;
+
+  // 5. Semantic Zoom Micro-Labels (`mapZoom >= 2.4`)
+  drawSemanticPrototypeLabels(vp, W, H, rScale, occupiedBoxes);
+
+  // Restore clip & draw crisp plot boundary frame + axis caption
+  mapCtx.restore();
+
+  mapCtx.strokeStyle = "#e2e8f0";
+  mapCtx.lineWidth = 1;
+  mapCtx.strokeRect(pad, pad, plotW, plotH);
+
+  const axisBase =
+    currentProj === "umap"
+      ? "Out-of-Fold Metric UMAP Manifold (Dim 1 \u00d7 Dim 2)"
+      : "PCA Linear Subspace (PC 1 \u00d7 PC 2)";
+  const axisLabel = mapZoom > 1.02 ? `${axisBase} \u00b7 ${mapZoom.toFixed(1)}\u00d7 Zoom` : axisBase;
+  mapCtx.font = "600 10px -apple-system, BlinkMacSystemFont, sans-serif";
+  const capW = mapCtx.measureText(axisLabel).width + 10;
+  mapCtx.fillStyle = "rgba(252, 253, 255, 0.88)";
+  mapCtx.fillRect(W - pad - capW - 4, H - pad - 17, capW, 14);
+  mapCtx.fillStyle = "#64748b";
+  mapCtx.textAlign = "right";
+  mapCtx.fillText(axisLabel, W - pad - 8, H - pad - 6);
 }
 
 function hitTestMap(cssX, cssY) {
   if (!demoBundle) return null;
+  const { w: W, h: H } = canvasSizes.map;
+  if (
+    cssX < MAP_PLOT_PAD ||
+    cssX > W - MAP_PLOT_PAD ||
+    cssY < MAP_PLOT_PAD ||
+    cssY > H - MAP_PLOT_PAD
+  ) {
+    return null;
+  }
+
   const vp = computeViewport();
+  const rScale = Math.min(1.25, 1 + 0.18 * Math.log2(Math.max(1, mapZoom)));
 
   let bestProto = null;
-  let bestDist = 20;
+  let bestDist = 19 * rScale;
   (demoBundle.prototypes || []).forEach(p => {
     const [sx, sy] = toMapScreen(...getCoord(p), vp);
     const d = Math.hypot(sx - cssX, sy - cssY);
@@ -3889,7 +4423,7 @@ function hitTestMap(cssX, cssY) {
   if (bestProto) return bestProto;
 
   let bestCentroid = null;
-  let bestCDist = 18;
+  let bestCDist = 17.5 * rScale;
   (demoBundle.centroids || []).forEach(c => {
     const [sx, sy] = toMapScreen(...getCoord(c), vp);
     const d = Math.hypot(sx - cssX, sy - cssY);
@@ -3898,65 +4432,191 @@ function hitTestMap(cssX, cssY) {
       bestCentroid = { kind: "centroid", item: c, sx, sy };
     }
   });
-  return bestCentroid;
+  if (bestCentroid) return bestCentroid;
+
+  // Semantic Zoom Hover Inspection for Background Scatter Points (`mapZoom >= 1.8`)
+  if (mapZoom >= 1.8) {
+    let bestBg = null;
+    let bestBgDist = Math.min(13.5, 7.5 * rScale);
+    (demoBundle.background_points || []).forEach(bg => {
+      if (activeLangFilter && bg.lang !== activeLangFilter) return;
+      const [sx, sy] = toMapScreen(...getCoord(bg), vp);
+      const d = Math.hypot(sx - cssX, sy - cssY);
+      if (d < bestBgDist) {
+        bestBgDist = d;
+        bestBg = { kind: "background", item: bg, sx, sy };
+      }
+    });
+    if (bestBg) return bestBg;
+  }
+
+  return null;
 }
 
-/* Hover highlight + Floating Tooltip (`Language · Role · Genre · Segment ID`) */
+/* Hover highlight, Enriched Tooltip & Interactive Camera Gestures on `#mapCanvas` */
 const mapTooltip = document.getElementById("mapTooltip");
 
+function positionAndShowMapTooltip(hit, rectWidth) {
+  if (!hit || !mapTooltip) return;
+  if (hit.kind === "prototype") {
+    const p = hit.item;
+    const lName = LANG_NAMES[p.lang] || p.lang.toUpperCase();
+    const rolePretty =
+      p.prototype_role === "archetype"
+        ? `Rank #${p.rank_in_lang || 1} Medoid Archetype`
+        : p.prototype_role === "boundary_outlier"
+          ? "Boundary Outlier"
+          : "SLERP Waypoint";
+    const genrePretty = String(p.genre_tier || "").replace(/_/g, " ");
+    const trackTitle = getSegmentTrackTitle(p);
+    const artistName = getSegmentArtistName(p);
+    const yr = getSegmentReleaseYear(p);
+    const yearSuffix = yr ? ` (${yr})` : "";
+
+    mapTooltip.innerHTML = `
+      <span class="tt-head"><strong>${escapeHtml(lName)} [${escapeHtml(p.lang.toUpperCase())}]</strong> &middot; ${escapeHtml(rolePretty)}</span>
+      <span class="tt-track" dir="auto">&ldquo;${escapeHtml(trackTitle)}&rdquo; &mdash; ${escapeHtml(artistName)}${escapeHtml(yearSuffix)}</span>
+      <span class="tt-sub">${escapeHtml(genrePretty)} &middot; Click to audition</span>
+    `;
+  } else if (hit.kind === "centroid") {
+    const c = hit.item;
+    const lName = LANG_NAMES[c.lang] || c.lang.toUpperCase();
+    mapTooltip.innerHTML = `
+      <span class="tt-head"><strong>${escapeHtml(lName)} [${escapeHtml(c.lang.toUpperCase())}]</strong> &middot; Language Centroid (${escapeHtml(c.lang_family)})</span>
+      <span class="tt-sub">Click to audition Rank #1 Medoid &middot; Double-click to zoom 3.2&times;</span>
+    `;
+  } else if (hit.kind === "background") {
+    const bg = hit.item;
+    const lName = LANG_NAMES[bg.lang] || bg.lang.toUpperCase();
+    const genrePretty = String(bg.genre_tier || "solo vocal").replace(/_/g, " ");
+    mapTooltip.innerHTML = `
+      <span class="tt-head"><strong>${escapeHtml(lName)} [${escapeHtml(bg.lang.toUpperCase())}]</strong> &middot; ${escapeHtml(genrePretty)}</span>
+      <span class="tt-sub">${escapeHtml(bg.segment_id || "Background Segment")}</span>
+    `;
+  }
+
+  mapTooltip.classList.remove("hidden");
+  const halfW = Math.min(165, Math.max(85, (mapTooltip.offsetWidth || 210) * 0.5 + 8));
+  const clampedX = Math.max(halfW, Math.min(rectWidth - halfW, hit.sx));
+  mapTooltip.style.left = `${clampedX}px`;
+  mapTooltip.style.top = `${Math.max(36, hit.sy)}px`;
+}
+
+// 1. Cursor-Centered Wheel / Trackpad Pinch Zoom
+mapCanvas.addEventListener(
+  "wheel",
+  ev => {
+    if (!demoBundle) return;
+    ev.preventDefault();
+    cancelMapCameraAnimation();
+
+    const rect = mapCanvas.getBoundingClientRect();
+    const mx = ev.clientX - rect.left;
+    const my = ev.clientY - rect.top;
+    const rawDelta = ev.ctrlKey ? -ev.deltaY * 0.011 : -ev.deltaY * 0.0021;
+    const factor = Math.exp(Math.max(-0.45, Math.min(0.45, rawDelta)));
+    const next = computeZoomAroundScreenPoint(mapZoom * factor, mx, my);
+
+    mapZoom = next.zoom;
+    mapPanX = next.panX;
+    mapPanY = next.panY;
+    updateMapZoomUI();
+    drawMap();
+
+    if (hoveredMapItem) {
+      const refreshedHit = hitTestMap(mx, my);
+      hoveredMapItem = refreshedHit;
+      if (refreshedHit) positionAndShowMapTooltip(refreshedHit, rect.width);
+      else mapTooltip.classList.add("hidden");
+    }
+  },
+  { passive: false }
+);
+
+// 2. Click-and-Drag Panning (`mousedown` + window `mousemove` / `mouseup`)
+mapCanvas.addEventListener("mousedown", ev => {
+  if (!demoBundle || ev.button !== 0) return;
+  cancelMapCameraAnimation();
+  isDraggingMap = true;
+  dragStartClientX = ev.clientX;
+  dragStartClientY = ev.clientY;
+  dragStartPanX = mapPanX;
+  dragStartPanY = mapPanY;
+  dragMaxDist = 0;
+  suppressNextMapClick = false;
+});
+
+window.addEventListener("mousemove", ev => {
+  if (!isDraggingMap) return;
+  const dx = ev.clientX - dragStartClientX;
+  const dy = ev.clientY - dragStartClientY;
+  const dist = Math.hypot(dx, dy);
+  if (dist > dragMaxDist) dragMaxDist = dist;
+
+  if (dragMaxDist >= 5) {
+    hoveredMapItem = null;
+    mapTooltip.classList.add("hidden");
+    mapCanvas.style.cursor = mapZoom > 1.01 ? "grabbing" : "default";
+    if (mapZoom > 1.01) {
+      const next = clampMapCameraValues(mapZoom, dragStartPanX + dx, dragStartPanY + dy);
+      mapPanX = next.panX;
+      mapPanY = next.panY;
+      drawMap();
+    }
+  }
+});
+
+window.addEventListener("mouseup", () => {
+  if (!isDraggingMap) return;
+  if (dragMaxDist >= 5) {
+    suppressNextMapClick = true;
+  }
+  isDraggingMap = false;
+  updateMapZoomUI();
+});
+
 mapCanvas.addEventListener("mousemove", ev => {
-  if (!demoBundle) return;
+  if (!demoBundle || isDraggingMap) return;
   const rect = mapCanvas.getBoundingClientRect();
   const cx = ev.clientX - rect.left;
   const cy = ev.clientY - rect.top;
   const hit = hitTestMap(cx, cy);
 
-  const prevId = hoveredMapItem ? (hoveredMapItem.item.segment_id || hoveredMapItem.item.lang) : null;
-  const nextId = hit ? (hit.item.segment_id || hit.item.lang) : null;
+  const prevKey = hoveredMapItem
+    ? `${hoveredMapItem.kind}:${hoveredMapItem.item.segment_id || hoveredMapItem.item.lang}`
+    : null;
+  const nextKey = hit ? `${hit.kind}:${hit.item.segment_id || hit.item.lang}` : null;
   hoveredMapItem = hit;
-  mapCanvas.style.cursor = hit ? "pointer" : "default";
+
+  if (hit && (hit.kind === "prototype" || hit.kind === "centroid")) {
+    mapCanvas.style.cursor = "pointer";
+  } else if (hit && hit.kind === "background") {
+    mapCanvas.style.cursor = "crosshair";
+  } else {
+    mapCanvas.style.cursor = mapZoom > 1.02 ? "grab" : "default";
+  }
 
   if (hit) {
-    if (hit.kind === "prototype") {
-      const p = hit.item;
-      const lName = LANG_NAMES[p.lang] || p.lang.toUpperCase();
-      const rolePretty =
-        p.prototype_role === "archetype"
-          ? `Rank #${p.rank_in_lang || 1} Medoid Archetype`
-          : p.prototype_role === "boundary_outlier"
-            ? "Boundary Outlier"
-            : "SLERP Waypoint";
-      const genrePretty = String(p.genre_tier || "").replace("_", " ");
-      mapTooltip.innerHTML = `
-        <strong>${lName} [${p.lang.toUpperCase()}]</strong> · ${rolePretty} · ${genrePretty}
-        <span class="tt-sub">${p.segment_id}</span>
-      `;
-    } else {
-      const c = hit.item;
-      const lName = LANG_NAMES[c.lang] || c.lang.toUpperCase();
-      mapTooltip.innerHTML = `
-        <strong>${lName} [${c.lang.toUpperCase()}]</strong> · Language Centroid (${c.lang_family})
-        <span class="tt-sub">Click to audition Rank #1 Medoid Archetype</span>
-      `;
-    }
-    const clampedX = Math.max(90, Math.min(rect.width - 90, hit.sx));
-    mapTooltip.style.left = `${clampedX}px`;
-    mapTooltip.style.top = `${Math.max(24, hit.sy)}px`;
-    mapTooltip.classList.remove("hidden");
+    positionAndShowMapTooltip(hit, rect.width);
   } else {
     mapTooltip.classList.add("hidden");
   }
 
-  if (prevId !== nextId) drawMap();
+  if (prevKey !== nextKey) drawMap();
 });
 
 mapCanvas.addEventListener("mouseleave", () => {
+  if (isDraggingMap) return;
   hoveredMapItem = null;
   mapTooltip.classList.add("hidden");
   drawMap();
 });
 
 mapCanvas.addEventListener("click", ev => {
+  if (suppressNextMapClick) {
+    suppressNextMapClick = false;
+    return;
+  }
   if (!demoBundle) return;
   const rect = mapCanvas.getBoundingClientRect();
   const hit = hitTestMap(ev.clientX - rect.left, ev.clientY - rect.top);
@@ -3970,13 +4630,354 @@ mapCanvas.addEventListener("click", ev => {
   }
 });
 
-/* Segment Inspector & Synchronized HiDPI F0 + IPA Timeline */
+// 3. Double-Click Zoom (3.2x centered on centroid, or 1.8x centered at double-click cursor)
+mapCanvas.addEventListener("dblclick", ev => {
+  if (!demoBundle) return;
+  ev.preventDefault();
+  const rect = mapCanvas.getBoundingClientRect();
+  const mx = ev.clientX - rect.left;
+  const my = ev.clientY - rect.top;
+  const hit = hitTestMap(mx, my);
+
+  if (hit && hit.kind === "centroid") {
+    const targetZ = mapZoom >= 3.0 ? Math.min(MAP_ZOOM_MAX, mapZoom * 1.6) : 3.2;
+    focusMapOnLanguageCluster(hit.item.lang, targetZ);
+  } else {
+    const targetZ = Math.min(MAP_ZOOM_MAX, mapZoom * 1.8);
+    const next = computeZoomAroundScreenPoint(targetZ, mx, my);
+    animateMapCameraTo(next.zoom, next.panX, next.panY, 220);
+  }
+});
+
+// 4. Touch Pinch-to-Zoom & 1-Finger Drag Support
+mapCanvas.addEventListener(
+  "touchstart",
+  ev => {
+    if (!demoBundle) return;
+    cancelMapCameraAnimation();
+    if (ev.touches.length === 2) {
+      ev.preventDefault();
+      touchGestureMode = "pinch";
+      const rect = mapCanvas.getBoundingClientRect();
+      const t0 = ev.touches[0];
+      const t1 = ev.touches[1];
+      pinchStartDist = Math.max(12, Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY));
+      pinchStartZoom = mapZoom;
+      pinchStartMidX = 0.5 * (t0.clientX + t1.clientX) - rect.left;
+      pinchStartMidY = 0.5 * (t0.clientY + t1.clientY) - rect.top;
+      pinchStartPanX = mapPanX;
+      pinchStartPanY = mapPanY;
+      suppressNextMapClick = true;
+    } else if (ev.touches.length === 1) {
+      touchGestureMode = "pan";
+      touchStartClientX = ev.touches[0].clientX;
+      touchStartClientY = ev.touches[0].clientY;
+      touchStartPanX = mapPanX;
+      touchStartPanY = mapPanY;
+      touchMaxDist = 0;
+    }
+  },
+  { passive: false }
+);
+
+mapCanvas.addEventListener(
+  "touchmove",
+  ev => {
+    if (!demoBundle) return;
+    if (ev.touches.length === 2 && touchGestureMode === "pinch") {
+      ev.preventDefault();
+      const rect = mapCanvas.getBoundingClientRect();
+      const t0 = ev.touches[0];
+      const t1 = ev.touches[1];
+      const curDist = Math.max(12, Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY));
+      const curMidX = 0.5 * (t0.clientX + t1.clientX) - rect.left;
+      const curMidY = 0.5 * (t0.clientY + t1.clientY) - rect.top;
+
+      const zNew = Math.max(MAP_ZOOM_MIN, Math.min(MAP_ZOOM_MAX, pinchStartZoom * (curDist / pinchStartDist)));
+      const { w: W, h: H } = canvasSizes.map;
+      const cx0 = W * 0.5;
+      const cy0 = H * 0.5;
+      const ratio = zNew / Math.max(1.0, pinchStartZoom);
+      const panFromAnchorX = (pinchStartMidX - cx0) * (1 - ratio) + pinchStartPanX * ratio;
+      const panFromAnchorY = (pinchStartMidY - cy0) * (1 - ratio) + pinchStartPanY * ratio;
+      const next = clampMapCameraValues(
+        zNew,
+        panFromAnchorX + (curMidX - pinchStartMidX),
+        panFromAnchorY + (curMidY - pinchStartMidY)
+      );
+      mapZoom = next.zoom;
+      mapPanX = next.panX;
+      mapPanY = next.panY;
+      updateMapZoomUI();
+      drawMap();
+    } else if (ev.touches.length === 1 && touchGestureMode === "pan" && mapZoom > 1.02) {
+      const dx = ev.touches[0].clientX - touchStartClientX;
+      const dy = ev.touches[0].clientY - touchStartClientY;
+      touchMaxDist = Math.max(touchMaxDist, Math.hypot(dx, dy));
+      if (touchMaxDist >= 5) {
+        ev.preventDefault();
+        suppressNextMapClick = true;
+        const next = clampMapCameraValues(mapZoom, touchStartPanX + dx, touchStartPanY + dy);
+        mapPanX = next.panX;
+        mapPanY = next.panY;
+        drawMap();
+      }
+    }
+  },
+  { passive: false }
+);
+
+mapCanvas.addEventListener("touchend", ev => {
+  if (ev.touches.length === 0) {
+    touchGestureMode = null;
+  }
+});
+
+// 5. Wire Zoom Control Toolbar Buttons (+, -, 1.0x Reset, Focus Lang, Expand)
+document.getElementById("btnMapZoomIn")?.addEventListener("click", () => {
+  const { w: W, h: H } = canvasSizes.map;
+  const next = computeZoomAroundScreenPoint(mapZoom * 1.35, W * 0.5, H * 0.5);
+  animateMapCameraTo(next.zoom, next.panX, next.panY, 190);
+});
+
+document.getElementById("btnMapZoomOut")?.addEventListener("click", () => {
+  const { w: W, h: H } = canvasSizes.map;
+  const next = computeZoomAroundScreenPoint(mapZoom / 1.35, W * 0.5, H * 0.5);
+  animateMapCameraTo(next.zoom, next.panX, next.panY, 190);
+});
+
+document.getElementById("btnMapZoomReset")?.addEventListener("click", () => {
+  hoveredMapItem = null;
+  mapTooltip?.classList.add("hidden");
+  animateMapCameraTo(1.0, 0.0, 0.0, 220);
+});
+
+document.getElementById("btnMapFocusLang")?.addEventListener("click", () => {
+  const focusLg = activeLangFilter || selectedSeg?.lang || "ara";
+  const nextZoom = mapZoom >= 3.0 && mapZoom < 4.6 ? 4.8 : 3.2;
+  focusMapOnLanguageCluster(focusLg, nextZoom);
+});
+
+document.getElementById("btnMapExpand")?.addEventListener("click", () => {
+  toggleMapExpandedMode();
+});
+
+document.addEventListener("keydown", ev => {
+  if (ev.key === "Escape" && mapExplorerExpanded) {
+    const figModal = document.getElementById("figureModal");
+    if (!figModal || figModal.classList.contains("hidden")) {
+      toggleMapExpandedMode(false);
+    }
+  }
+});
+
+/* ==========================================================================
+   Segment Track Attribution Card, Karaoke Lyrics Box & Synchronized Timeline
+   ========================================================================== */
+
+function renderSegmentTrackAttribution(seg) {
+  const cardEl = document.getElementById("segTrackMetaCard");
+  const titleEl = document.getElementById("segSongTitle");
+  const artistEl = document.getElementById("segArtistName");
+  const yearEl = document.getElementById("segYearPill");
+  const simEl = document.getElementById("segLyricSimPill");
+  if (!cardEl || !titleEl || !artistEl || !yearEl || !simEl) return;
+
+  cardEl.style.borderLeftColor = colorForLang(seg.lang);
+  const trackTitle = getSegmentTrackTitle(seg);
+  const artistName = getSegmentArtistName(seg);
+  const yr = getSegmentReleaseYear(seg);
+  const prov = formatSegmentLyricProvenance(seg);
+
+  titleEl.textContent = `\u201c${trackTitle}\u201d`;
+  titleEl.setAttribute("dir", isRtlScript(trackTitle) ? "rtl" : "auto");
+
+  artistEl.textContent = artistName;
+  artistEl.setAttribute("dir", isRtlScript(artistName) ? "rtl" : "auto");
+
+  if (yr !== null) {
+    yearEl.textContent = String(yr);
+    yearEl.classList.remove("hidden");
+  } else {
+    yearEl.textContent = "";
+    yearEl.classList.add("hidden");
+  }
+
+  simEl.textContent = prov.text;
+  simEl.title = prov.title;
+}
+
+function updateLyricsDelexModeState() {
+  const box = document.getElementById("segLyricsBox");
+  const delexBadge = document.getElementById("segLyricsDelexBadge");
+  if (!box || !delexBadge) return;
+  const isDelex = segAudioMode === "delex";
+  box.classList.toggle("is-delex-mode", isDelex);
+  delexBadge.classList.toggle("hidden", !isDelex);
+}
+
+function renderSegmentLyricsBox(seg) {
+  const box = document.getElementById("segLyricsBox");
+  const tokensWrap = document.getElementById("segLyricsTokens");
+  const stanzaBtn = document.getElementById("btnToggleFullStanza");
+  const stanzaWrap = document.getElementById("segFullStanzaWrap");
+  const stanzaBody = document.getElementById("segFullStanzaText");
+  if (!box || !tokensWrap || !stanzaBtn || !stanzaWrap || !stanzaBody) return;
+
+  activeKaraokeSylIdx = -1;
+  updateLyricsDelexModeState();
+
+  const syls = Array.isArray(seg?.syllables) ? seg.syllables : [];
+  const hasSylLyricTokens = syls.some(s => s.lyric_token && String(s.lyric_token).trim());
+  const segLyricsStr = seg?.segment_lyrics ? String(seg.segment_lyrics).trim() : "";
+  const stanzaStr = seg?.stanza_lyrics ? String(seg.stanza_lyrics).trim() : "";
+
+  const dirSample =
+    (hasSylLyricTokens ? syls.map(s => s.lyric_token || "").join(" ") : "") ||
+    segLyricsStr ||
+    stanzaStr;
+  tokensWrap.setAttribute("dir", isRtlScript(dirSample) ? "rtl" : "auto");
+
+  let htmlParts = [];
+  if (hasSylLyricTokens) {
+    htmlParts = syls.map((s, idx) => {
+      const rawTok = String(s.lyric_token || "").trim();
+      const disp = rawTok || (s.phonemes ? `/${String(s.phonemes).trim()}/` : "\u22ef");
+      const cls = [
+        "lyric-tok",
+        !rawTok ? "is-ipa-fallback" : "",
+        s.is_marker ? "is-h1-marker" : ""
+      ]
+        .filter(Boolean)
+        .join(" ");
+      const ipaTip = s.phonemes ? `/${s.phonemes}/` : "aligned syllable";
+      const roleTip = s.is_marker
+        ? `H1 Marker (${s.marker_type && s.marker_type !== "none" ? s.marker_type : "d=0"})`
+        : s.dist_to_marker < 2
+          ? "Neighbor (d=1)"
+          : "H3 Non-Marker (d\u22652)";
+      const tip = `${ipaTip} \u00b7 ${Number(s.start || 0).toFixed(2)}s\u2013${Number(s.end || 0).toFixed(2)}s \u00b7 ${roleTip}`;
+      return `<span role="button" tabindex="0" class="${cls}" data-syl-idx="${idx}" data-start="${Number(s.start || 0)}" title="${escapeHtml(tip)}"><span class="tok-delex-la">/la/</span><span class="tok-ortho">${escapeHtml(disp)}</span></span>`;
+    });
+  } else {
+    if (segLyricsStr) {
+      htmlParts.push(
+        `<div class="seg-lyrics-plain-line" dir="${isRtlScript(segLyricsStr) ? "rtl" : "auto"}">${escapeHtml(segLyricsStr)}</div>`
+      );
+    } else if (stanzaStr && !syls.length) {
+      htmlParts.push(
+        `<div class="seg-lyrics-plain-line" dir="${isRtlScript(stanzaStr) ? "rtl" : "auto"}">${escapeHtml(stanzaStr)}</div>`
+      );
+    }
+    // Interactive aligned phoneme-syllable tokens for live karaoke sync & click-to-seek fallback
+    syls.forEach((s, idx) => {
+      const ph = String(s.phonemes || "la").trim().replace(/^\/|\/$/g, "");
+      const cls = ["lyric-tok", "is-ipa-fallback", s.is_marker ? "is-h1-marker" : ""]
+        .filter(Boolean)
+        .join(" ");
+      const roleTip = s.is_marker
+        ? "H1 Marker (d=0)"
+        : s.dist_to_marker < 2
+          ? "Neighbor (d=1)"
+          : "H3 Non-Marker (d\u22652)";
+      const tip = `${Number(s.start || 0).toFixed(2)}s\u2013${Number(s.end || 0).toFixed(2)}s \u00b7 ${roleTip}`;
+      htmlParts.push(
+        `<span role="button" tabindex="0" class="${cls}" data-syl-idx="${idx}" data-start="${Number(s.start || 0)}" title="${escapeHtml(tip)}"><span class="tok-delex-la">/la/</span><span class="tok-ortho">/${escapeHtml(ph)}/</span></span>`
+      );
+    });
+  }
+
+  tokensWrap.innerHTML = htmlParts.join("");
+
+  // Full 30s Verified Stanza Drawer
+  if (stanzaStr) {
+    stanzaBtn.classList.remove("hidden");
+    stanzaBody.textContent = stanzaStr;
+    stanzaBody.setAttribute("dir", isRtlScript(stanzaStr) ? "rtl" : "auto");
+    stanzaWrap.classList.toggle("hidden", !showFullStanza);
+    stanzaBtn.setAttribute("aria-expanded", showFullStanza ? "true" : "false");
+    stanzaBtn.innerHTML = showFullStanza
+      ? "Hide Full 30s Stanza &#9652;"
+      : "Show Full 30s Stanza &#9662;";
+  } else {
+    stanzaBtn.classList.add("hidden");
+    stanzaWrap.classList.add("hidden");
+    stanzaBody.textContent = "";
+  }
+}
+
+function updateLyricsKaraokeHighlight() {
+  const tokensWrap = document.getElementById("segLyricsTokens");
+  if (!tokensWrap || !selectedSeg) return;
+
+  const syls = selectedSeg.syllables || [];
+  let nextIdx = -1;
+  if (!audioPlayer.paused && syls.length > 0) {
+    const curT = audioPlayer.currentTime || 0;
+    for (let i = 0; i < syls.length; i++) {
+      const s = syls[i];
+      if (curT >= Number(s.start) - 0.015 && curT <= Number(s.end) + 0.025) {
+        nextIdx = i;
+        break;
+      }
+    }
+  }
+
+  if (nextIdx === activeKaraokeSylIdx) return;
+  activeKaraokeSylIdx = nextIdx;
+
+  tokensWrap.querySelectorAll(".lyric-tok").forEach(el => {
+    const idx = Number(el.dataset.sylIdx);
+    const isSing = idx === activeKaraokeSylIdx;
+    el.classList.toggle("is-singing", isSing);
+  });
+}
+
+function seekSegmentToSyllableEl(tokEl) {
+  if (!tokEl || !selectedSeg) return;
+  const startSec = Math.max(0, Number(tokEl.dataset.start) || 0);
+  coordinateExclusivePlayback(audioPlayer);
+  audioPlayer.currentTime = startSec;
+  audioPlayer.play().catch(() => {});
+  updateSegTimeReadout();
+  updateLyricsKaraokeHighlight();
+  drawTimeline();
+}
+
+document.getElementById("segLyricsTokens")?.addEventListener("click", ev => {
+  const tokEl = ev.target.closest(".lyric-tok");
+  if (tokEl) seekSegmentToSyllableEl(tokEl);
+});
+
+document.getElementById("segLyricsTokens")?.addEventListener("keydown", ev => {
+  if (ev.key !== "Enter" && ev.key !== " ") return;
+  const tokEl = ev.target.closest(".lyric-tok");
+  if (tokEl) {
+    ev.preventDefault();
+    seekSegmentToSyllableEl(tokEl);
+  }
+});
+
+document.getElementById("btnToggleFullStanza")?.addEventListener("click", ev => {
+  showFullStanza = !showFullStanza;
+  const stanzaWrap = document.getElementById("segFullStanzaWrap");
+  if (stanzaWrap) stanzaWrap.classList.toggle("hidden", !showFullStanza);
+  ev.currentTarget.setAttribute("aria-expanded", showFullStanza ? "true" : "false");
+  ev.currentTarget.innerHTML = showFullStanza
+    ? "Hide Full 30s Stanza &#9652;"
+    : "Show Full 30s Stanza &#9662;";
+});
+
 function selectSegment(seg, autoPlay = false, preservePlayhead = false) {
   if (!seg) return;
+  const isSameSeg = Boolean(selectedSeg && selectedSeg.segment_id === seg.segment_id);
   selectedSeg = seg;
+
   const fullName = LANG_NAMES[seg.lang] || seg.lang.toUpperCase();
   document.getElementById("segTitle").textContent = `${fullName} [${seg.lang.toUpperCase()}] · ${seg.lang_family}`;
   document.getElementById("segIdBadge").textContent = seg.segment_id;
+
+  renderSegmentTrackAttribution(seg);
 
   const roleText =
     seg.prototype_role === "archetype"
@@ -3985,12 +4986,18 @@ function selectSegment(seg, autoPlay = false, preservePlayhead = false) {
         ? "Boundary Outlier"
         : "SLERP Waypoint";
   document.getElementById("segRolePill").textContent = roleText;
-  document.getElementById("segGenrePill").textContent = String(seg.genre_tier || "").replace("_", " ");
+  document.getElementById("segGenrePill").textContent = String(seg.genre_tier || "").replace(/_/g, " ");
   document.getElementById("segF0Pill").textContent = `Vocalise F0 r = ${Number(seg.f0_pitch_corr || 0).toFixed(3)}`;
 
   const syls = seg.syllables || [];
   const nMarkers = syls.filter(s => s.is_marker).length;
   document.getElementById("segSylPill").textContent = `${syls.length} Syllables (${nMarkers} H1)`;
+
+  if (!isSameSeg || !preservePlayhead) {
+    renderSegmentLyricsBox(seg);
+  } else {
+    updateLyricsDelexModeState();
+  }
 
   const rawPath = resolveSegmentAudioPath(seg, segAudioMode);
   updateSegAudioStageCaption(seg, segAudioMode);
@@ -4000,6 +5007,8 @@ function selectSegment(seg, autoPlay = false, preservePlayhead = false) {
     autoPlay
   });
 
+  updateMapZoomUI();
+  updateLyricsKaraokeHighlight();
   drawMap();
   drawTimeline();
 }
@@ -4078,7 +5087,7 @@ function drawTimeline() {
   }
   tlCtx.stroke();
 
-  // 2. Aligned IPA Syllables & Marker Regimes
+  // 2. Dual-Row Orthographic Lyric + IPA Syllables & Marker Regimes
   const curT = audioPlayer.currentTime || 0;
   (selectedSeg.syllables || []).forEach(s => {
     const x0 = xOfT(s.start);
@@ -4103,18 +5112,50 @@ function drawTimeline() {
       tlCtx.stroke();
     }
 
-    if (bw >= 18) {
+    const cx = x0 + 0.6 + bw * 0.5;
+    const lyricTok = s.lyric_token ? String(s.lyric_token).trim() : "";
+    const rawIpa = String(s.phonemes || "").trim().replace(/^\/|\/$/g, "");
+    const regimeLong = s.is_marker ? "H1 (d=0)" : s.dist_to_marker < 2 ? "d=1" : "H3 (d\u22652)";
+    const regimeShort = s.is_marker ? "H1" : s.dist_to_marker < 2 ? "d=1" : "H3";
+    const regimeStr = bw >= 38 ? regimeLong : regimeShort;
+
+    tlCtx.textAlign = "center";
+    if (segAudioMode === "delex") {
+      if (bw >= 18) {
+        tlCtx.fillStyle = "#ffffff";
+        tlCtx.font = "700 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
+        tlCtx.fillText("/la/", cx, sylTop + (bw >= 24 ? 23 : 32));
+        if (bw >= 24) {
+          tlCtx.font = "600 8.5px ui-monospace, monospace";
+          tlCtx.fillStyle = "rgba(255,255,255,0.88)";
+          const botDelex = fitCanvasText(tlCtx, regimeStr, bw - 3);
+          if (botDelex) tlCtx.fillText(botDelex, cx, sylTop + 42);
+        }
+      }
+    } else if (lyricTok && bw >= 24) {
+      // Dual-Row: Orthographic lyric_token on top + IPA /phonemes/ underneath
       tlCtx.fillStyle = "#ffffff";
       tlCtx.font = "700 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
-      tlCtx.textAlign = "center";
-      const rawPh = segAudioMode === "delex" ? "/la/" : String(s.phonemes || "");
-      const label = rawPh.length > 7 ? rawPh.slice(0, 6) + "…" : rawPh;
-      tlCtx.fillText(label, x0 + 0.6 + bw * 0.5, sylTop + 26);
-      if (bw >= 30) {
+      const topOrtho = fitCanvasText(tlCtx, lyricTok, bw - 4);
+      if (topOrtho) tlCtx.fillText(topOrtho, cx, sylTop + 23);
+
+      tlCtx.font = "600 8.5px ui-monospace, monospace";
+      tlCtx.fillStyle = "rgba(255,255,255,0.90)";
+      const ipaCand = rawIpa ? `/${rawIpa}/` : regimeStr;
+      const botIpa = fitCanvasText(tlCtx, ipaCand, bw - 3);
+      if (botIpa) tlCtx.fillText(botIpa, cx, sylTop + 42);
+    } else if (bw >= 18) {
+      tlCtx.fillStyle = "#ffffff";
+      tlCtx.font = "700 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
+      const singleSrc = lyricTok || rawIpa;
+      const topTxt = fitCanvasText(tlCtx, singleSrc, bw - 3);
+      if (topTxt) tlCtx.fillText(topTxt, cx, sylTop + (bw >= 30 && !lyricTok ? 25 : 32));
+
+      if (bw >= 30 && !lyricTok) {
         tlCtx.font = "600 8.5px ui-monospace, monospace";
         tlCtx.fillStyle = "rgba(255,255,255,0.88)";
-        const subTag = s.is_marker ? "H1 (d=0)" : s.dist_to_marker < 2 ? "d=1" : "H3 (d≥2)";
-        tlCtx.fillText(subTag, x0 + 0.6 + bw * 0.5, sylTop + 43);
+        const botReg = fitCanvasText(tlCtx, regimeStr, bw - 3);
+        if (botReg) tlCtx.fillText(botReg, cx, sylTop + 43);
       }
     }
   });
@@ -4148,11 +5189,13 @@ tlCanvas.addEventListener("click", ev => {
   const dur = selectedSeg.duration_sec || 1.0;
   audioPlayer.currentTime = Math.max(0, Math.min(dur - 0.02, relX * dur));
   updateSegTimeReadout();
+  updateLyricsKaraokeHighlight();
   drawTimeline();
 });
 
 audioPlayer.addEventListener("timeupdate", () => {
   updateSegTimeReadout();
+  updateLyricsKaraokeHighlight();
   drawTimeline();
 });
 
@@ -4161,6 +5204,13 @@ function setProjection(proj) {
   currentProj = proj;
   document.getElementById("btnProjUmap").classList.toggle("active", proj === "umap");
   document.getElementById("btnProjPca").classList.toggle("active", proj === "pca");
+  cancelMapCameraAnimation();
+  mapZoom = 1.0;
+  mapPanX = 0.0;
+  mapPanY = 0.0;
+  hoveredMapItem = null;
+  mapTooltip?.classList.add("hidden");
+  updateMapZoomUI();
   drawMap();
 }
 
@@ -4212,6 +5262,7 @@ function setSegmentAudioMode(mode) {
     const btn = document.getElementById(id);
     if (btn) btn.classList.toggle("active", m === mode);
   });
+  updateLyricsDelexModeState();
   if (selectedSeg) {
     selectSegment(selectedSeg, wasPlaying, true);
   } else {
@@ -4249,6 +5300,7 @@ function buildLanguagePills() {
   allBtn.addEventListener("click", () => {
     activeLangFilter = "";
     updateFilterChipUI();
+    updateMapZoomUI();
     drawMap();
   });
   wrap.appendChild(allBtn);
@@ -4262,6 +5314,7 @@ function buildLanguagePills() {
     btn.style.borderLeft = `4px solid ${colorForLang(lg)}`;
     btn.textContent = `${lg.toUpperCase()} · ${LANG_NAMES[lg] || lg}`;
     btn.addEventListener("click", () => {
+      const switchedCluster = activeLangFilter !== lg && (!selectedSeg || selectedSeg.lang !== lg);
       activeLangFilter = lg;
       updateFilterChipUI();
       const protos = (demoBundle.prototypes || []).filter(p => p.lang === lg);
@@ -4273,7 +5326,11 @@ function buildLanguagePills() {
         const nextProto = protos[(curIdx + 1) % protos.length];
         selectSegment(nextProto, true, false);
       } else {
+        updateMapZoomUI();
         drawMap();
+      }
+      if (mapZoom > 1.35 && switchedCluster) {
+        focusMapOnLanguageCluster(lg, mapZoom);
       }
     });
     wrap.appendChild(btn);
@@ -4615,6 +5672,7 @@ function animationTick() {
   }
   if (!audioPlayer.paused) {
     updateSegTimeReadout();
+    updateLyricsKaraokeHighlight();
     drawTimeline();
   }
   requestAnimationFrame(animationTick);
@@ -4703,6 +5761,7 @@ async function boot() {
   }
 
   // Size HiDPI canvases & observe container resize
+  updateMapZoomUI();
   refreshAllCanvases();
   let resizeTimer = null;
   window.addEventListener("resize", () => {
