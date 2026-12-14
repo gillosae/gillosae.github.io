@@ -19,6 +19,7 @@
     { "airline": "CX", "date": "2019-01-21", "from": "HKG", "to": "ICN" },
     { "airline": "RS", "date": "2019-07-13", "from": "ICN", "to": "BKI", "aircraft": "A321" },
     { "airline": "RS", "date": "2019-07-18", "from": "BKI", "to": "ICN", "aircraft": "A321" },
+    { "airline": "TW", "date": "2023-04-29", "time": "16:20", "from": "CJU", "to": "GMP", "flightNumber": "TW726", "price": 101100, "currency": "KRW", "notes": "2인 예약, 합계 ₩202,200" },
     { "airline": "KE", "date": "2023-07-07", "time": "11:25", "from": "ICN", "to": "FRA", "flightNumber": "KE945", "seat": "52J", "terminal": "2", "gate": "255", "boarding": "Zone 2" },
     { "airline": "KE", "date": "2023-07-27", "time": "18:50", "from": "PRG", "to": "ICN", "flightNumber": "KE970", "seat": "52J", "gate": "B8", "boarding": "Zone 2" },
     { "airline": "LJ", "date": "2023-12-28", "time": "17:20", "from": "ICN", "to": "FUK", "flightNumber": "LJ265", "fareClass": "Y", "seat": "32F", "gate": "260", "boarding": "Zone A" },
