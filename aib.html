@@ -31,51 +31,50 @@ toc:
 
 <figure class="wide" id="fig-teaser" aria-labelledby="cap-teaser">
   <div class="scroll-x">
-  <svg class="dgm teaser" viewBox="0 0 760 334" role="img" aria-labelledby="teaser-t teaser-d">
-    <title id="teaser-t">The same sound and question go to a person and to an audio language model</title>
-    <desc id="teaser-d">Three example questions from AIB: a missing-fundamental trial asks whether two sounds had the same musical note; a Zwicker-tone trial asks whether an aftertone was heard when the noise stopped; a Tartini-tone trial asks whether a low D4 was heard in addition to A5 and D6. A sound is played to a person, who answers yes, and to a large audio language model, whose answer is the open question.</desc>
+  <svg class="dgm teaser" viewBox="0 0 1180 596" role="img" aria-labelledby="teaser-t teaser-d">
+    <title id="teaser-t">Three example questions, a sound played to a person who answers yes and to an audio language model whose answer is unknown</title>
+    <desc id="teaser-d">Three questions in grey boxes: "Were the perceived notes of the two audios the same?", "Did you hear an aftertone when the noise stopped?" and "Did you hear a low D3 tone in addition to G5 and A#5?". Below them a music note has an arrow to a person, whose speech bubble says YES, and an arrow to a chip labelled LALM, whose speech bubble says a question mark.</desc>
     <defs>
-      <marker id="t1-ah" viewBox="0 0 10 8" refX="9.6" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path class="head" d="M0 0 10 4 0 8 2.6 4z"/></marker>
+      <marker id="t1-ah" viewBox="0 0 12 10" refX="11" refY="5" markerWidth="14" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path class="head" d="M0 0 12 5 0 10z"/></marker>
     </defs>
-    <g>
-      <rect class="box" x="20" y="10" width="720" height="54" rx="10"/>
-      <text x="40" y="31" font-size="10.5" font-weight="600" letter-spacing="1.1" class="t-3">MISSING FUNDAMENTAL</text>
-      <text x="40" y="51" font-size="15.5" class="q">“Did the two sounds have the same musical note?”</text>
-      <rect class="box" x="20" y="74" width="720" height="54" rx="10"/>
-      <text x="40" y="95" font-size="10.5" font-weight="600" letter-spacing="1.1" class="t-3">ZWICKER TONE</text>
-      <text x="40" y="115" font-size="15.5" class="q">“Did you hear an aftertone when the noise stopped?”</text>
-      <rect class="box" x="20" y="138" width="720" height="54" rx="10"/>
-      <text x="40" y="159" font-size="10.5" font-weight="600" letter-spacing="1.1" class="t-3">TARTINI TONE</text>
-      <text x="40" y="179" font-size="15.5" class="q">“Did you hear a low D4 tone in addition to A5 and D6?”</text>
-    </g>
-    <g class="person" aria-hidden="true">
-      <circle cx="238" cy="244" r="17"/>
-      <path d="M204 318c0-24 15-40 34-40s34 16 34 40z"/>
-    </g>
-    <g class="note" aria-hidden="true">
-      <ellipse cx="371" cy="303" rx="12" ry="8.5" transform="rotate(-22 371 303)"/>
-      <path class="stem" d="M381 300V236c6 4 14 7 19 14 4 6 4 13 1 18"/>
-    </g>
-    <g class="chip" aria-hidden="true">
-      <rect x="500" y="244" width="80" height="62" rx="8"/>
-      <path d="M514 236v8M530 236v8M546 236v8M562 236v8M514 306v8M530 306v8M546 306v8M562 306v8M492 258h8M492 275h8M492 292h8M580 258h8M580 275h8M580 292h8"/>
-      <text x="540" y="280" text-anchor="middle" font-size="13" font-weight="700" letter-spacing="0.8">LALM</text>
-    </g>
-    <g class="arrow" marker-end="url(#t1-ah)">
-      <path d="M352 276H282"/>
-      <path d="M406 276H484"/>
+    <g class="qs">
+      <rect x="10" y="10" width="1156" height="96" rx="16"/>
+      <text x="38" y="70" textLength="1064" lengthAdjust="spacingAndGlyphs"><tspan class="qn">Q.</tspan> Were the perceived notes of the two audios the same?</text>
+      <rect x="10" y="138" width="1156" height="96" rx="16"/>
+      <text x="38" y="198" textLength="1004" lengthAdjust="spacingAndGlyphs"><tspan class="qn">Q.</tspan> Did you hear an aftertone when the noise stopped?</text>
+      <rect x="10" y="267" width="1156" height="96" rx="16"/>
+      <text x="38" y="327" textLength="1082" lengthAdjust="spacingAndGlyphs"><tspan class="qn">Q.</tspan> Did you hear a low D3 tone in addition to G5 and A#5?</text>
     </g>
     <g class="bubble">
-      <path d="M70 216h96a10 10 0 0 1 10 10v26a10 10 0 0 1-10 10h-8l14 18-30-18H70a10 10 0 0 1-10-10v-26a10 10 0 0 1 10-10z"/>
-      <text x="118" y="245" text-anchor="middle" font-size="18" font-weight="650">Yes</text>
-      <path d="M614 216h76a10 10 0 0 1 10 10v26a10 10 0 0 1-10 10h-48l-30 18 14-18h-12a10 10 0 0 1-10-10v-26a10 10 0 0 1 10-10z"/>
-      <text x="652" y="245" text-anchor="middle" font-size="18" font-weight="650">?</text>
+      <path d="M28 395H186a18 18 0 0 1 18 18V458L297 500L196 492H28a18 18 0 0 1-18-18V413a18 18 0 0 1 18-18z"/>
+      <text x="105" y="455" text-anchor="middle" class="say">YES</text>
+      <path d="M990 395H1148a18 18 0 0 1 18 18V474a18 18 0 0 1-18 18H985L912 508L972 470V413a18 18 0 0 1 18-18z"/>
+      <text x="1068" y="455" text-anchor="middle" class="say">?</text>
     </g>
-    <text x="238" y="332" text-anchor="middle" font-size="12" class="t-2">listener</text>
-    <text x="540" y="332" text-anchor="middle" font-size="12" class="t-2">audio language model</text>
+    <g class="fill" aria-hidden="true">
+      <circle cx="385" cy="470" r="43"/>
+      <path d="M300 588c0-38 22-56 52-58h66c22 6 34 26 34 58z"/>
+      <ellipse cx="566" cy="533" rx="27" ry="21" transform="rotate(-24 566 533)"/>
+      <path class="stroke" d="M587 525V438c8 10 38 22 44 44 3 12-2 24-9 30"/>
+    </g>
+    <g class="arrow" marker-end="url(#t1-ah)" aria-hidden="true">
+      <path d="M526 497H466"/>
+      <path d="M652 497H708"/>
+    </g>
+    <g class="chip" aria-hidden="true">
+      <g class="trace">
+        <path d="M768 456V440M790 456V424M812 456V424M834 456V440M768 548V566M790 548V582M812 548V582M834 548V566M752 478H736M752 499H722M752 522H736M850 478H866M850 499H888M850 522H866"/>
+        <circle cx="768" cy="436" r="6"/><circle cx="790" cy="420" r="6"/><circle cx="812" cy="420" r="6"/><circle cx="834" cy="436" r="6"/>
+        <circle cx="768" cy="570" r="6"/><circle cx="790" cy="585" r="6"/><circle cx="812" cy="585" r="6"/><circle cx="834" cy="570" r="6"/>
+        <circle cx="732" cy="478" r="6"/><circle cx="718" cy="499" r="6"/><circle cx="732" cy="522" r="6"/>
+        <circle cx="870" cy="478" r="6"/><circle cx="892" cy="499" r="6"/><circle cx="870" cy="522" r="6"/>
+      </g>
+      <rect class="body" x="752" y="456" width="98" height="92" rx="8"/>
+      <text x="801" y="508" text-anchor="middle" class="lalm">LALM</text>
+    </g>
   </svg>
   </div>
-  <figcaption id="cap-teaser"><b>Figure 1. Same sound, two listeners.</b> AIB plays the same stimulus to people and to large audio language models (LALMs) and asks the same question. In these three trials, from the missing-fundamental, Zwicker-tone and Tartini-tone sets, the sound does not physically contain what the question asks about, yet people answer yes. Does the model?</figcaption>
+  <figcaption id="cap-teaser"><b>Figure 1.</b> Representative samples from the AIB benchmark, featuring both illusion-inducing (e.g., Missing fundamental, Zwicker tone, and Tartini tone) and control stimuli. The benchmark queries human participants and AI models on their perceptual experiences to evaluate how closely AI responses align with human-like auditory perception (paper, Figure 1).</figcaption>
 </figure>
 
 <ul class="stats" aria-label="AIB in numbers">
@@ -99,10 +98,10 @@ toc:
 
 <h2 id="illusions"><span class="no" aria-hidden="true">02</span>Ten illusions</h2>
 
-<p>AIB covers ten well-studied illusions in three domains. We left out illusions that depend on binaural physiology, such as the octave illusion <a class="cite" href="#ref-octave">(Deutsch, 1981)</a>, or on spatial hearing, because current models have no way to represent them. Every trial asks one forced-choice question, and on illusion trials the physical answer and the human answer disagree (<a href="#fig-illusions">Figure 2</a>).</p>
+<p>AIB covers ten well-studied illusions in three domains. We left out illusions that depend on binaural physiology, such as the octave illusion <a class="cite" href="#ref-octave">(Deutsch, 1981)</a>, or on spatial hearing, because current models have no way to represent them. Every trial asks one forced-choice question, and on illusion trials the physical answer and the human answer disagree (<a href="#fig-illusions">the cards below</a>).</p>
 
 <figure class="wide" id="fig-illusions" aria-labelledby="cap-illusions">
-  <ul class="mech-legend" aria-label="Mechanism colours">
+  <ul class="mech-legend" aria-label="Mechanism">
     <li class="m-p">Physics-based</li><li class="m-pk">Physics + knowledge</li>
   </ul>
   <div class="ill-grid">
@@ -186,11 +185,11 @@ toc:
       </article>
     </section>
   </div>
-  <figcaption id="cap-illusions"><b>Figure 2. The ten illusions.</b> Each card gives the question as asked in the benchmark, what the sound physically contains and what listeners report on illusion trials, and the number of illusion and control stimuli. Colour marks the dominant mechanism.</figcaption>
+  <figcaption id="cap-illusions"><b>The ten illusions.</b> Each card gives the question as asked in the benchmark, what the sound physically contains and what listeners report on illusion trials, and the number of illusion and control stimuli.</figcaption>
 </figure>
 
 <h3>Physics or knowledge?</h3>
-<p>Auditory illusions have no settled taxonomy, so we borrowed Richard Gregory's causal account from vision <a class="cite" href="#ref-gregory">(Gregory, 1997)</a>, which sorts illusions by where they come from. In <em>physics-based</em> illusions the percept arises from the acoustics or from basic auditory physiology: frequency interactions, masking, temporal adaptation. In <em>physics + knowledge</em> illusions, prior knowledge also shapes the percept, imposing linguistic, musical or contextual structure on incomplete input (<a href="#fig-mech">Figure 3</a>). Each illusion is assigned by its dominant cause; the split is a working classification, not a strict dichotomy.</p>
+<p>Auditory illusions have no settled taxonomy, so we borrowed Richard Gregory's causal account from vision <a class="cite" href="#ref-gregory">(Gregory, 1997)</a>, which sorts illusions by where they come from. In <em>physics-based</em> illusions the percept arises from the acoustics or from basic auditory physiology: frequency interactions, masking, temporal adaptation. In <em>physics + knowledge</em> illusions, prior knowledge also shapes the percept, imposing linguistic, musical or contextual structure on incomplete input (<a href="#fig-mech">the diagram below</a>). Each illusion is assigned by its dominant cause; the split is a working classification, not a strict dichotomy.</p>
 
 <figure class="wide" id="fig-mech" aria-labelledby="cap-mech">
   <div class="mech">
@@ -214,35 +213,35 @@ toc:
       <p class="mech-ex">7 illusions: Risset rhythm, Shepard tone, temporal gap, tempo change, continuity, speech-to-song, phonemic restoration</p>
     </div>
   </div>
-  <figcaption id="cap-mech"><b>Figure 3. Two kinds of illusion</b>, after Gregory's distinction between bottom-up and top-down causes.</figcaption>
+  <figcaption id="cap-mech"><b>Two kinds of illusion</b>, after Gregory's distinction between bottom-up and top-down causes.</figcaption>
 </figure>
 
 <h3>Matched controls</h3>
 <p>Every illusion comes with control trials in which the physical answer and the perceived answer agree: a scale that really rises, a gap long enough to hear, a sentence with nothing removed. Controls test whether a model can do the task at all, which turns out to matter as much as its illusion answers. A mini set of 1,566 stimuli keeps the same proportions for quick runs (<a href="#tab-data">Table 1</a>).</p>
 
-<figure class="wide" id="tab-data" aria-labelledby="cap-data">
+<figure class="wide" id="tab-data">
   <div class="table-wrap">
     <table class="data-t">
+      <caption id="cap-data"><span><b>Table 1.</b> Statistical summary of the AIB dataset. For each illusion we list its domain, its dominant mechanism (P: Physics; P+K: Physics+Knowledge), and the number of illusion and control stimuli in the full benchmark and in the mini subset (paper, Table 1).</span></caption>
       <thead>
-        <tr><th scope="col" rowspan="2" class="bottom">Domain</th><th scope="col" rowspan="2" class="bottom">Illusion</th><th scope="col" rowspan="2" class="bottom">Mechanism</th><th scope="colgroup" colspan="3" class="ctr grp">Full set</th><th scope="colgroup" colspan="3" class="ctr grp">Mini set</th></tr>
-        <tr><th scope="col" class="num">Illusion</th><th scope="col" class="num">Control</th><th scope="col" class="num">Total</th><th scope="col" class="num">Illusion</th><th scope="col" class="num">Control</th><th scope="col" class="num">Total</th></tr>
+        <tr><th scope="col" rowspan="2" class="bottom">Domain</th><th scope="col" rowspan="2" class="bottom">Illusion</th><th scope="colgroup" colspan="2" class="ctr grp">Mechanism</th><th scope="colgroup" colspan="3" class="ctr grp">Full set</th><th scope="colgroup" colspan="3" class="ctr grp">Mini set</th></tr>
+        <tr><th scope="col" class="ctr">P</th><th scope="col" class="ctr">P+K</th><th scope="col" class="num">Illusion</th><th scope="col" class="num">Control</th><th scope="col" class="num">Total</th><th scope="col" class="num">Illusion</th><th scope="col" class="num">Control</th><th scope="col" class="num">Total</th></tr>
       </thead>
       <tbody>
-        <tr><th scope="rowgroup" rowspan="4">Music</th><th scope="row">Missing fundamental</th><td><span class="mech-dot m-p"></span>P</td><td class="num">1,080</td><td class="num">178</td><td class="num">1,258</td><td class="num">108</td><td class="num">88</td><td class="num">196</td></tr>
-        <tr><th scope="row">Risset rhythm</th><td><span class="mech-dot m-pk"></span>P+K</td><td class="num">960</td><td class="num">144</td><td class="num">1,104</td><td class="num">96</td><td class="num">23</td><td class="num">119</td></tr>
-        <tr><th scope="row">Shepard tone</th><td><span class="mech-dot m-pk"></span>P+K</td><td class="num">1,296</td><td class="num">518</td><td class="num">1,814</td><td class="num">127</td><td class="num">56</td><td class="num">183</td></tr>
-        <tr><th scope="row">Tartini tone</th><td><span class="mech-dot m-p"></span>P</td><td class="num">720</td><td class="num">179</td><td class="num">899</td><td class="num">72</td><td class="num">10</td><td class="num">82</td></tr>
-        <tr class="sep"><th scope="rowgroup" rowspan="4">Sound</th><th scope="row">Temporal gap</th><td><span class="mech-dot m-pk"></span>P+K</td><td class="num">1,350</td><td class="num">540</td><td class="num">1,890</td><td class="num">135</td><td class="num">48</td><td class="num">183</td></tr>
-        <tr><th scope="row">Zwicker tone</th><td><span class="mech-dot m-p"></span>P</td><td class="num">432</td><td class="num">61</td><td class="num">493</td><td class="num">43</td><td class="num">43</td><td class="num">86</td></tr>
-        <tr><th scope="row">Tempo change</th><td><span class="mech-dot m-pk"></span>P+K</td><td class="num">896</td><td class="num">537</td><td class="num">1,433</td><td class="num">89</td><td class="num">66</td><td class="num">155</td></tr>
-        <tr><th scope="row">Continuity</th><td><span class="mech-dot m-pk"></span>P+K</td><td class="num">432</td><td class="num">172</td><td class="num">604</td><td class="num">36</td><td class="num">16</td><td class="num">52</td></tr>
-        <tr class="sep"><th scope="rowgroup" rowspan="2">Speech</th><th scope="row">Speech-to-song</th><td><span class="mech-dot m-pk"></span>P+K</td><td class="num">2,304</td><td class="num">1,766</td><td class="num">4,070</td><td class="num">234</td><td class="num">150</td><td class="num">384</td></tr>
-        <tr><th scope="row">Phonemic restoration</th><td><span class="mech-dot m-pk"></span>P+K</td><td class="num">915</td><td class="num">349</td><td class="num">1,264</td><td class="num">92</td><td class="num">34</td><td class="num">126</td></tr>
-        <tr class="is-ours sep"><th scope="row" colspan="2">Total: 10 illusions</th><td>3 P · 7 P+K</td><td class="num">10,385</td><td class="num">4,444</td><td class="num">14,829</td><td class="num">1,032</td><td class="num">534</td><td class="num">1,566</td></tr>
+        <tr><th scope="rowgroup" rowspan="4">Music</th><th scope="row">Missing fundamental</th><td class="ctr">✔</td><td class="ctr"><span class="sr-only">no</span></td><td class="num">1,080</td><td class="num">178</td><td class="num">1,258</td><td class="num">108</td><td class="num">88</td><td class="num">196</td></tr>
+        <tr><th scope="row">Risset rhythm</th><td class="ctr"><span class="sr-only">no</span></td><td class="ctr">✔</td><td class="num">960</td><td class="num">144</td><td class="num">1,104</td><td class="num">96</td><td class="num">23</td><td class="num">119</td></tr>
+        <tr><th scope="row">Shepard tone</th><td class="ctr"><span class="sr-only">no</span></td><td class="ctr">✔</td><td class="num">1,296</td><td class="num">518</td><td class="num">1,814</td><td class="num">127</td><td class="num">56</td><td class="num">183</td></tr>
+        <tr><th scope="row">Tartini tone</th><td class="ctr">✔</td><td class="ctr"><span class="sr-only">no</span></td><td class="num">720</td><td class="num">179</td><td class="num">899</td><td class="num">72</td><td class="num">10</td><td class="num">82</td></tr>
+        <tr class="sep"><th scope="rowgroup" rowspan="4">Sound</th><th scope="row">Temporal gap</th><td class="ctr"><span class="sr-only">no</span></td><td class="ctr">✔</td><td class="num">1,350</td><td class="num">540</td><td class="num">1,890</td><td class="num">135</td><td class="num">48</td><td class="num">183</td></tr>
+        <tr><th scope="row">Zwicker tone</th><td class="ctr">✔</td><td class="ctr"><span class="sr-only">no</span></td><td class="num">432</td><td class="num">61</td><td class="num">493</td><td class="num">43</td><td class="num">43</td><td class="num">86</td></tr>
+        <tr><th scope="row">Tempo change illusion</th><td class="ctr"><span class="sr-only">no</span></td><td class="ctr">✔</td><td class="num">896</td><td class="num">537</td><td class="num">1,433</td><td class="num">89</td><td class="num">66</td><td class="num">155</td></tr>
+        <tr><th scope="row">Continuity illusion</th><td class="ctr"><span class="sr-only">no</span></td><td class="ctr">✔</td><td class="num">432</td><td class="num">172</td><td class="num">604</td><td class="num">36</td><td class="num">16</td><td class="num">52</td></tr>
+        <tr class="sep"><th scope="rowgroup" rowspan="2">Speech</th><th scope="row">Speech-to-song</th><td class="ctr"><span class="sr-only">no</span></td><td class="ctr">✔</td><td class="num">2,304</td><td class="num">1,766</td><td class="num">4,070</td><td class="num">234</td><td class="num">150</td><td class="num">384</td></tr>
+        <tr><th scope="row">Phonemic restoration</th><td class="ctr"><span class="sr-only">no</span></td><td class="ctr">✔</td><td class="num">915</td><td class="num">349</td><td class="num">1,264</td><td class="num">92</td><td class="num">34</td><td class="num">126</td></tr>
+        <tr class="sep tot"><th scope="row">Total</th><th scope="row">10 illusions</th><td class="ctr">3</td><td class="ctr">7</td><td class="num">10,385</td><td class="num">4,444</td><td class="num">14,829</td><td class="num">1,032</td><td class="num">534</td><td class="num">1,566</td></tr>
       </tbody>
     </table>
   </div>
-  <figcaption id="cap-data"><b>Table 1. The AIB dataset</b> (paper, Table 1). P: physics-based; P+K: physics + knowledge.</figcaption>
 </figure>
 
 <h2 id="scoring"><span class="no" aria-hidden="true">03</span>Scoring human-likeness</h2>
@@ -265,87 +264,52 @@ toc:
     <li data-tip="Human: ISI 1.000"><span class="dl">Human<small>by construction</small></span><span class="dt" aria-hidden="true"><i class="dot is-human" style="left:100.00%"></i></span><span class="dv">1.000</span></li>
     <li data-tip="Always the illusion answer: ISI 0.799"><span class="dl">Always the illusion answer<small>baseline</small></span><span class="dt" aria-hidden="true"><i class="dot" style="left:89.95%"></i></span><span class="dv">0.799</span></li>
     <li data-tip="Audio Flamingo 3: ISI 0.455"><span class="dl">Audio Flamingo 3<small>best model</small></span><span class="dt" aria-hidden="true"><i class="dot" style="left:72.75%"></i></span><span class="dv">0.455</span></li>
-    <li data-tip="Random guess: ISI 0.000"><span class="dl">Random guess<small>baseline</small></span><span class="dt" aria-hidden="true"><i class="dot" style="left:50.00%"></i></span><span class="dv">0.000</span></li>
+    <li data-tip="Random Guess: ISI 0.000"><span class="dl">Random Guess<small>baseline</small></span><span class="dt" aria-hidden="true"><i class="dot" style="left:50.00%"></i></span><span class="dv">0.000</span></li>
   </ul>
   <div class="dumb-axis" aria-hidden="true"><span class="dl"></span><span class="dt"><i style="left:0.00%">−1</i><i style="left:25.00%">−0.5</i><i style="left:50.00%">0</i><i style="left:75.00%">+0.5</i><i style="left:100.00%">+1</i></span><span class="dv"></span></div>
 </div>
-  <figcaption id="cap-isi"><b>Figure 4. Reading ISI.</b> A model that always gives the illusion answer scores 0.799, far above any real model, while failing the physics controls almost entirely. ISI only means something next to control accuracy.</figcaption>
+  <figcaption id="cap-isi"><b>Reading ISI.</b> A model that always gives the illusion answer scores 0.799, far above any real model, while failing the physics controls almost entirely. ISI only means something next to control accuracy.</figcaption>
 </figure>
 
 <p>ISI describes a model; it is not a score to maximise. Whether you want a model that shares human misperceptions depends on what it is for, which we come back to <a href="#meaning">below</a>.</p>
 
 <h2 id="results"><span class="no" aria-hidden="true">04</span>What the models hear</h2>
 
-<p>No model comes close to the human profile. The best average ISI, 0.455 for Audio Flamingo 3, is less than half the human reference, and control accuracy is modest everywhere, with several models below chance. The answer also depends on the kind of illusion (<a href="#fig-dumbbell">Figure 5</a>).</p>
+<p>No model comes close to the human profile. The best average ISI, 0.455 for Audio Flamingo 3, is less than half the human reference, and control accuracy is modest everywhere, with several models below chance. The answer also depends on the kind of illusion (<a href="#tab-results">Table 2</a>).</p>
 
-<figure class="wide" id="fig-dumbbell" aria-labelledby="cap-dumbbell">
-  <div class="dumb">
-  <ul class="dumb-legend" aria-hidden="true"><li class="m-p">Physics</li><li class="m-pk">Physics + knowledge</li></ul>
-  <ul class="dumb-rows">
-    <li data-tip="Audio Flamingo 3: physics ISI 0.271 · physics+knowledge ISI 0.505 · average 0.455">
-      <span class="dl">Audio Flamingo 3<small>8B</small></span>
-      <span class="dt" aria-hidden="true"><i class="seg" style="left:63.55%;width:11.70%"></i><i class="dot m-p" style="left:63.55%"></i><i class="dot m-pk" style="left:75.25%"></i></span>
-      <span class="dv">0.455</span>
-      <span class="sr-only">: physics 0.271, physics plus knowledge 0.505, average 0.455</span>
-    </li>
-    <li data-tip="MuLLaMa: physics ISI 0.319 · physics+knowledge ISI 0.207 · average 0.231">
-      <span class="dl">MuLLaMa<small>7B</small></span>
-      <span class="dt" aria-hidden="true"><i class="seg" style="left:60.35%;width:5.60%"></i><i class="dot m-p" style="left:65.95%"></i><i class="dot m-pk" style="left:60.35%"></i></span>
-      <span class="dv">0.231</span>
-      <span class="sr-only">: physics 0.319, physics plus knowledge 0.207, average 0.231</span>
-    </li>
-    <li class="flip" data-tip="Gemini 3.1 Pro: physics ISI −0.478 · physics+knowledge ISI 0.385 · average 0.200">
-      <span class="dl">Gemini 3.1 Pro<small>–</small></span>
-      <span class="dt" aria-hidden="true"><i class="seg" style="left:26.10%;width:43.15%"></i><i class="dot m-p" style="left:26.10%"></i><i class="dot m-pk" style="left:69.25%"></i></span>
-      <span class="dv">0.200</span>
-      <span class="sr-only">: physics −0.478, physics plus knowledge 0.385, average 0.200, sign flips between the two</span>
-    </li>
-    <li data-tip="Pengi: physics ISI −0.014 · physics+knowledge ISI 0.101 · average 0.076">
-      <span class="dl">Pengi<sup aria-label="flagged: replies mostly unparseable">†</sup><small>323M</small></span>
-      <span class="dt" aria-hidden="true"><i class="seg" style="left:49.30%;width:5.75%"></i><i class="dot m-p" style="left:49.30%"></i><i class="dot m-pk" style="left:55.05%"></i></span>
-      <span class="dv">0.076</span>
-      <span class="sr-only">: physics −0.014, physics plus knowledge 0.101, average 0.076</span>
-    </li>
-    <li class="flip" data-tip="Kimi-Audio-Instruct: physics ISI −0.752 · physics+knowledge ISI 0.262 · average 0.044">
-      <span class="dl">Kimi-Audio-Instruct<small>7B</small></span>
-      <span class="dt" aria-hidden="true"><i class="seg" style="left:12.40%;width:50.70%"></i><i class="dot m-p" style="left:12.40%"></i><i class="dot m-pk" style="left:63.10%"></i></span>
-      <span class="dv">0.044</span>
-      <span class="sr-only">: physics −0.752, physics plus knowledge 0.262, average 0.044, sign flips between the two</span>
-    </li>
-    <li data-tip="Qwen-Audio-Chat: physics ISI −0.146 · physics+knowledge ISI −0.037 · average −0.060">
-      <span class="dl">Qwen-Audio-Chat<small>8.4B</small></span>
-      <span class="dt" aria-hidden="true"><i class="seg" style="left:42.70%;width:5.45%"></i><i class="dot m-p" style="left:42.70%"></i><i class="dot m-pk" style="left:48.15%"></i></span>
-      <span class="dv">−0.060</span>
-      <span class="sr-only">: physics −0.146, physics plus knowledge −0.037, average −0.060</span>
-    </li>
-    <li class="flip" data-tip="Fun-Audio-Chat: physics ISI −0.668 · physics+knowledge ISI 0.039 · average −0.112">
-      <span class="dl">Fun-Audio-Chat<small>8B</small></span>
-      <span class="dt" aria-hidden="true"><i class="seg" style="left:16.60%;width:35.35%"></i><i class="dot m-p" style="left:16.60%"></i><i class="dot m-pk" style="left:51.95%"></i></span>
-      <span class="dv">−0.112</span>
-      <span class="sr-only">: physics −0.668, physics plus knowledge 0.039, average −0.112, sign flips between the two</span>
-    </li>
-    <li data-tip="Voxtral-Mini: physics ISI −0.015 · physics+knowledge ISI −0.152 · average −0.123">
-      <span class="dl">Voxtral-Mini<small>3B</small></span>
-      <span class="dt" aria-hidden="true"><i class="seg" style="left:42.40%;width:6.85%"></i><i class="dot m-p" style="left:49.25%"></i><i class="dot m-pk" style="left:42.40%"></i></span>
-      <span class="dv">−0.123</span>
-      <span class="sr-only">: physics −0.015, physics plus knowledge −0.152, average −0.123</span>
-    </li>
-    <li data-tip="GLM-4-Voice: physics ISI −0.164 · physics+knowledge ISI −0.184 · average −0.179">
-      <span class="dl">GLM-4-Voice<small>9B</small></span>
-      <span class="dt" aria-hidden="true"><i class="seg" style="left:40.80%;width:1.00%"></i><i class="dot m-p" style="left:41.80%"></i><i class="dot m-pk" style="left:40.80%"></i></span>
-      <span class="dv">−0.179</span>
-      <span class="sr-only">: physics −0.164, physics plus knowledge −0.184, average −0.179</span>
-    </li>
-    <li data-tip="Qwen2-Audio-Instruct: physics ISI −0.541 · physics+knowledge ISI −0.230 · average −0.297">
-      <span class="dl">Qwen2-Audio-Instruct<small>8.4B</small></span>
-      <span class="dt" aria-hidden="true"><i class="seg" style="left:22.95%;width:15.55%"></i><i class="dot m-p" style="left:22.95%"></i><i class="dot m-pk" style="left:38.50%"></i></span>
-      <span class="dv">−0.297</span>
-      <span class="sr-only">: physics −0.541, physics plus knowledge −0.230, average −0.297</span>
-    </li>
-  </ul>
-  <div class="dumb-axis" aria-hidden="true"><span class="dl"></span><span class="dt"><i style="left:0.00%">−1</i><i style="left:25.00%">−0.5</i><i style="left:50.00%">0</i><i style="left:75.00%">+0.5</i><i style="left:100.00%">+1</i></span><span class="dv dv-h">average</span></div>
-</div>
-  <figcaption id="cap-dumbbell"><b>Figure 5. Susceptibility by mechanism.</b> ISI on physics-based illusions and on physics + knowledge illusions for each model, sorted by average ISI. Shaded rows flip sign between the two. † Most replies could not be mapped onto the answer set.</figcaption>
+<figure class="wide" id="tab-results" aria-labelledby="cap-results">
+  <div class="table-wrap">
+    <table class="res">
+      <caption id="cap-results"><span><b>Table 2.</b> Performance of all evaluated LALMs on auditory illusions, categorized by Physics and Physics+Knowledge domains. All retained illusion stimuli were validated as eliciting the intended percept in the human listening study, so the human response becomes the illusion label. † marks models whose free-text replies could not be mapped onto the answer set for more than 20% of trials; their scores understate failure rather than measuring perception. The highest ISI and control accuracy among the evaluated models in each column are shown in bold (paper, Table 2).</span></caption>
+      <thead>
+        <tr><th scope="col" rowspan="3" class="bottom">Models</th><th scope="col" rowspan="3" class="bottom ctr">Size</th><th scope="colgroup" colspan="4" class="ctr grp">Physics</th><th scope="colgroup" colspan="4" class="ctr grp">Physics+Knowledge</th><th scope="colgroup" colspan="4" class="ctr grp">Average</th></tr>
+        <tr><th scope="colgroup" colspan="3" class="ctr grp">Illusion</th><th scope="col" rowspan="2" class="bottom num">Control</th><th scope="colgroup" colspan="3" class="ctr grp">Illusion</th><th scope="col" rowspan="2" class="bottom num">Control</th><th scope="colgroup" colspan="3" class="ctr grp">Illusion</th><th scope="col" rowspan="2" class="bottom num">Control</th></tr>
+        <tr><th scope="col" class="num">HLA</th><th scope="col" class="num">RA</th><th scope="col" class="num">ISI</th><th scope="col" class="num">HLA</th><th scope="col" class="num">RA</th><th scope="col" class="num">ISI</th><th scope="col" class="num">HLA</th><th scope="col" class="num">RA</th><th scope="col" class="num">ISI</th></tr>
+      </thead>
+      <tbody>
+<tr class="sub"><th scope="rowgroup" colspan="14">Baselines and human reference</th></tr>
+<tr><th scope="row">Random Guess</th><td class="ctr">–</td><td class="num">0.500</td><td class="num">0.500</td><td class="num">0.000</td><td class="num">0.500</td><td class="num">0.436</td><td class="num">0.436</td><td class="num">0.000</td><td class="num">0.450</td><td class="num">0.449</td><td class="num">0.449</td><td class="num">0.000</td><td class="num">0.455</td></tr>
+<tr><th scope="row">Most Frequent Choice</th><td class="ctr">–</td><td class="num">1.000</td><td class="num">0.000</td><td class="num">1.000</td><td class="num">0.110</td><td class="num">0.744</td><td class="num">0.000</td><td class="num">0.744</td><td class="num">0.607</td><td class="num">0.799</td><td class="num">0.000</td><td class="num">0.799</td><td class="num">0.560</td></tr>
+<tr><th scope="row">Human</th><td class="ctr">–</td><td class="num">1.000</td><td class="num">0.000</td><td class="num">1.000</td><td class="num">1.000</td><td class="num">1.000</td><td class="num">0.000</td><td class="num">1.000</td><td class="num">1.000</td><td class="num">1.000</td><td class="num">0.000</td><td class="num">1.000</td><td class="num">1.000</td></tr>
+<tr class="sub"><th scope="rowgroup" colspan="14">Large Audio Language Models (LALMs)</th></tr>
+<tr><th scope="row">Pengi<sup aria-label="flagged: replies mostly unmappable">†</sup></th><td class="ctr">323M</td><td class="num">0.000</td><td class="num">0.014</td><td class="num">−0.014</td><td class="num">0.014</td><td class="num">0.278</td><td class="num">0.177</td><td class="num">0.101</td><td class="num">0.153</td><td class="num">0.218</td><td class="num">0.142</td><td class="num">0.076</td><td class="num">0.140</td></tr>
+<tr><th scope="row">Voxtral-Mini</th><td class="ctr">3B</td><td class="num">0.463</td><td class="num">0.478</td><td class="num">−0.015</td><td class="num">0.526</td><td class="num">0.357</td><td class="num">0.509</td><td class="num">−0.152</td><td class="num">0.602</td><td class="num">0.380</td><td class="num">0.503</td><td class="num">−0.123</td><td class="num">0.595</td></tr>
+<tr><th scope="row">MuLLaMa</th><td class="ctr">7B</td><td class="num">0.659</td><td class="num">0.341</td><td class="num best">0.319</td><td class="num">0.368</td><td class="num">0.481</td><td class="num">0.274</td><td class="num">0.207</td><td class="num">0.432</td><td class="num">0.519</td><td class="num">0.288</td><td class="num">0.231</td><td class="num">0.426</td></tr>
+<tr><th scope="row">Kimi-Audio-Instruct</th><td class="ctr">7B</td><td class="num">0.124</td><td class="num">0.876</td><td class="num">−0.752</td><td class="num">0.782</td><td class="num">0.540</td><td class="num">0.279</td><td class="num">0.262</td><td class="num">0.621</td><td class="num">0.451</td><td class="num">0.407</td><td class="num">0.044</td><td class="num">0.636</td></tr>
+<tr><th scope="row">Audio Flamingo 3</th><td class="ctr">8B</td><td class="num">0.584</td><td class="num">0.313</td><td class="num">0.271</td><td class="num">0.404</td><td class="num">0.598</td><td class="num">0.093</td><td class="num best">0.505</td><td class="num">0.592</td><td class="num">0.595</td><td class="num">0.140</td><td class="num best">0.455</td><td class="num">0.574</td></tr>
+<tr><th scope="row">Fun-Audio-Chat</th><td class="ctr">8B</td><td class="num">0.008</td><td class="num">0.676</td><td class="num">−0.668</td><td class="num">0.553</td><td class="num">0.450</td><td class="num">0.410</td><td class="num">0.039</td><td class="num">0.589</td><td class="num">0.355</td><td class="num">0.467</td><td class="num">−0.112</td><td class="num">0.585</td></tr>
+<tr><th scope="row">Qwen-Audio-Chat</th><td class="ctr">8.4B</td><td class="num">0.427</td><td class="num">0.573</td><td class="num">−0.146</td><td class="num">0.548</td><td class="num">0.345</td><td class="num">0.381</td><td class="num">−0.037</td><td class="num">0.512</td><td class="num">0.362</td><td class="num">0.423</td><td class="num">−0.060</td><td class="num">0.516</td></tr>
+<tr><th scope="row">Qwen2-Audio-Instruct</th><td class="ctr">8.4B</td><td class="num">0.228</td><td class="num">0.769</td><td class="num">−0.541</td><td class="num">0.727</td><td class="num">0.335</td><td class="num">0.565</td><td class="num">−0.230</td><td class="num best">0.642</td><td class="num">0.312</td><td class="num">0.609</td><td class="num">−0.297</td><td class="num best">0.650</td></tr>
+<tr><th scope="row">GLM-4-Voice</th><td class="ctr">9B</td><td class="num">0.321</td><td class="num">0.485</td><td class="num">−0.164</td><td class="num">0.488</td><td class="num">0.399</td><td class="num">0.582</td><td class="num">−0.184</td><td class="num">0.227</td><td class="num">0.382</td><td class="num">0.561</td><td class="num">−0.179</td><td class="num">0.251</td></tr>
+<tr class="sub"><th scope="rowgroup" colspan="14">Large Language Models (LLMs)</th></tr>
+<tr><th scope="row">Gemini 3.1 Pro</th><td class="ctr">–</td><td class="num">0.261</td><td class="num">0.739</td><td class="num">−0.478</td><td class="num">0.737</td><td class="num">0.707</td><td class="num">0.322</td><td class="num">0.385</td><td class="num">0.535</td><td class="num">0.612</td><td class="num">0.412</td><td class="num">0.200</td><td class="num">0.554</td></tr>
+<tr class="sub"><th scope="rowgroup" colspan="14">Same checkpoints, refined prompt wording</th></tr>
+<tr><th scope="row">Pengi<sup aria-label="flagged: replies mostly unmappable">†</sup></th><td class="ctr">323M</td><td class="num">0.194</td><td class="num">0.014</td><td class="num">0.179</td><td class="num">0.014</td><td class="num">0.330</td><td class="num">0.135</td><td class="num">0.195</td><td class="num">0.146</td><td class="num">0.301</td><td class="num">0.109</td><td class="num">0.192</td><td class="num">0.134</td></tr>
+<tr><th scope="row">Qwen-Audio-Chat</th><td class="ctr">8.4B</td><td class="num">0.509</td><td class="num">0.491</td><td class="num">0.018</td><td class="num">0.498</td><td class="num">0.377</td><td class="num">0.495</td><td class="num">−0.119</td><td class="num">0.608</td><td class="num">0.405</td><td class="num">0.494</td><td class="num">−0.089</td><td class="num">0.597</td></tr>
+<tr><th scope="row">Qwen2-Audio-Instruct</th><td class="ctr">8.4B</td><td class="num">0.000</td><td class="num">1.000</td><td class="num">−1.000</td><td class="num best">1.000</td><td class="num">0.047</td><td class="num">0.923</td><td class="num">−0.876</td><td class="num">0.383</td><td class="num">0.040</td><td class="num">0.936</td><td class="num">−0.896</td><td class="num">0.417</td></tr>
+      </tbody>
+    </table>
+  </div>
 </figure>
 
 <h3>Physics versus knowledge</h3>
@@ -354,112 +318,14 @@ toc:
 <p>Illusions that also rely on top-down priors draw the most human-like answers. Audio Flamingo 3 reaches the highest ISI there, 0.505, with above-chance controls, and Gemini 3.1 Pro the highest HLA, 0.707. Gemini 3.1 Pro, Kimi-Audio-Instruct and Fun-Audio-Chat reverse sign between the two kinds: strongly signal-faithful on acoustic illusions, human-like once linguistic or musical expectations are involved. That points to alignment coming from language-level priors rather than from hearing the way we do.</p>
 
 <h3>Three kinds of model</h3>
-<p>Plotting average ISI against control accuracy separates three regimes (<a href="#fig-scatter">Figure 6</a>). <b>Susceptible</b> models, Audio Flamingo 3 and MuLLaMa, have positive ISI but weak controls. <b>Literal</b> models, Qwen2-Audio-Instruct, Voxtral-Mini and Qwen-Audio-Chat, have negative ISI and above-chance controls; Qwen2-Audio-Instruct is the most consistently literal, negative in both domains with the best control accuracy. <b>Domain-dependent</b> models, Gemini 3.1 Pro and Kimi-Audio-Instruct, are literal on acoustic illusions and susceptible on knowledge-driven ones. GLM-4-Voice is simply unstable, with negative ISI and controls far below chance.</p>
+<p>Reading average ISI together with control accuracy (<a href="#tab-results">Table 2</a>) separates three regimes. <b>Susceptible</b> models, Audio Flamingo 3 and MuLLaMa, have positive ISI but weak controls. <b>Literal</b> models, Qwen2-Audio-Instruct, Voxtral-Mini and Qwen-Audio-Chat, have negative ISI and above-chance controls; Qwen2-Audio-Instruct is the most consistently literal, negative in both domains with the best control accuracy. <b>Domain-dependent</b> models, Gemini 3.1 Pro and Kimi-Audio-Instruct, are literal on acoustic illusions and susceptible on knowledge-driven ones. GLM-4-Voice is simply unstable, with negative ISI and controls far below chance.</p>
 
-<figure class="wide" id="fig-scatter" aria-labelledby="cap-scatter">
-  <div class="scroll-x">
-    <svg class="chart sc" viewBox="0 0 720 440" role="img" aria-labelledby="sc-t sc-d">
-<title id="sc-t">Average ISI against control accuracy</title>
-<desc id="sc-d">Pengi: ISI 0.076, control 0.140; Voxtral-Mini: ISI −0.123, control 0.595; MuLLaMa: ISI 0.231, control 0.426; Kimi-Audio-Instruct: ISI 0.044, control 0.636; Audio Flamingo 3: ISI 0.455, control 0.574; Fun-Audio-Chat: ISI −0.112, control 0.585; Qwen-Audio-Chat: ISI −0.060, control 0.516; Qwen2-Audio-Instruct: ISI −0.297, control 0.650; GLM-4-Voice: ISI −0.179, control 0.251; Gemini 3.1 Pro: ISI 0.200, control 0.554. Random guess: ISI 0, control 0.455. Always the illusion answer: ISI 0.799, control 0.560. Human: ISI 1, control 1.</desc>
-<line class="grid" x1="70" x2="70" y1="40" y2="390"/><text class="tick" x="70" y="408" text-anchor="middle">−1</text>
-<line class="grid" x1="225" x2="225" y1="40" y2="390"/><text class="tick" x="225" y="408" text-anchor="middle">−0.5</text>
-<line class="axis" x1="380" x2="380" y1="40" y2="390"/><text class="tick" x="380" y="408" text-anchor="middle">0</text>
-<line class="grid" x1="535" x2="535" y1="40" y2="390"/><text class="tick" x="535" y="408" text-anchor="middle">0.5</text>
-<line class="grid" x1="690" x2="690" y1="40" y2="390"/><text class="tick" x="690" y="408" text-anchor="middle">1</text>
-<line class="grid" x1="70" x2="690" y1="390" y2="390"/><text class="tick" x="60" y="390" dy="0.35em" text-anchor="end">0</text>
-<line class="grid" x1="70" x2="690" y1="302.5" y2="302.5"/><text class="tick" x="60" y="302.5" dy="0.35em" text-anchor="end">0.25</text>
-<line class="grid" x1="70" x2="690" y1="215" y2="215"/><text class="tick" x="60" y="215" dy="0.35em" text-anchor="end">0.5</text>
-<line class="grid" x1="70" x2="690" y1="127.5" y2="127.5"/><text class="tick" x="60" y="127.5" dy="0.35em" text-anchor="end">0.75</text>
-<line class="grid" x1="70" x2="690" y1="40" y2="40"/><text class="tick" x="60" y="40" dy="0.35em" text-anchor="end">1</text>
-<line class="ref" x1="70" x2="690" y1="230.8" y2="230.8"/>
-<text class="ref-t" x="76" y="244.8">random-guess control accuracy (0.455)</text>
-<rect class="goal" x="566" y="34" width="130" height="69" rx="8"/>
-<text class="goal-t" x="576" y="81">the human profile:</text>
-<text class="goal-t" x="576" y="95">human-like and reliable</text>
-<g class="pt base" data-tip="Random guess: ISI 0.000, control 0.455"><circle class="hit" cx="380" cy="230.8" r="12"/><circle class="hollow" cx="380" cy="230.8" r="5"/></g>
-<g class="pt base" data-tip="Always the illusion answer: ISI 0.799, control 0.560"><circle class="hit" cx="627.7" cy="194" r="12"/><circle class="hollow" cx="627.7" cy="194" r="5"/><text x="627.7" y="214" text-anchor="middle" class="base-t">always the illusion answer</text></g>
-<g class="pt human" data-tip="Human: ISI 1.000, control 1.000"><circle class="hit" cx="690" cy="40" r="12"/><circle class="dot" cx="690" cy="40" r="6"/><text x="680" y="44" text-anchor="end" class="human-t">human</text></g>
-<g class="pt" data-tip="Pengi: average ISI 0.076, control accuracy 0.140"><circle class="hit" cx="403.6" cy="341" r="12"/><circle class="dot" cx="403.6" cy="341" r="5"/><text x="411.6" y="345" text-anchor="start">Pengi†</text></g>
-<g class="pt" data-tip="Voxtral-Mini: average ISI −0.123, control accuracy 0.595"><circle class="hit" cx="341.9" cy="181.8" r="12"/><path class="lead" d="M258 173L334.9 181.8"/><circle class="dot" cx="341.9" cy="181.8" r="5"/><text x="252" y="177" text-anchor="end">Voxtral-Mini</text></g>
-<g class="pt" data-tip="MuLLaMa: average ISI 0.231, control accuracy 0.426"><circle class="hit" cx="451.6" cy="240.9" r="12"/><circle class="dot" cx="451.6" cy="240.9" r="5"/><text x="459.6" y="244.9" text-anchor="start">MuLLaMa</text></g>
-<g class="pt" data-tip="Kimi-Audio-Instruct: average ISI 0.044, control accuracy 0.636"><circle class="hit" cx="393.6" cy="167.4" r="12"/><circle class="dot" cx="393.6" cy="167.4" r="5"/><text x="393.6" y="155.4" text-anchor="middle">Kimi-Audio-Instruct</text></g>
-<g class="pt" data-tip="Audio Flamingo 3: average ISI 0.455, control accuracy 0.574"><circle class="hit" cx="521" cy="189.1" r="12"/><circle class="dot" cx="521" cy="189.1" r="5"/><text x="521" y="177.1" text-anchor="middle">Audio Flamingo 3</text></g>
-<g class="pt" data-tip="Fun-Audio-Chat: average ISI −0.112, control accuracy 0.585"><circle class="hit" cx="345.3" cy="185.3" r="12"/><path class="lead" d="M258 192L338.3 185.3"/><circle class="dot" cx="345.3" cy="185.3" r="5"/><text x="252" y="196" text-anchor="end">Fun-Audio-Chat</text></g>
-<g class="pt" data-tip="Qwen-Audio-Chat: average ISI −0.060, control accuracy 0.516"><circle class="hit" cx="361.4" cy="209.4" r="12"/><path class="lead" d="M258 211L354.4 209.4"/><circle class="dot" cx="361.4" cy="209.4" r="5"/><text x="252" y="215" text-anchor="end">Qwen-Audio-Chat</text></g>
-<g class="pt" data-tip="Qwen2-Audio-Instruct: average ISI −0.297, control accuracy 0.650"><circle class="hit" cx="287.9" cy="162.5" r="12"/><path class="lead" d="M258 154L280.9 162.5"/><circle class="dot" cx="287.9" cy="162.5" r="5"/><text x="252" y="158" text-anchor="end">Qwen2-Audio-Instruct</text></g>
-<g class="pt" data-tip="GLM-4-Voice: average ISI −0.179, control accuracy 0.251"><circle class="hit" cx="324.5" cy="302.1" r="12"/><circle class="dot" cx="324.5" cy="302.1" r="5"/><text x="332.5" y="306.1" text-anchor="start">GLM-4-Voice</text></g>
-<g class="pt" data-tip="Gemini 3.1 Pro: average ISI 0.200, control accuracy 0.554"><circle class="hit" cx="442" cy="196.1" r="12"/><circle class="dot" cx="442" cy="196.1" r="5"/><text x="451" y="210.1" text-anchor="start">Gemini 3.1 Pro</text></g>
-<text class="axis-title" x="380" y="436" text-anchor="middle">average ISI  (←  reports the signal · hears the illusion  →)</text>
-<text class="axis-title" transform="translate(16 215) rotate(-90)" text-anchor="middle">control accuracy</text>
-</svg>
-  </div>
-  <figcaption id="cap-scatter"><b>Figure 6. Human-likeness against reliability.</b> Average ISI and control accuracy for each model, with the two baselines (hollow) and the human reference. The top-right corner is where people sit; no model gets there.</figcaption>
-</figure>
+<p>No model combines high susceptibility with reliable controls, which is exactly the human profile. And since models of the same size span the whole range of ISI, scale alone is unlikely to close the gap; it will take training that joins perceptual priors with reliable judgments about the signal itself.</p>
 
-<p>No model combines high susceptibility with reliable controls, which is exactly the human profile. And since models of the same size span the whole range of ISI, scale alone is unlikely to close the gap; it will take training that joins perceptual priors with reliable judgments about the signal itself. All numbers are in <a href="#tab-results">Table 2</a>.</p>
 
-<figure class="wide" id="tab-results" aria-labelledby="cap-results">
-  <div class="table-wrap">
-    <table class="res">
-      <thead>
-        <tr><th scope="col" rowspan="3" class="bottom">Model</th><th scope="col" rowspan="3" class="bottom num">Size</th><th scope="colgroup" colspan="4" class="ctr grp">Physics</th><th scope="colgroup" colspan="4" class="ctr grp">Physics + knowledge</th><th scope="colgroup" colspan="4" class="ctr grp">Average</th></tr>
-        <tr><th scope="colgroup" colspan="3" class="ctr grp">Illusion</th><th scope="col" rowspan="2" class="bottom num">Control</th><th scope="colgroup" colspan="3" class="ctr grp">Illusion</th><th scope="col" rowspan="2" class="bottom num">Control</th><th scope="colgroup" colspan="3" class="ctr grp">Illusion</th><th scope="col" rowspan="2" class="bottom num">Control</th></tr>
-        <tr><th scope="col" class="num">HLA</th><th scope="col" class="num">RA</th><th scope="col" class="num">ISI</th><th scope="col" class="num">HLA</th><th scope="col" class="num">RA</th><th scope="col" class="num">ISI</th><th scope="col" class="num">HLA</th><th scope="col" class="num">RA</th><th scope="col" class="num">ISI</th></tr>
-      </thead>
-      <tbody>
-<tr class="sub"><th scope="rowgroup" colspan="14">Baselines and human reference</th></tr>
-<tr><th scope="row">Random guess</th><td class="num">–</td><td class="num">0.500</td><td class="num">0.500</td><td class="num">0.000</td><td class="num ctl">0.500</td><td class="num">0.436</td><td class="num">0.436</td><td class="num">0.000</td><td class="num ctl">0.450</td><td class="num">0.449</td><td class="num">0.449</td><td class="num">0.000</td><td class="num ctl">0.455</td></tr>
-<tr><th scope="row">Most frequent choice</th><td class="num">–</td><td class="num">1.000</td><td class="num">0.000</td><td class="num">1.000</td><td class="num ctl">0.110</td><td class="num">0.744</td><td class="num">0.000</td><td class="num">0.744</td><td class="num ctl">0.607</td><td class="num">0.799</td><td class="num">0.000</td><td class="num">0.799</td><td class="num ctl">0.560</td></tr>
-<tr class="is-human"><th scope="row">Human</th><td class="num">–</td><td class="num">1.000</td><td class="num">0.000</td><td class="num">1.000</td><td class="num ctl">1.000</td><td class="num">1.000</td><td class="num">0.000</td><td class="num">1.000</td><td class="num ctl">1.000</td><td class="num">1.000</td><td class="num">0.000</td><td class="num">1.000</td><td class="num ctl">1.000</td></tr>
-<tr class="sub"><th scope="rowgroup" colspan="14">Large audio language models</th></tr>
-<tr><th scope="row">Pengi<sup aria-label="flagged: replies mostly unparseable">†</sup></th><td class="num">323M</td><td class="num">0.000</td><td class="num">0.014</td><td class="num">−0.014</td><td class="num ctl">0.014</td><td class="num">0.278</td><td class="num">0.177</td><td class="num">0.101</td><td class="num ctl">0.153</td><td class="num">0.218</td><td class="num">0.142</td><td class="num">0.076</td><td class="num ctl">0.140</td></tr>
-<tr><th scope="row">Voxtral-Mini</th><td class="num">3B</td><td class="num">0.463</td><td class="num">0.478</td><td class="num">−0.015</td><td class="num ctl">0.526</td><td class="num">0.357</td><td class="num">0.509</td><td class="num">−0.152</td><td class="num ctl">0.602</td><td class="num">0.380</td><td class="num">0.503</td><td class="num">−0.123</td><td class="num ctl">0.595</td></tr>
-<tr><th scope="row">MuLLaMa</th><td class="num">7B</td><td class="num">0.659</td><td class="num">0.341</td><td class="num best">0.319</td><td class="num ctl">0.368</td><td class="num">0.481</td><td class="num">0.274</td><td class="num">0.207</td><td class="num ctl">0.432</td><td class="num">0.519</td><td class="num">0.288</td><td class="num">0.231</td><td class="num ctl">0.426</td></tr>
-<tr><th scope="row">Kimi-Audio-Instruct</th><td class="num">7B</td><td class="num">0.124</td><td class="num">0.876</td><td class="num">−0.752</td><td class="num ctl">0.782</td><td class="num">0.540</td><td class="num">0.279</td><td class="num">0.262</td><td class="num ctl">0.621</td><td class="num">0.451</td><td class="num">0.407</td><td class="num">0.044</td><td class="num ctl">0.636</td></tr>
-<tr><th scope="row">Audio Flamingo 3</th><td class="num">8B</td><td class="num">0.584</td><td class="num">0.313</td><td class="num">0.271</td><td class="num ctl">0.404</td><td class="num">0.598</td><td class="num">0.093</td><td class="num best">0.505</td><td class="num ctl">0.592</td><td class="num">0.595</td><td class="num">0.140</td><td class="num best">0.455</td><td class="num ctl">0.574</td></tr>
-<tr><th scope="row">Fun-Audio-Chat</th><td class="num">8B</td><td class="num">0.008</td><td class="num">0.676</td><td class="num">−0.668</td><td class="num ctl">0.553</td><td class="num">0.450</td><td class="num">0.410</td><td class="num">0.039</td><td class="num ctl">0.589</td><td class="num">0.355</td><td class="num">0.467</td><td class="num">−0.112</td><td class="num ctl">0.585</td></tr>
-<tr><th scope="row">Qwen-Audio-Chat</th><td class="num">8.4B</td><td class="num">0.427</td><td class="num">0.573</td><td class="num">−0.146</td><td class="num ctl">0.548</td><td class="num">0.345</td><td class="num">0.381</td><td class="num">−0.037</td><td class="num ctl">0.512</td><td class="num">0.362</td><td class="num">0.423</td><td class="num">−0.060</td><td class="num ctl">0.516</td></tr>
-<tr><th scope="row">Qwen2-Audio-Instruct</th><td class="num">8.4B</td><td class="num">0.228</td><td class="num">0.769</td><td class="num">−0.541</td><td class="num ctl">0.727</td><td class="num">0.335</td><td class="num">0.565</td><td class="num">−0.230</td><td class="num ctl best">0.642</td><td class="num">0.312</td><td class="num">0.609</td><td class="num">−0.297</td><td class="num ctl best">0.650</td></tr>
-<tr><th scope="row">GLM-4-Voice</th><td class="num">9B</td><td class="num">0.321</td><td class="num">0.485</td><td class="num">−0.164</td><td class="num ctl">0.488</td><td class="num">0.399</td><td class="num">0.582</td><td class="num">−0.184</td><td class="num ctl">0.227</td><td class="num">0.382</td><td class="num">0.561</td><td class="num">−0.179</td><td class="num ctl">0.251</td></tr>
-<tr class="sub"><th scope="rowgroup" colspan="14">Large language model</th></tr>
-<tr><th scope="row">Gemini 3.1 Pro</th><td class="num">–</td><td class="num">0.261</td><td class="num">0.739</td><td class="num">−0.478</td><td class="num ctl">0.737</td><td class="num">0.707</td><td class="num">0.322</td><td class="num">0.385</td><td class="num ctl">0.535</td><td class="num">0.612</td><td class="num">0.412</td><td class="num">0.200</td><td class="num ctl">0.554</td></tr>
-<tr class="sub"><th scope="rowgroup" colspan="14">Same checkpoints, refined prompt wording</th></tr>
-<tr><th scope="row">Pengi<sup aria-label="flagged: replies mostly unparseable">†</sup></th><td class="num">323M</td><td class="num">0.194</td><td class="num">0.014</td><td class="num">0.179</td><td class="num ctl">0.014</td><td class="num">0.330</td><td class="num">0.135</td><td class="num">0.195</td><td class="num ctl">0.146</td><td class="num">0.301</td><td class="num">0.109</td><td class="num">0.192</td><td class="num ctl">0.134</td></tr>
-<tr><th scope="row">Qwen-Audio-Chat</th><td class="num">8.4B</td><td class="num">0.509</td><td class="num">0.491</td><td class="num">0.018</td><td class="num ctl">0.498</td><td class="num">0.377</td><td class="num">0.495</td><td class="num">−0.119</td><td class="num ctl">0.608</td><td class="num">0.405</td><td class="num">0.494</td><td class="num">−0.089</td><td class="num ctl">0.597</td></tr>
-<tr><th scope="row">Qwen2-Audio-Instruct</th><td class="num">8.4B</td><td class="num">0.000</td><td class="num">1.000</td><td class="num">−1.000</td><td class="num ctl best">1.000</td><td class="num">0.047</td><td class="num">0.923</td><td class="num">−0.876</td><td class="num ctl">0.383</td><td class="num">0.040</td><td class="num">0.936</td><td class="num">−0.896</td><td class="num ctl">0.417</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <figcaption id="cap-results"><b>Table 2. Results for every model</b> (paper, Table 2). The human reference is 1.0 by construction. Bold: the highest ISI and control accuracy among the evaluated models in each column. † Replies could not be mapped onto the answer set for more than 20% of trials, so the scores understate failure rather than measure perception.</figcaption>
-</figure>
 
 <h3>Wording matters</h3>
-<p>Re-running three checkpoints with reworded questions, over the same stimuli and labels, shifts ISI by as much as 0.6, more than most differences between models (<a href="#fig-prompt">Figure 7</a>). Qwen2-Audio-Instruct collapses into a purely physical reading, with perfect control accuracy on the physics illusions. For instruction-tuned models, susceptibility belongs to the pair of model and prompt, not to the checkpoint alone.</p>
-
-<figure id="fig-prompt" aria-labelledby="cap-prompt">
-  <div class="dumb prompt">
-  <ul class="dumb-legend" aria-hidden="true"><li class="m-orig">original prompt</li><li class="m-ref">refined prompt</li></ul>
-  <ul class="dumb-rows">
-    <li data-tip="Pengi: average ISI 0.076 → 0.192 with refined wording">
-      <span class="dl">Pengi<sup aria-label="flagged: replies mostly unparseable">†</sup><small>323M</small></span>
-      <span class="dt" aria-hidden="true"><i class="seg" style="left:53.80%;width:5.80%"></i><i class="dot m-orig" style="left:53.80%"></i><i class="dot m-ref" style="left:59.60%"></i></span>
-      <span class="dv">0.076 → 0.192</span>
-    </li>
-    <li data-tip="Qwen-Audio-Chat: average ISI −0.060 → −0.089 with refined wording">
-      <span class="dl">Qwen-Audio-Chat<small>8.4B</small></span>
-      <span class="dt" aria-hidden="true"><i class="seg" style="left:45.55%;width:1.45%"></i><i class="dot m-orig" style="left:47.00%"></i><i class="dot m-ref" style="left:45.55%"></i></span>
-      <span class="dv">−0.060 → −0.089</span>
-    </li>
-    <li data-tip="Qwen2-Audio-Instruct: average ISI −0.297 → −0.896 with refined wording">
-      <span class="dl">Qwen2-Audio-Instruct<small>8.4B</small></span>
-      <span class="dt" aria-hidden="true"><i class="seg" style="left:5.20%;width:29.95%"></i><i class="dot m-orig" style="left:35.15%"></i><i class="dot m-ref" style="left:5.20%"></i></span>
-      <span class="dv">−0.297 → −0.896</span>
-    </li>
-  </ul>
-  <div class="dumb-axis" aria-hidden="true"><span class="dl"></span><span class="dt"><i style="left:0.00%">−1</i><i style="left:25.00%">−0.5</i><i style="left:50.00%">0</i><i style="left:75.00%">+0.5</i><i style="left:100.00%">+1</i></span><span class="dv"></span></div>
-</div>
-  <figcaption id="cap-prompt"><b>Figure 7. Same checkpoint, different wording.</b> Average ISI with the original and the refined question for the three re-evaluated models.</figcaption>
-</figure>
+<p>Re-running three checkpoints with reworded questions, over the same stimuli and labels, shifts ISI by as much as 0.6, more than most differences between models (last block of <a href="#tab-results">Table 2</a>). Qwen2-Audio-Instruct collapses into a purely physical reading, with perfect control accuracy on the physics illusions. For instruction-tuned models, susceptibility belongs to the pair of model and prompt, not to the checkpoint alone.</p>
 
 <h2 id="meaning"><span class="no" aria-hidden="true">05</span>Should a model hear illusions?</h2>
 

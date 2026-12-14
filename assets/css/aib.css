@@ -3,21 +3,27 @@
 
 /* Physics-based vs physics + knowledge: slots 1 and 2 of the CVD-validated
    reference palette (adjacent pair passes in both modes). */
-:root { --p: #257de0; --pk: #f47230; --n2: #cdcbc5; --n3: #8d8f96; }
+:root { --p: var(--rule-2); --pk: var(--ink-3); --n2: #cdcbc5; --n3: #8d8f96; }
 @media (prefers-color-scheme: dark) {
-  :root { --p: #338ced; --pk: #e76624; --n2: #3b3b3b; --n3: #7d8087; }
+  :root { --n2: #3b3b3b; --n3: #7d8087; }
 }
 .m-p { --c: var(--p); }
 .m-pk { --c: var(--pk); }
 
-/* ---------- Figure 1: same sound, two listeners ---------- */
-svg.teaser .q { font-family: var(--serif); font-style: italic; fill: var(--ink); }
-svg.teaser .person, svg.teaser .note ellipse { fill: var(--ink); }
-svg.teaser .note .stem { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-svg.teaser .chip rect { fill: var(--surface); stroke: var(--ink); stroke-width: 2; }
-svg.teaser .chip path { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
-svg.teaser .chip text { fill: var(--ink); }
-svg.teaser .bubble path { fill: var(--surface); stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; }
+/* ---------- Figure 1: the paper's teaser, redrawn ---------- */
+svg.teaser .qs rect { fill: var(--panel); stroke: var(--ink); stroke-width: 2.5; }
+svg.teaser .qs text { font-family: var(--mono); font-size: 32px; fill: var(--ink); }
+svg.teaser .qs .qn { font-weight: 700; }
+svg.teaser .fill { fill: var(--ink); }
+svg.teaser .fill .stroke { fill: none; stroke: var(--ink); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+svg.teaser .arrow { stroke: var(--ink); stroke-width: 4; color: var(--ink); }
+svg.teaser .head { fill: var(--ink); }
+svg.teaser .bubble path { fill: var(--surface); stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
+svg.teaser .bubble .say { font-family: var(--sans); font-size: 40px; fill: var(--ink); }
+svg.teaser .chip .body { fill: var(--ink); }
+svg.teaser .chip .lalm { font-family: var(--sans); font-size: 26px; font-weight: 700; fill: var(--bg); }
+svg.teaser .chip .trace path { fill: none; stroke: var(--ink); stroke-width: 6; }
+svg.teaser .chip .trace circle { fill: none; stroke: var(--ink); stroke-width: 5; }
 
 /* ---------- legends ---------- */
 .mech-legend { display: flex; flex-wrap: wrap; gap: 0.35rem 1.2rem; margin: 0 0 1rem; padding: 0; list-style: none; font: 500 0.8rem/1.3 var(--sans); color: var(--ink-2); }
@@ -30,13 +36,13 @@ svg.teaser .bubble path { fill: var(--surface); stroke: var(--ink); stroke-width
 .ill-dom h3 { margin: 0 0 0.65rem; font: 600 0.75rem/1 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); }
 .ill {
   margin: 0 0 0.9rem; padding: 0.9rem 1rem 0.95rem; font-family: var(--sans);
-  background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--c); border-radius: 10px;
+  background: var(--surface); border: 1px solid var(--rule); border-radius: 10px;
 }
 .ill h4 { margin: 0 0 0.45rem; font: 650 0.95rem/1.35 var(--sans); }
 .mech-tag {
   display: inline-block; margin-left: 0.3rem; padding: 0.08rem 0.45rem; border-radius: 999px; vertical-align: 0.1em;
   font: 600 0.66rem/1.45 var(--sans); color: var(--ink); white-space: nowrap;
-  background: color-mix(in srgb, var(--c) 15%, var(--surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 45%, var(--surface));
+  background: none; box-shadow: inset 0 0 0 1px var(--rule-2); color: var(--ink-2);
 }
 .ill-what { margin: 0 0 0.7rem; font: 400 0.84rem/1.5 var(--sans); color: var(--ink-2); }
 .ill-q { margin: 0 0 0.7rem; font: italic 400 1rem/1.4 var(--serif); }
@@ -44,20 +50,20 @@ svg.teaser .bubble path { fill: var(--surface); stroke: var(--ink); stroke-width
 .ill-q::after { content: "”"; }
 .ill-ans { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; margin: 0 0 0.6rem; overflow: hidden; background: var(--rule); border-radius: 8px; }
 .ill-ans div { padding: 0.45rem 0.6rem; background: var(--panel); }
-.ill-ans div:last-child { box-shadow: inset 0 -2px 0 var(--c); }
+.ill-ans div:last-child { box-shadow: inset 0 -2px 0 var(--ink-3); }
 .ill-ans dt { font: 500 0.68rem/1.2 var(--sans); color: var(--ink-2); }
 .ill-ans dd { margin: 0.15rem 0 0; font: 650 0.86rem/1.25 var(--sans); color: var(--ink); }
 .ill-n { margin: 0; font: 400 0.74rem/1.3 var(--sans); color: var(--ink-3); font-variant-numeric: tabular-nums; }
 
 /* ---------- Figure 3: two kinds of illusion ---------- */
 .mech { display: grid; gap: 1rem; font-family: var(--sans); }
-.mech-row { padding: 1rem 1.1rem; background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--c); border-radius: 10px; }
+.mech-row { padding: 1rem 1.1rem; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; }
 .mech-name { margin: 0 0 0.75rem; font: 650 0.95rem/1.2 var(--sans); }
 .mech-name span { margin-left: 0.45rem; font-weight: 400; font-size: 0.8rem; color: var(--ink-2); }
 .mech-flow { display: flex; flex-wrap: nowrap; align-items: stretch; gap: 1.6rem; margin: 0 0 0.75rem; padding: 0; list-style: none; }
 .mech-flow li { position: relative; flex: 0 1 auto; min-width: 0; margin: 0; padding: 0.55rem 0.8rem; font: 500 0.86rem/1.3 var(--sans); background: var(--bg); border: 1px solid var(--rule-2); border-radius: 8px; }
 .mech-flow li small { display: block; margin-top: 0.1rem; font-weight: 400; font-size: 0.74rem; color: var(--ink-2); }
-.mech-flow li.prior { border-style: dashed; border-color: var(--c); background: color-mix(in srgb, var(--c) 8%, var(--bg)); }
+.mech-flow li.prior { border-style: dashed; border-color: var(--ink-3); }
 .mech-flow li:not(:last-child)::after {
   content: ""; position: absolute; top: 50%; right: -1.4rem; width: 1.15rem; height: 0.6rem; transform: translateY(-50%); background: var(--ink-2);
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 10'%3E%3Cpath d='M0 5h13' stroke='%23000' stroke-width='1.4'/%3E%3Cpath d='M17 5 9.5 1 11 5 9.5 9z'/%3E%3C/svg%3E") center / contain no-repeat;
@@ -69,21 +75,29 @@ svg.teaser .bubble path { fill: var(--surface); stroke: var(--ink); stroke-width
   .mech-flow li:not(:last-child)::after { top: auto; bottom: -1.05rem; right: auto; left: 1.2rem; width: 1rem; transform: rotate(90deg); }
 }
 
-/* ---------- tables ---------- */
-.data-t th[scope="rowgroup"] { vertical-align: top; font-weight: 600; }
-.data-t tr.sep > * { border-top: 1px solid var(--rule-2); }
-.mech-dot { display: inline-block; width: 0.6rem; height: 0.6rem; margin-right: 0.4rem; border-radius: 2px; background: var(--c); }
+/* ---------- tables (booktabs, as in the paper) ---------- */
+.data-t, .res { border-top: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink); }
+.data-t th, .data-t td, .res th, .res td { border-bottom: 0; }
+.data-t thead th, .res thead th { border-bottom: 0; }
+.data-t thead tr:last-child th, .res thead tr:last-child th, .data-t thead th.bottom, .res thead th.bottom { border-bottom: 1px solid var(--ink); }
+.data-t thead th.grp, .res thead th.grp { background: linear-gradient(var(--ink), var(--ink)) 50% 100% / calc(100% - 0.6rem) 1px no-repeat; }
+.data-t thead tr:nth-child(n+2) th, .res thead tr:nth-child(n+2) th { font-weight: 400; }
+.data-t thead tr:nth-child(2) th.grp, .res thead tr:nth-child(2) th.grp { font-weight: 400; }
+.data-t th[scope="rowgroup"] { vertical-align: middle; font-weight: 400; }
+.data-t th[scope="row"], .res th[scope="row"] { font-weight: 400; font-variant-numeric: normal; }
+.data-t tr.sep > * { border-top: 1px solid var(--ink); }
+.data-t tr.tot > * { font-weight: 700; }
+.data-t td.ctr { font-size: 0.95em; }
+caption { caption-side: top; text-align: left; padding: 0 0 0.6rem; font: 400 0.875rem/1.5 var(--sans); color: var(--ink-2); }
+@media (max-width: 62rem) { caption > span { display: block; position: sticky; left: 0; width: calc(100vw - 2.5rem); max-width: 100%; } }
+caption b { color: var(--ink); }
 .res { min-width: 56rem; font-size: 0.8125rem; }
 .res th, .res td { padding: 0.38rem 0.42rem; }
-.res td.ctl { color: var(--ink-2); }
-.res td.ctl.best { color: var(--ink); }
-.res tr.sub th, .data-t tr.sub th {
-  padding-top: 0.85rem; font: 600 0.6875rem/1 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3);
-}
-.res tr.is-human > * { background: var(--wash); font-weight: 600; }
-.res sup, .dl sup { font-size: 0.72em; }
+.res tr.sub th { padding-top: 0.5rem; font: italic 400 0.8125rem/1.3 var(--sans); color: var(--ink); text-align: left; }
+.res tr.sub:not(:first-child) > * { border-top: 1px solid var(--ink); }
+.res sup { font-size: 0.72em; }
 
-/* ---------- dot rows: Figures 4, 5 and 7 ---------- */
+/* ---------- dot rows: the ISI illustration ---------- */
 .dumb { font-family: var(--sans); }
 .dumb-legend { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; margin: 0 0 0.8rem; padding: 0; list-style: none; font: 500 0.8rem/1.3 var(--sans); color: var(--ink-2); }
 .dumb-legend li { display: inline-flex; align-items: center; gap: 0.4rem; margin: 0; }
@@ -112,38 +126,12 @@ svg.teaser .bubble path { fill: var(--surface); stroke: var(--ink); stroke-width
 .isi-ends .dt { display: flex; justify-content: space-between; align-items: flex-end; }
 .isi-ends b { font: 500 0.75rem/1.2 var(--sans); color: var(--ink-2); }
 .dumb .dumb-rows .dl sup { color: var(--ink-2); }
-/* Figure 7: original (hollow) vs refined (filled) */
-.m-orig { --c: transparent; }
-.m-ref { --c: var(--ink); }
-.dumb-legend .m-orig::before { background: none; box-shadow: inset 0 0 0 2px var(--ink-2); }
-.dt .dot.m-orig { z-index: 1; background: transparent; box-shadow: inset 0 0 0 2px var(--ink-2); }
-.dumb.prompt .dumb-rows li, .dumb.prompt .dumb-axis { grid-template-columns: minmax(8.5rem, 12.5rem) 1fr 8.5rem; }
 @media (max-width: 40rem) {
   .dumb-rows li, .dumb-axis, .isi-ends { grid-template-columns: 6.8rem 1fr 3.4rem; gap: 0.6rem; }
-  .dumb.prompt .dumb-rows li, .dumb.prompt .dumb-axis { grid-template-columns: 6.8rem 1fr 6.8rem; }
   .dl { font-size: 0.78rem; }
   .isi-ends b { font-size: 0.68rem; }
 }
 
-/* ---------- Figure 6: scatter ---------- */
-svg.sc { min-width: 40rem; }
-svg.sc .grid { stroke: var(--rule); stroke-width: 1; }
-svg.sc .axis { stroke: var(--rule-2); stroke-width: 1; }
-svg.sc .tick, svg.sc .axis-title { fill: var(--ink-2); font-size: 12px; }
-svg.sc .ref { stroke: var(--ink-3); stroke-width: 1.5; stroke-dasharray: 6 4; }
-svg.sc .ref-t { fill: var(--ink-2); font-size: 11.5px; }
-svg.sc .goal { fill: var(--wash); stroke: var(--rule-2); stroke-dasharray: 3 3; }
-svg.sc .goal-t { fill: var(--ink-2); font-size: 12px; font-weight: 600; }
-svg.sc .pt .dot { fill: var(--ink-2); stroke: var(--bg); stroke-width: 2; }
-svg.sc .pt .hollow { fill: var(--bg); stroke: var(--ink-2); stroke-width: 2; }
-svg.sc .pt text { fill: var(--ink); font-size: 12.5px; }
-svg.sc .pt .base-t { fill: var(--ink-2); font-size: 11.5px; }
-svg.sc .human .dot { fill: var(--ink); }
-svg.sc .human-t { font-weight: 600; }
-svg.sc .hit { fill: transparent; }
-
 /* ---------- cards ---------- */
 .cards.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (max-width: 52rem) { .cards.two { grid-template-columns: 1fr; } }
-.dumb-axis .dv-h { font: 400 0.72rem/1 var(--sans); color: var(--ink-2); }
-svg.sc .lead { fill: none; stroke: var(--ink-3); stroke-width: 1; }
