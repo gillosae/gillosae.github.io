@@ -17,8 +17,8 @@
     { "airline": "IB", "date": "2019-01-21", "from": "MAD", "to": "LHR" },
     { "airline": "CX", "date": "2019-01-21", "from": "LHR", "to": "HKG" },
     { "airline": "CX", "date": "2019-01-21", "from": "HKG", "to": "ICN" },
-    { "airline": "custom-air-seoul", "date": "2019-07-13", "from": "ICN", "to": "BKI", "aircraft": "A321" },
-    { "airline": "custom-air-seoul", "date": "2019-07-18", "from": "BKI", "to": "ICN", "aircraft": "A321" },
+    { "airline": "RS", "date": "2019-07-13", "from": "ICN", "to": "BKI", "aircraft": "A321" },
+    { "airline": "RS", "date": "2019-07-18", "from": "BKI", "to": "ICN", "aircraft": "A321" },
     { "airline": "KE", "date": "2023-07-07", "time": "11:25", "from": "ICN", "to": "FRA", "flightNumber": "KE945", "seat": "52J", "terminal": "2", "gate": "255", "boarding": "Zone 2" },
     { "airline": "KE", "date": "2023-07-27", "time": "18:50", "from": "PRG", "to": "ICN", "flightNumber": "KE970", "seat": "52J", "gate": "B8", "boarding": "Zone 2" },
     { "airline": "LJ", "date": "2023-12-28", "time": "17:20", "from": "ICN", "to": "FUK", "flightNumber": "LJ265", "fareClass": "Y", "seat": "32F", "gate": "260", "boarding": "Zone A" },
@@ -37,8 +37,9 @@
     { "airline": "Y4", "date": "2024-11-24", "from": "TGZ", "to": "MEX", "flightNumber": "Y4263", "seat": "17B", "gate": "A-6", "boarding": "Zone 1" },
     { "airline": "VB", "date": "2024-11-29", "time": "07:20", "from": "MEX", "to": "JFK", "flightNumber": "VB100", "seat": "13D", "gate": "35", "boarding": "Zone 7" },
     { "airline": "KE", "date": "2024-12-03", "time": "12:00", "from": "JFK", "to": "ICN", "flightNumber": "KE082", "seat": "56A", "gate": "5", "boarding": "Zone 2" },
-    { "airline": "custom-parata-air", "date": "2025-12-24", "from": "ICN", "to": "NRT" },
-    { "airline": "custom-parata-air", "date": "2025-12-29", "time": "13:35", "from": "NRT", "to": "ICN", "flightNumber": "WE502", "aircraft": "A332", "cabinClass": "premium_economy", "fareClass": "Comfort Plus", "seat": "25D", "gate": "64" },
+    { "airline": "BX", "date": "2025-05-06", "time": "13:10", "from": "CJU", "to": "GMP", "flightNumber": "BX8028", "price": 117700, "currency": "KRW" },
+    { "airline": "WE", "date": "2025-12-24", "from": "ICN", "to": "NRT" },
+    { "airline": "WE", "date": "2025-12-29", "time": "13:35", "from": "NRT", "to": "ICN", "flightNumber": "WE502", "aircraft": "A332", "cabinClass": "premium_economy", "fareClass": "Comfort Plus", "seat": "25D", "gate": "64" },
     { "airline": "7C", "date": "2026-03-15", "from": "ICN", "to": "DAD" },
     { "airline": "7C", "date": "2026-03-20", "time": "01:30", "from": "DAD", "to": "ICN", "flightNumber": "7C2218", "fareClass": "E", "seat": "20F", "gate": "9", "boarding": "Zone 2" },
     { "airline": "OZ", "date": "2026-05-02", "time": "11:50", "from": "ICN", "to": "BCN", "flightNumber": "OZ511", "aircraft": "A359", "seat": "19K", "boarding": "Zone 3" },
@@ -55,7 +56,5 @@
   "hiddenAirlines": [
   ],
   "customAirlines": [
-    { "id": "custom-air-seoul", "name": "Air Seoul", "iata": "RS", "country": "South Korea", "flag": "🇰🇷" },
-    { "id": "custom-parata-air", "name": "Parata Air", "iata": "WE", "country": "South Korea", "flag": "🇰🇷" }
   ]
 }
