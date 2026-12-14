@@ -37,7 +37,7 @@ toc:
   <div class="scroll-x">
 <svg class="dgm pfig f1" viewBox="60 38 1275 450" role="img" aria-labelledby="f1-t f1-d">
   <title id="f1-t">Emotion inferring process of Healing Incantation in Tangled</title>
-  <desc id="f1-d">Four lyric lines, each with three emotion tags, one per scene. Scene 1, Gothel, who is greedy and evil, finds the treasure she longed for: eager, content, eager, proud. Scene 2, Rapunzel, who is cheerful, loving and freedom-hungry, takes a breather after escaping from chasers: peaceful, sensitive, hopeful, hopeful. Scene 3, Rapunzel, whose lover is dying in front of her: despair, grief, grief, powerless. The global persona and the scene context feed the tags; on the right, a dark panel with a play icon stands in for a still from each scene, which is not reproduced.</desc>
+  <desc id="f1-d">Four lyric lines, each with three emotion tags, one per scene. Scene 1, Gothel, who is greedy and evil, finds the treasure she longed for: eager, content, eager, proud. Scene 2, Rapunzel, who is cheerful, loving and freedom-hungry, takes a breather after escaping from chasers: peaceful, sensitive, hopeful, hopeful. Scene 3, Rapunzel, whose lover is dying in front of her: despair, grief, grief, powerless. The global persona and the scene context feed the tags; on the right, a dark video panel marks each scene.</desc>
   <defs><marker id="f1-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 10 5 0 10 3 5z" fill="currentColor"/></marker></defs>
   <rect class="pbox" x="68" y="48" width="874" height="197"/>
   <g class="lyr" font-size="27" font-style="italic"><text x="92" y="102">Flower gleam and glow</text><text x="92" y="138">Let your power shine</text><text x="92" y="174">Make the clock reverse</text><text x="92" y="209">Bring back what once was mine</text></g>
@@ -79,7 +79,7 @@ toc:
 </svg>
 </div>
 
-  <figcaption id="cap-reprise"><b>Figure 1. Emotion inferring process of ‘Healing Incantation’ in ‘Tangled.’</b> (paper, Figure 1). The four lines return in three scenes. Given each singer's global persona and a summary of the scene, the Emosical pipeline tags every performance differently. The colour of a tag marks its scene, not its emotion. The film stills are not reproduced.</figcaption>
+  <figcaption id="cap-reprise"><b>Figure 1. Emotion inferring process of ‘Healing Incantation’ in ‘Tangled.’</b> (paper, Figure 1). The four lines return in three scenes. Given each singer's global persona and a summary of the scene, the Emosical pipeline tags every performance differently. The colour of a tag marks its scene, not its emotion.</figcaption>
 </figure>
 
 <ul class="stats" aria-label="Emosical in numbers">
@@ -281,7 +281,7 @@ toc:
 </svg>
 </div>
 
-  <figcaption id="cap-pipeline"><b>Figure 4. Dataset collection pipeline of Emosical</b> (paper, Figure 3). The released subtitle files are the corrected ones from the timestamp step, so anyone with a copy of the films can rebuild the clips. The film frame is not reproduced.</figcaption>
+  <figcaption id="cap-pipeline"><b>Figure 4. Dataset collection pipeline of Emosical</b> (paper, Figure 3). The released subtitle files are the corrected ones from the timestamp step, so anyone with a copy of the films can rebuild the clips.</figcaption>
 </figure>
 
 <p>Two steps needed people most. Public subtitles are timed for reading, so we first aligned every line automatically with Gentle <a class="cite" href="#ref-gentle">(Hawkins et al., 2024)</a> and then corrected each one by hand. Speaker identification was harder still. Our clips mix speech and singing from the same performers, a cross-genre setting that is known to trouble speaker models <a class="cite" href="#ref-cnceleb">(Li et al., 2022)</a>. The only public pretrained cross-genre model, WeSpeaker <a class="cite" href="#ref-wespeaker">(Wang et al., 2023)</a>, was trained on Chinese, so we checked every assignment and fixed it where needed. For the audio itself we used Demucs <a class="cite" href="#ref-demucs">(Rouard et al., 2023)</a> to isolate the voices and SGMSE <a class="cite" href="#ref-sgmse">(Richter et al., 2023)</a> to denoise the clips that needed it.</p>
@@ -463,7 +463,7 @@ toc:
 </svg>
     <p class="wheel-read" aria-hidden="true"><b>Emotion wheel</b> <span>point at a segment</span></p>
   </div>
-  <figcaption id="cap-wheel"><b>Figure 6. 128 emotion wheels with 7 primary, 40 secondary, and 81 tertiary emotions</b> (paper, Figure 4), after <a class="cite" href="#ref-roberts">Roberts (2024)</a>. A few words appear on two branches: overwhelmed, embarrassed, inferior and disappointed. Point at a segment to trace its branch. The colours of the primary emotions are used for that emotion everywhere on this page. <a href="/assets/images/emosical/emotion-wheel.svg" download>Download the wheel as SVG</a>.</figcaption>
+  <figcaption id="cap-wheel"><b>Figure 6. 128 emotion wheels with 7 primary, 40 secondary, and 81 tertiary emotions</b> (paper, Figure 4), after <a class="cite" href="#ref-roberts">Roberts (2024)</a>. A few words appear on two branches: overwhelmed, embarrassed, inferior and disappointed. Point at a segment to trace its branch. <a href="/assets/images/emosical/emotion-wheel.svg" download>Download the wheel as SVG</a>.</figcaption>
 </figure>
 
 <details class="wheel-details">
@@ -674,7 +674,7 @@ toc:
 <g class="f-bad" data-tip="Bad · 4.3% of all tags"><rect x="648.58" y="6" width="29.93" height="66"/><text x="663.55" y="35" text-anchor="middle" class="d-n">Bad</text><text x="663.55" y="51" text-anchor="middle" class="d-v">4.3%</text></g>
 <g class="f-disgusted" data-tip="Disgusted · 2.8% of all tags"><rect x="678.51" y="6" width="19.49" height="66"/><text x="688.26" y="35" text-anchor="middle" class="d-n">D</text><text x="688.26" y="51" text-anchor="middle" class="d-v">2%</text></g>
 </svg></div>
-  <figcaption id="cap-dist"><b>Figure 8. The distribution of primary emotion labels</b> (paper, Figure 5). The last segment is disgusted; the paper prints its label clipped, as “D 2%”.</figcaption>
+  <figcaption id="cap-dist"><b>Figure 8. The distribution of primary emotion labels</b> (paper, Figure 5). D: disgusted.</figcaption>
 </figure>
 
 <h2 id="baseline"><span class="no" aria-hidden="true">07</span>A first voice tagger</h2>
@@ -839,7 +839,6 @@ toc:
 <p class="small muted">This work was partly supported by Institute of Information &amp; Communications Technology Planning &amp; Evaluation (IITP) grants funded by the Korea government (MSIT): No. RS-2021-II211343, Artificial Intelligence Graduate School Program (Seoul National University), and No. RS-2022-II220320, Artificial intelligence research about cross-modal dialogue modeling for one-on-one multimodal interactions.</p>
 
 <h3 id="references">References</h3>
-<p class="small muted">Selected works mentioned on this page; the full list is in the paper.</p>
 <ol class="refs">
   <li id="ref-verbalize">Bhattacharya, A., Singla, Y. K., Krishnamurthy, B., Shah, R. R. and Chen, C. (2023). <b>A video is worth 4096 tokens: verbalize videos to understand them in zero shot.</b> <a href="https://arxiv.org/abs/2305.09758">arXiv:2305.09758</a>.</li>
   <li id="ref-gpt">Brown, T. et al. (2020). <b>Language models are few-shot learners.</b> NeurIPS 33.</li>
