@@ -199,6 +199,45 @@
     .mapbox { background: color-mix(in srgb, var(--accent) 9%, var(--bg)); }
     .mapbox svg { height: 320px; }
   }
+  .mright { display: inline-flex; align-items: center; gap: 6px; }
+  .mapfs.fs { position: fixed; inset: 0; z-index: 90; background: var(--bg); overflow: hidden; }
+  .mapfs.fs .mapbox { position: absolute; inset: 0; border-radius: 0; background: color-mix(in srgb, var(--accent) 9%, var(--bg)); }
+  .mapfs.fs .mapbox svg { height: 100%; }
+  .mapfs.fs .mapbox svg:focus-visible { border-radius: 0; }
+  .mapfs.fs .mtool, .mapfs.fs .mright { display: contents; }
+  .mapfs.fs .mplay { position: absolute; z-index: 5; margin: 0; top: calc(12px + env(safe-area-inset-top)); left: calc(12px + env(safe-area-inset-left)); }
+  .mapfs.fs .mrg { position: absolute; z-index: 5; top: calc(56px + env(safe-area-inset-top)); left: calc(12px + env(safe-area-inset-left)); right: calc(64px + env(safe-area-inset-right)); }
+  .mapfs.fs .mzm { position: absolute; z-index: 5; right: calc(12px + env(safe-area-inset-right)); top: 50%; transform: translateY(-50%); flex-direction: column; align-items: center; }
+  .mapfs.fs #fs-btn { position: absolute; z-index: 5; top: calc(12px + env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right)); }
+  .mapfs.fs .chip:not([aria-pressed="true"]):not(.go), .mapfs.fs .zb { background: color-mix(in srgb, var(--bg) 86%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: var(--shadow); }
+  .mapfs.fs .mcap { left: calc(12px + env(safe-area-inset-left)); top: auto; bottom: calc(12px + env(safe-area-inset-bottom)); }
+  @media (max-width: 600px) { .mapfs.fs .mcap { top: auto; left: calc(10px + env(safe-area-inset-left)); right: calc(10px + env(safe-area-inset-right)); bottom: calc(10px + env(safe-area-inset-bottom)); } }
+  .mplay { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+  .chip.go { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .chip.go:hover { color: #fff; border-color: var(--accent); opacity: .9; }
+  .zb[hidden] { display: none; }
+  .mapbox .trail { pointer-events: none; filter: drop-shadow(0 0 3px color-mix(in srgb, var(--accent) 55%, transparent)); }
+  .mapbox .tr { fill: none; stroke: var(--accent); stroke-linecap: round; stroke-linejoin: round; }
+  .mapbox .pln { fill: var(--accent); stroke: var(--bg); stroke-width: 1.6; paint-order: stroke; stroke-linejoin: round; }
+  .mcap { position: absolute; z-index: 2; left: 12px; top: 12px; width: 300px; padding: 11px 14px 12px; border-radius: 14px;
+          background: color-mix(in srgb, var(--bg) 88%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+          border: 1px solid var(--line); box-shadow: var(--shadow); font-size: .72rem; }
+  .mcap[hidden], .mcap-in[hidden], .mcap-end[hidden] { display: none; }
+  .mcap-in { display: flex; gap: 12px; align-items: flex-start; }
+  .mcap .cy { font-family: 'Inter', sans-serif; font-size: 1.9rem; font-weight: 800; letter-spacing: -.04em; line-height: 1; }
+  .mcap .cb { min-width: 0; line-height: 1.4; }
+  .mcap .cd { color: var(--ink2); font-weight: 600; font-size: .68rem; }
+  .mcap .cr b { font-family: 'Inter', sans-serif; font-size: .92rem; font-weight: 800; letter-spacing: -.02em; }
+  .mcap .cc { color: var(--ink2); font-size: .68rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mcap .ca { display: flex; align-items: center; gap: 6px; margin-top: 3px; font-weight: 600; min-width: 0; }
+  .mcap .ca span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mcap-end { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .mcap-end b { font-size: .8rem; font-weight: 700; }
+  .mcap .cp { display: flex; align-items: center; gap: 10px; margin-top: 9px; }
+  .mcap .cp .n { font-size: .66rem; font-weight: 700; color: var(--ink2); white-space: nowrap; }
+  .mcap .cp i { flex: 1; height: 3px; border-radius: 99px; background: var(--line); overflow: hidden; }
+  .mcap .cp b { display: block; width: 100%; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); }
+  @media (max-width: 600px) { .mcap { left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; padding: 9px 12px 10px; } .mcap .cy { font-size: 1.6rem; } }
   .tip { position: absolute; z-index: 2; pointer-events: none; display: flex; align-items: center; gap: 9px; padding: 8px 12px 8px 10px; border-radius: 12px;
          background: var(--bg); color: var(--ink); border: 1px solid var(--line); font-size: .72rem; line-height: 1.4; white-space: nowrap; box-shadow: var(--shadow);
          opacity: 0; transition: opacity .12s; }
@@ -644,7 +683,7 @@
     'Dominican Republic':'Dominican Rep.', 'Central African Republic':'Central African Rep.', 'Equatorial Guinea':'Eq. Guinea',
     'South Sudan':'S. Sudan', 'Western Sahara':'W. Sahara', 'Falkland Islands':'Falkland Is.', 'Solomon Islands':'Solomon Is.' };
   var REGIONS = { all:null, asia:{ lon:[60,150], lat:[-12,52], p:{ lon:[98,145], lat:[-10,42] } }, eu:{ lon:[-12,42], lat:[34,62] }, am:{ lon:[-125,-55], lat:[-10,52] } };
-  var V = { z:1, tx:0, ty:0 }, PH = 0, PHONE = false, MAXZ = 8, MI = null, engaged = false, animId = 0;
+  var FS = { on:false, api:false }, V = { z:1, tx:0, ty:0 }, PH = 0, PHONE = false, MAXZ = 8, MI = null, engaged = false, animId = 0;
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   function wrapLon(l){ return ((l + LAND.rot + 540) % 360) - 180; }
   function ne1(lon, lat){
@@ -688,15 +727,16 @@
     var vb = LAND.vb, rect = MI.svg.getBoundingClientRect(), w = rect.width || vb[2], s = vb[2] / w, z = V.z;
     var sx = function(x){ return vb[0] + z*(x - vb[0]) + V.tx; }, sy = function(y){ return vb[1] + z*(y - vb[1]) + V.ty; };
     MI.scene.setAttribute('transform', 'translate(' + (vb[0]+V.tx).toFixed(2) + ' ' + (vb[1]+V.ty).toFixed(2) + ') scale(' + z.toFixed(4) + ') translate(' + (-vb[0]) + ' ' + (-vb[1]) + ')');
-    MI.svg.style.touchAction = PHONE ? 'pan-y' : (z > 1.02 ? 'none' : 'pan-y');
+    MI.svg.style.touchAction = FS.on ? 'none' : PHONE ? 'pan-y' : (z > 1.02 ? 'none' : 'pan-y');
     MI.zin.disabled = z >= MAXZ - 0.01; MI.zout.disabled = z <= 1.01;
-    if (apRoutes){
+    if (apRoutes && !PL.active){
       MI.routes.forEach(function(R){
         R.el.setAttribute('d', R.segs.map(function(sg){
           return sg.map(function(p, i){ return (i ? 'L' : 'M') + sx(p[0]).toFixed(1) + ' ' + sy(p[1]).toFixed(1); }).join('');
         }).join(''));
       });
     }
+    if (PL.active && PL.fl) plRender(sx, sy, s);
     var small = w < 560, placed = [], lim = z < 1.6 ? 3 : z < 3 ? 2 : 1;
     var pxs = MI.dots.map(function(D){
       var X = sx(D.p[0]), Y = sy(D.p[1]);
@@ -730,8 +770,9 @@
     if (!MI) return;
     var vb = LAND.vb, rc = MI.svg.getBoundingClientRect(), w = rc.width || vb[2], s = vb[2] / w, small = w < 560;
     PHONE = !!(window.matchMedia && matchMedia('(max-width: 600px)').matches);
-    var ph = PHONE && rc.height ? vb[2] * rc.height / w : vb[3];
-    if (Math.abs(ph - PH) > .01){ PH = ph; MI.svg.setAttribute('viewBox', vb[0] + ' ' + vb[1] + ' ' + vb[2] + ' ' + PH.toFixed(2)); clampV(); }
+    var ph = (PHONE || FS.on) && rc.height ? vb[2] * rc.height / w : vb[3], oldPH = PH;
+    if (Math.abs(ph - PH) > .01){ PH = ph; if (oldPH > 0) V.ty += (PH - oldPH) / 2; MI.svg.setAttribute('viewBox', vb[0] + ' ' + vb[1] + ' ' + vb[2] + ' ' + PH.toFixed(2)); clampV();
+      if (PL.active && PL.fl && PL.cam && PL.phase === 'cam') PL.cam.b = plTarget(PL.fl[PL.i]); }
     MI.dots.forEach(function(D){
       var rp = Math.min(small ? 7 : 10, small ? 2.4 + 0.9*Math.sqrt(D.n) : 3.4 + 1.3*Math.sqrt(D.n));
       D.rp = rp;
@@ -740,6 +781,7 @@
       D.el.querySelector('.h').setAttribute('r', (Math.max(rp + 3, 12) * s).toFixed(2));
     });
     MI.routes.forEach(function(R){ R.el.setAttribute('stroke-width', (R.w * s).toFixed(2)); });
+    if (PL.trail) PL.trail.forEach(function(T){ T.st = ''; });
     MI.labs.forEach(function(t){ t.setAttribute('font-size', ((small ? 10 : 11) * s).toFixed(2)); t.setAttribute('stroke-width', (3 * s).toFixed(2)); });
     layout();
   }
@@ -805,22 +847,32 @@
     box.innerHTML =
       '<div class="mstats"><div class="ms"><span>총 비행 거리</span><b class="n">약 ' + num(st.tot) + ' km</b><i>지구 ' + (st.tot / (2*Math.PI*6371)).toFixed(1) + '바퀴</i></div>' +
       '<div class="ms"><span>가장 긴 비행</span><b class="n">' + sub + '</b><i class="n">' + (st.best ? num(st.best.k) + ' km' : '') + '</i></div></div>' +
+      '<div class="mapfs" id="mapfs" role="group" aria-label="가본 공항 지도 영역"><div class="mplay"><button class="chip go" id="pl-btn" aria-label="여정 재생 시작">▶ 시작</button><button class="zb" id="pl-stop" aria-label="재생 중지하고 처음으로" hidden>⏹</button>' +
+      '<button class="chip" id="pl-sp" aria-label="1× 재생 속도, 누르면 바뀌어요">1×</button></div>' +
       '<div class="mtool"><div class="mrg" role="group" aria-label="지역 바로가기">' + BTN + 'all">전체</button>' + BTN + 'asia">아시아</button>' + BTN + 'eu">유럽</button>' + BTN + 'am">미주</button></div>' +
-      '<div class="mzm"><button class="chip" id="rt-btn" aria-pressed="false">경로</button>' +
+      '<div class="mright"><div class="mzm"><button class="chip" id="rt-btn" aria-pressed="false">경로</button>' +
       '<button class="zb" id="z-out" aria-label="축소">&minus;</button><button class="zb" id="z-in" aria-label="확대">+</button>' +
-      '<button class="zb" id="z-rs" aria-label="처음 보기로 되돌리기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4.5h4.5"/></svg></button></div></div>' +
+      '<button class="zb" id="z-rs" aria-label="처음 보기로 되돌리기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4.5h4.5"/></svg></button></div>' +
+      '<button class="zb" id="fs-btn" aria-label="지도 전체 화면"><svg viewBox="0 0 24 24" aria-hidden="true">' + FS_IN + '</svg></button></div></div>' +
       '<div class="mapbox" id="mapbox"><svg id="ap-svg" viewBox="' + vb.join(' ') + '" role="group" tabindex="0" aria-label="가본 공항 ' + apList.length + '곳 지도" aria-describedby="map-help">' +
       '<defs><clipPath id="ap-clip"><path d="' + LAND.outline + '"/></clipPath></defs>' +
       '<g id="ap-scene"><path class="sea" d="' + LAND.outline + '"/><path class="grat" clip-path="url(#ap-clip)" d="' + LAND.grat + '"/><g class="cty" clip-path="url(#ap-clip)">' +
       LAND.c.map(function(c){ return '<path' + (vis[c[0]] ? ' class="vis"' : '') + ' d="' + c[1] + '"/>'; }).join('') + '</g></g>' +
-      '<g id="ap-routes" aria-hidden="true"></g><g id="ap-dots"></g><g id="ap-labs" aria-hidden="true"></g></svg>' +
-      '<div class="tip" id="ap-tip" aria-hidden="true"></div><div class="maphint" id="ap-hint" aria-hidden="true">두 손가락으로 지도를 움직여요</div></div>' +
+      '<g id="ap-routes" aria-hidden="true"></g><g id="ap-trail" class="trail" aria-hidden="true" style="display:none"></g><g id="ap-dots"></g><g id="ap-labs" aria-hidden="true"></g>' +
+      '<g id="ap-plane" aria-hidden="true" style="display:none"><path class="pln" transform="rotate(90 12 12)" d="' + PLANE_D + '"/></g></svg>' +
+      '<div class="mcap" id="ap-cap" hidden><div class="mcap-in" id="cap-info" aria-hidden="true"></div>' +
+      '<div class="mcap-end" id="cap-end" hidden><b id="cap-endt"></b><button class="chip" id="pl-again">다시 보기</button></div>' +
+      '<div class="cp" aria-hidden="true"><span class="n" id="cap-n"></span><i><b id="cap-bar"></b></i></div></div>' +
+      '<div class="tip" id="ap-tip" aria-hidden="true"></div><div class="maphint" id="ap-hint" aria-hidden="true">두 손가락으로 지도를 움직여요</div></div></div>' +
       '<div class="map-leg"><span class="lg"><i class="d d1"></i><i class="d d2"></i><i class="d d3"></i>방문 횟수</span><span class="lg"><i class="swc"></i>가본 나라</span>' +
       '<span class="lg"><i class="ln"></i>비행 경로 (굵을수록 자주)</span></div>' +
       '<p class="sr-only" id="map-help">지도 위에서 더하기와 빼기 키로 확대와 축소, 방향키로 이동할 수 있어요. 공항 점에서 Enter를 누르면 비행 기록이 열려요. 같은 내용이 목록에도 있어요.</p>';
     var svg = document.getElementById('ap-svg'), scene = document.getElementById('ap-scene');
     var gR = document.getElementById('ap-routes'), gD = document.getElementById('ap-dots'), gL = document.getElementById('ap-labs');
-    MI = { svg:svg, scene:scene, routes:[], dots:[], labs:[], zin:document.getElementById('z-in'), zout:document.getElementById('z-out') };
+    MI = { svg:svg, scene:scene, routes:[], dots:[], labs:[], zin:document.getElementById('z-in'), zout:document.getElementById('z-out'),
+      plane:document.getElementById('ap-plane'), trail:document.getElementById('ap-trail'),
+      cap:{ root:document.getElementById('ap-cap'), info:document.getElementById('cap-info'), end:document.getElementById('cap-end'), endText:document.getElementById('cap-endt'), n:document.getElementById('cap-n'), bar:document.getElementById('cap-bar') } };
+    plBindUI(box); fsBind();
     var mk = function(tag, at){ var el = document.createElementNS(NS, tag); for (var k in at) el.setAttribute(k, at[k]); return el; };
     Object.keys(pairs).sort(function(a,b){ return pairs[a]-pairs[b]; }).forEach(function(k, i){
       var p = k.split('-'), a = apBy[p[0]], b = apBy[p[1]];
@@ -860,13 +912,14 @@
     svg.addEventListener('focusin', function(ev){ var g = dotOf(ev); if (g) showTip(g); engaged = true; });
     svg.addEventListener('focusout', function(){ hideTip(); });
     svg.addEventListener('click', function(ev){
-      var g = dotOf(ev); if (g && !moved){ hideTip(); open('ap', g.getAttribute('data-id')); }
+      var g = dotOf(ev); if (g && !moved){ hideTip(); plPause(); if (FS.on && FS.api) fsExit(); open('ap', g.getAttribute('data-id')); }
     });
     var local = function(cx, cy){ var r = svg.getBoundingClientRect(); return [ (cx - r.left) / r.width * vb[2], (cy - r.top) / r.height * PH ]; };
     svg.addEventListener('keydown', function(ev){
       var g = dotOf(ev), W = vb[2], H = PH, k = ev.key;
-      if (g && (k === 'Enter' || k === ' ')){ ev.preventDefault(); hideTip(); open('ap', g.getAttribute('data-id')); return; }
+      if (g && (k === 'Enter' || k === ' ')){ ev.preventDefault(); hideTip(); plPause(); if (FS.on && FS.api) fsExit(); open('ap', g.getAttribute('data-id')); return; }
       if (ev.altKey || ev.ctrlKey || ev.metaKey) return;
+      if (['+','=','-','_','0','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].indexOf(k) >= 0) plPause();
       if (k === '+' || k === '=') zoomBy(1.6);
       else if (k === '-' || k === '_') zoomBy(1/1.6);
       else if (k === '0') home();
@@ -879,15 +932,15 @@
     });
     // wheel: zoom once the map is engaged (clicked / focused) or with Ctrl/Cmd (also a trackpad pinch), so the page still scrolls past it
     svg.addEventListener('wheel', function(ev){
-      if (!(engaged || ev.ctrlKey || ev.metaKey)) return;
+      if (!(engaged || FS.on || ev.ctrlKey || ev.metaKey)) return;
       ev.preventDefault(); cancelAnimationFrame(animId);
       var p = local(ev.clientX, ev.clientY), d = ev.deltaMode === 1 ? ev.deltaY * 16 : ev.deltaY;
-      zoomAt(V.z * Math.exp(-d * (ev.ctrlKey ? 0.01 : 0.0018)), p[0], p[1]);
+      plPause(); zoomAt(V.z * Math.exp(-d * (ev.ctrlKey ? 0.01 : 0.0018)), p[0], p[1]);
     }, { passive:false });
     mb.addEventListener('mouseleave', function(){ if (document.activeElement !== svg && !svg.contains(document.activeElement)) engaged = false; });
     svg.addEventListener('dblclick', function(ev){
       if (dotOf(ev)) return;
-      var p = local(ev.clientX, ev.clientY), z = Math.min(MAXZ, V.z * 2);
+      plPause(); var p = local(ev.clientX, ev.clientY), z = Math.min(MAXZ, V.z * 2);
       flyTo(z, p[0] - (p[0] - V.tx) * z / V.z, p[1] - (p[1] - V.ty) * z / V.z);
     });
     // drag / pinch. One finger drags only once zoomed in, so the page keeps scrolling at 1x.
@@ -909,40 +962,275 @@
       if (pinch && cnt() === 2){
         var q = Object.keys(ptrs).map(function(k){ return ptrs[k]; }), d = Math.hypot(q[0].x-q[1].x, q[0].y-q[1].y) || 1;
         var z = Math.max(1, Math.min(MAXZ, pinch.z * d / pinch.d)), m = local((q[0].x+q[1].x)/2, (q[0].y+q[1].y)/2);
-        V.z = z; V.tx = m[0] - (pinch.mx - pinch.tx) * z / pinch.z; V.ty = m[1] - (pinch.my - pinch.ty) * z / pinch.z;
+        plPause(); V.z = z; V.tx = m[0] - (pinch.mx - pinch.tx) * z / pinch.z; V.ty = m[1] - (pinch.my - pinch.ty) * z / pinch.z;
         clampV(); layout(); return;
       }
       if (!drag) return;
       var dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
-      if (drag.touch){ if (Math.hypot(dx, dy) > 8) showHint(); return; }
-      if (!moved && Math.hypot(dx, dy) > 4){ moved = true; try { svg.setPointerCapture(ev.pointerId); } catch (x) {} svg.classList.add('grab'); hideTip(); }
+      if (drag.touch && !FS.on){ if (Math.hypot(dx, dy) > 8) showHint(); return; }
+      if (!moved && Math.hypot(dx, dy) > 4){ moved = true; plPause(); try { svg.setPointerCapture(ev.pointerId); } catch (x) {} svg.classList.add('grab'); hideTip(); }
       if (moved){ V.tx = drag.tx + dx / r.width * vb[2]; V.ty = drag.ty + dy / r.height * PH; clampV(); layout(); }
     });
     var up = function(ev){
-      if (ev.type === 'pointercancel' && cnt() === 1 && !pinch && drag && drag.touch) showHint();
+      if (ev.type === 'pointercancel' && cnt() === 1 && !pinch && drag && drag.touch && !FS.on) showHint();
       delete ptrs[ev.pointerId]; svg.classList.remove('grab');
       if (cnt() < 2) pinch = null;
       if (cnt() === 0) drag = null;
       else if (cnt() === 1){ var k = Object.keys(ptrs)[0]; drag = { x:ptrs[k].x, y:ptrs[k].y, tx:V.tx, ty:V.ty, touch:ev.pointerType !== 'mouse' }; }
     };
     svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
-    document.getElementById('z-in').addEventListener('click', function(){ zoomBy(1.7); });
-    document.getElementById('z-out').addEventListener('click', function(){ zoomBy(1/1.7); });
-    document.getElementById('z-rs').addEventListener('click', function(){ home(); });
+    document.getElementById('z-in').addEventListener('click', function(){ plPause(); zoomBy(1.7); });
+    document.getElementById('z-out').addEventListener('click', function(){ plPause(); zoomBy(1/1.7); });
+    document.getElementById('z-rs').addEventListener('click', function(){ plPause(); home(); });
     Array.prototype.forEach.call(box.querySelectorAll('[data-rg]'), function(b){
-      b.addEventListener('click', function(){ fitRegion(b.getAttribute('data-rg')); });
+      b.addEventListener('click', function(){ plPause(); fitRegion(b.getAttribute('data-rg')); });
     });
     document.getElementById('rt-btn').addEventListener('click', function(){ setRoutes(!apRoutes, true); });
     document.getElementById('rt-btn').setAttribute('aria-pressed', apRoutes ? 'true' : 'false');
     if (window.ResizeObserver){
-      var w0 = 0;
-      new ResizeObserver(function(){ var w = svg.getBoundingClientRect().width; if (w && Math.abs(w - w0) > 1){ w0 = w; sizes(); } }).observe(svg);
+      var w0 = 0, h0 = 0;
+      new ResizeObserver(function(){ var r = svg.getBoundingClientRect(); if (r.width && (Math.abs(r.width - w0) > 1 || Math.abs(r.height - h0) > 1)){ w0 = r.width; h0 = r.height; sizes(); if (MI.fresh){ MI.fresh = false; home(true); } } }).observe(svg);
     }
-    V = { z:1, tx:0, ty:0 }; mapReady = true; sizes(); home(true);
+    V = { z:1, tx:0, ty:0 }; mapReady = true; MI.fresh = true; sizes(); home(true);
     if (apRoutes) MI.draw();
+  }
+  // ---- playback: a plane flies the flights one after another, oldest first
+  var PL = { active:false, run:false, ended:false, i:0, p:0, phase:'cam', el:0, speed:1, fl:null, trail:null, cam:null, raf:0, last:0, vk:'', after:'fly' };
+  var PLANE_D = 'M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z';
+  function plBuild(){
+    if (PL.fl) return;
+    var all0 = mine.flights || [], key = function(f){ return (f.date||'') + ' ' + (f.time||''); };
+    PL.fl = all0.filter(function(f){ var a = apBy[f.from], b = apBy[f.to]; return f.from !== f.to && a && b && a.lat != null && b.lat != null; })
+      .sort(function(x, y){ return key(x).localeCompare(key(y)) || all0.indexOf(x) - all0.indexOf(y); })
+      .map(function(f){
+        var a = apBy[f.from], b = apBy[f.to], segs = arc(a, b), P = [], brk = [], cum = [], tot = 0, bb = [1e9, 1e9, -1e9, -1e9];
+        segs.forEach(function(sg){ sg.forEach(function(q, j){
+          if (P.length){ var l = P[P.length-1]; if (j) tot += Math.hypot(q[0]-l[0], q[1]-l[1]); }
+          P.push(q); brk.push(j === 0); cum.push(tot);
+          bb = [Math.min(bb[0], q[0]), Math.min(bb[1], q[1]), Math.max(bb[2], q[0]), Math.max(bb[3], q[1])];
+        }); });
+        return { f:f, a:a, b:b, segs:segs, P:P, cum:cum, tot:tot || 1, bb:bb, km:hav(a, b) };
+      });
+    var g = document.getElementById('ap-trail'), NS = 'http://www.w3.org/2000/svg';
+    PL.trail = PL.fl.map(function(F){
+      var el = document.createElementNS(NS, 'path'); el.setAttribute('class', 'tr'); el.setAttribute('pathLength', 1); el.style.display = 'none'; g.appendChild(el);
+      return { el:el, segs:F.segs, dirty:true, st:'' };
+    });
+  }
+  function plD(sg, sx, sy){
+    return sg.map(function(s2){ return s2.map(function(p, i){ return (i ? 'L' : 'M') + sx(p[0]).toFixed(1) + ' ' + sy(p[1]).toFixed(1); }).join(''); }).join('');
+  }
+  function plPos(F, L){
+    var P = F.P, c = F.cum, i = 1;
+    L = Math.max(0, Math.min(F.tot, L));
+    while (i < P.length - 1 && c[i] < L) i++;
+    var j = i - 1, span = c[i] - c[j], t = span > 0 ? (L - c[j]) / span : 1;
+    return F.P.length < 2 ? P[0] : [P[j][0] + (P[i][0]-P[j][0]) * t, P[j][1] + (P[i][1]-P[j][1]) * t];
+  }
+  // called from layout(): redraw trail + plane for the current view
+  function plRender(sx, sy, s){
+    var key = V.z.toFixed(4) + V.tx.toFixed(2) + V.ty.toFixed(2) + PH.toFixed(1) + s.toFixed(4), changed = key !== PL.vk;
+    PL.vk = key;
+    var last = PL.ended ? PL.fl.length - 1 : PL.i;
+    for (var j = 0; j < PL.trail.length; j++){
+      var T = PL.trail[j];
+      if (j > last){ if (T.st !== 'off'){ T.el.style.display = 'none'; T.st = 'off'; } continue; }
+      var cur = j === last && !PL.ended, st = cur ? 'cur' : 'done';
+      if (T.st !== st){
+        T.st = st; T.el.style.display = ''; T.dirty = true;
+        T.el.setAttribute('stroke-width', ((cur ? 2.6 : 1.5) * s).toFixed(2)); T.el.setAttribute('stroke-opacity', cur ? '.95' : '.4');
+        T.el.style.strokeDasharray = cur ? '0 2' : 'none';
+      }
+      if (changed || T.dirty){ T.el.setAttribute('d', plD(T.segs, sx, sy)); T.dirty = false; }
+      if (cur) T.el.style.strokeDasharray = (PL.phase === 'step' || reduce ? 1 : PL.p) + ' 2';
+    }
+    var pl = MI.plane, F = PL.fl[PL.i];
+    if (!PL.active || PL.ended || reduce || !F){ pl.style.display = 'none'; return; }
+    var L = PL.p * F.tot, d = Math.max(F.tot * .015, .6), A = plPos(F, L - d), B = plPos(F, L + d), q = plPos(F, L);
+    if (Math.abs(A[0]-B[0]) + Math.abs(A[1]-B[1]) < 1e-6){ A = F.P[0]; B = F.P[F.P.length-1]; }
+    var ang = Math.atan2(B[1]-A[1], B[0]-A[0]) * 180 / Math.PI, k = (PHONE ? 22 : 26) / 24 * s;
+    pl.style.display = '';
+    pl.setAttribute('transform', 'translate(' + sx(q[0]).toFixed(1) + ' ' + sy(q[1]).toFixed(1) + ') rotate(' + ang.toFixed(1) + ') scale(' + k.toFixed(4) + ') translate(-12 -12)');
+  }
+  function plTarget(F){
+    var vb = LAND.vb, rc = MI.svg.getBoundingClientRect(), s = vb[2] / (rc.width || vb[2]);
+    var pd = PHONE ? (FS.on ? [100, 60, 112, 22] : [26, 22, 96, 22]) : (FS.on ? [96, 84, 150, 40] : [150, 40, 40, 40]);
+    var padT = pd[0] * s, padR = pd[1] * s, padB = pd[2] * s, padL = pd[3] * s;
+    var bw = Math.max(F.bb[2] - F.bb[0], 8), bh = Math.max(F.bb[3] - F.bb[1], 8), W = vb[2];
+    var z = Math.max(1, Math.min(PHONE ? 6 : 5.5, (W - padL - padR) / bw, (PH - padT - padB) / bh));
+    var cx = padL + (W - padL - padR) / 2, cy = padT + (PH - padT - padB) / 2;
+    var t = clampT(z, cx - z * ((F.bb[0] + F.bb[2]) / 2 - vb[0]), cy - z * ((F.bb[1] + F.bb[3]) / 2 - vb[1]));
+    return { z:z, tx:t[0], ty:t[1] };
+  }
+  function plDate(d){ var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d || ''); return m ? [+m[1], +m[2], +m[3]] : null; }
+  function plCaption(){
+    var F = PL.fl[PL.i], f = F.f, a = air.filter(function(x){ return x.id === f.airline; })[0], dd = plDate(f.date), cap = MI.cap;
+    var ac = apBy[f.from], bc = apBy[f.to], al = f.airline
+      ? (a ? tile(a, false).replace('class="tile"', 'class="tile sm"') : '') + '<span>' + e(a ? a.name : f.airline) + (f.flightNumber ? ' · ' + e(f.flightNumber) : '') + '</span>'
+      : (f.flightNumber ? '<span>' + e(f.flightNumber) + '</span>' : '');
+    cap.info.innerHTML = '<div class="cy n">' + (dd ? dd[0] : '') + '</div><div class="cb"><div class="cd n">' + e(f.date || '') + (f.time ? ' · ' + e(f.time) : '') +
+      '</div><div class="cr"><b class="n">' + e(f.from) + ' → ' + e(f.to) + '</b></div><div class="cc">' + e((ac.city || '') + ' → ' + (bc.city || '')) + '</div>' +
+      (al ? '<div class="ca">' + al + '</div>' : '') + '</div>';
+    cap.n.textContent = (PL.i + 1) + ' / ' + PL.fl.length;
+    var s2 = dd ? dd[0] + '년 ' + dd[1] + '월 ' + dd[2] + '일, ' : '';
+    say(s2 + (ac.city || f.from) + '에서 ' + (bc.city || f.to) + '까지' + (a || f.airline ? ', ' + (a ? a.name : f.airline) + (f.flightNumber ? ' ' + f.flightNumber : '') : (f.flightNumber ? ', ' + f.flightNumber : '')));
+  }
+  function plBar(){ MI.cap.bar.style.transform = 'scaleX(' + Math.min(1, (PL.i + (PL.phase === 'land' || PL.ended ? 1 : PL.p)) / PL.fl.length).toFixed(4) + ')'; }
+  function plUI(){
+    var b = document.getElementById('pl-btn'), st = document.getElementById('pl-stop'); if (!b) return;
+    var txt, lab;
+    if (!PL.active || PL.ended){ txt = '▶ 시작'; lab = '여정 재생 시작'; }
+    else if (PL.run){ txt = '⏸ 일시정지'; lab = '재생 일시정지'; }
+    else { txt = '▶ 계속'; lab = '재생 계속'; }
+    b.textContent = txt; b.setAttribute('aria-label', lab);
+    st.hidden = !PL.active;
+    MI.cap.root.hidden = !PL.active; MI.cap.info.hidden = PL.ended; MI.cap.end.hidden = !PL.ended;
+    document.getElementById('ap-routes').style.display = apRoutes && !PL.active ? '' : 'none';
+    MI.trail.style.display = PL.active ? '' : 'none';
+    if (!PL.active) MI.plane.style.display = 'none';
+  }
+  function plCam(to, dur){
+    if (reduce || !dur){ V.z = to.z; V.tx = to.tx; V.ty = to.ty; PL.cam = null; return false; }
+    var d = Math.abs(Math.log(to.z / V.z)), W = LAND.vb[2];
+    if (d < .05 && Math.abs(to.tx - V.tx) < 6 && Math.abs(to.ty - V.ty) < 6){ PL.cam = null; return false; }
+    PL.cam = { a:{ z:V.z, tx:V.tx, ty:V.ty }, b:to, dur:dur }; return true;
+  }
+  function plBegin(i, resume){
+    PL.i = i; var F = PL.fl[i];
+    if (!resume){ PL.p = 0; plCaption(); }
+    var moving = plCam(plTarget(F), PL.first ? 900 : 700); PL.first = false;
+    if (reduce){ PL.phase = 'step'; PL.p = 1; PL.el = 0; PL.cam = null; }
+    else { PL.phase = moving ? 'cam' : (PL.after === 'land' ? 'land' : 'fly'); PL.el = 0; }
+    plBar();
+  }
+  function plFinish(){
+    PL.run = false; PL.ended = true; cancelAnimationFrame(PL.raf);
+    var tot = PL.fl.reduce(function(s, F){ return s + F.km; }, 0);
+    MI.cap.endText.textContent = PL.fl.length + '회 비행 완료 · 약 ' + num(tot) + ' km';
+    say(PL.fl.length + '회 비행 완료, 약 ' + num(tot) + ' 킬로미터');
+    plUI(); plBar();
+    flyTo(1, 0, 0);
+    layout();
+  }
+  function plTick(now){
+    if (!PL.run) return;
+    var dt = Math.min(80, now - PL.last) * PL.speed; PL.last = now; PL.el += dt;
+    var F = PL.fl[PL.i];
+    if (PL.phase === 'cam'){
+      var u = Math.min(1, PL.el / PL.cam.dur), k = u < .5 ? 4*u*u*u : 1 - Math.pow(-2*u + 2, 3) / 2, a = PL.cam.a, b = PL.cam.b;
+      V.z = a.z + (b.z - a.z) * k; V.tx = a.tx + (b.tx - a.tx) * k; V.ty = a.ty + (b.ty - a.ty) * k;
+      if (u >= 1){ PL.phase = PL.after === 'land' ? 'land' : 'fly'; PL.el = 0; PL.after = 'fly'; }
+    } else if (PL.phase === 'fly'){
+      var dur = Math.max(1200, Math.min(4000, 1200 + F.km * .28)), x = Math.min(1, PL.el / dur);
+      PL.p = -(Math.cos(Math.PI * x) - 1) / 2;
+      if (x >= 1){ PL.p = 1; PL.phase = 'land'; PL.el = 0; }
+    } else if (PL.phase === 'land'){
+      if (PL.el >= 450) return plNext();
+    } else if (PL.phase === 'step'){
+      if (PL.el >= 1500) return plNext();
+    }
+    plBar(); layout();
+    PL.raf = requestAnimationFrame(plTick);
+  }
+  function plNext(){
+    if (PL.i + 1 >= PL.fl.length) return plFinish();
+    PL.after = 'fly'; plBegin(PL.i + 1); layout();
+    PL.raf = requestAnimationFrame(plTick);
+  }
+  function plRun(){ PL.run = true; PL.last = performance.now(); cancelAnimationFrame(PL.raf); PL.raf = requestAnimationFrame(plTick); plUI(); }
+  function plStart(){
+    plBuild(); if (!PL.fl.length) return;
+    cancelAnimationFrame(animId);
+    PL.active = true; PL.ended = false; PL.first = true; PL.after = 'fly'; PL.vk = '';
+    PL.trail.forEach(function(T){ T.st = ''; T.dirty = true; T.el.style.display = 'none'; });
+    plBegin(0); plRun(); layout();
+  }
+  function plPause(){
+    if (!PL.run) return;
+    PL.run = false; cancelAnimationFrame(PL.raf);
+    PL.after = PL.phase === 'land' ? 'land' : 'fly';
+    plUI();
+  }
+  function plResume(){
+    if (!PL.active || PL.run || PL.ended) return;
+    plBegin(PL.i, true); plRun(); layout();
+  }
+  function plStop(){
+    PL.run = false; cancelAnimationFrame(PL.raf);
+    PL.active = false; PL.ended = false;
+    plUI(); layout(); home();
+  }
+  function plBindUI(box){
+    var b = document.getElementById('pl-btn');
+    b.addEventListener('click', function(){
+      if (!PL.active || PL.ended) plStart(); else if (PL.run) plPause(); else plResume();
+    });
+    document.getElementById('pl-stop').addEventListener('click', plStop);
+    document.getElementById('pl-again').addEventListener('click', plStart);
+    var sp = document.getElementById('pl-sp');
+    sp.addEventListener('click', function(){
+      PL.speed = PL.speed === 1 ? 2 : PL.speed === 2 ? 4 : 1;
+      sp.textContent = PL.speed + '×'; sp.setAttribute('aria-label', PL.speed + '× 재생 속도, 누르면 바뀌어요');
+    });
+  }
+
+  // ---- fullscreen: the Fullscreen API where there is one, otherwise a fixed overlay over the page
+  var FS_IN = '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', FS_OUT = '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>';
+  function fsApply(on){
+    var el = document.getElementById('mapfs'), btn = document.getElementById('fs-btn'); if (!el) return;
+    if (on && !FS.on) FS.y = window.pageYOffset;
+    FS.on = on;
+    el.classList.toggle('fs', on);
+    el.setAttribute('role', on ? 'dialog' : 'group');
+    if (on) el.setAttribute('aria-modal', 'true'); else el.removeAttribute('aria-modal');
+    el.setAttribute('aria-label', on ? '지도 전체 화면' : '가본 공항 지도 영역');
+    btn.setAttribute('aria-label', on ? '전체 화면 끝내기' : '지도 전체 화면');
+    btn.firstChild.innerHTML = on ? FS_OUT : FS_IN;
+    document.documentElement.style.overflow = on && !FS.api ? 'hidden' : '';
+    sizes();
+    requestAnimationFrame(sizes);
+    btn.focus({ preventScroll: true });
+    if (!on) requestAnimationFrame(function(){ window.scrollTo(0, FS.y || 0); });
+  }
+  function fsEnter(){
+    var el = document.getElementById('mapfs'), rq = el.requestFullscreen || el.webkitRequestFullscreen;
+    var ok = !!rq && (document.fullscreenEnabled || document.webkitFullscreenEnabled);
+    FS.api = !!ok;
+    fsApply(true);
+    if (ok){
+      var fall = function(){ if (FS.on && FS.api && !document.fullscreenElement && !document.webkitFullscreenElement){ FS.api = false; fsApply(true); } };
+      try { var pr = rq.call(el); if (pr && pr.catch) pr.catch(fall); } catch (x) { fall(); }
+    }
+  }
+  function fsExit(){
+    if (!FS.on) return;
+    if (FS.api && (document.fullscreenElement || document.webkitFullscreenElement)){
+      var ex = document.exitFullscreen || document.webkitExitFullscreen;
+      try { var pr = ex.call(document); if (pr && pr.catch) pr.catch(function(){ fsApply(false); }); } catch (x) { fsApply(false); }
+    } else fsApply(false);
+  }
+  function fsBind(){
+    document.getElementById('fs-btn').addEventListener('click', function(){ if (FS.on) fsExit(); else fsEnter(); });
+    var chg = function(){ if (FS.on && FS.api && !document.fullscreenElement && !document.webkitFullscreenElement) fsApply(false); };
+    document.addEventListener('fullscreenchange', chg); document.addEventListener('webkitfullscreenchange', chg);
+    // capture phase: this sees the sheet's state before the sheet's own Escape handler closes it
+    document.addEventListener('keydown', function(ev){
+      if (!FS.on) return;
+      var ov = document.getElementById('ov'); if (ov.classList.contains('open')) return;
+      if (ev.key === 'Escape' && !FS.api){ ev.preventDefault(); fsExit(); }
+      else if (ev.key === 'Tab'){
+        var el = document.getElementById('mapfs');
+        var f = Array.prototype.filter.call(el.querySelectorAll('button, [tabindex="0"]'), function(x){ return !x.disabled && !x.hidden && x.getClientRects().length; });
+        if (!f.length) return;
+        var i = f.indexOf(document.activeElement);
+        if (ev.shiftKey && i <= 0){ ev.preventDefault(); f[f.length-1].focus(); }
+        else if (!ev.shiftKey && (i === f.length - 1 || i < 0)){ ev.preventDefault(); f[0].focus(); }
+      }
+    }, true);
   }
   function setView(v, save){
     apView = v;
+    if (v !== 'map' && typeof plPause === 'function') plPause();
     if (save) store('flying.apView', v);
     Array.prototype.forEach.call(document.querySelectorAll('#ap-view .opt'), function(b){
       var on = b.getAttribute('data-view') === v;
@@ -963,7 +1251,7 @@
     if (save) store('flying.apRoutes', on ? '1' : '0');
     var b = document.getElementById('rt-btn'); if (b) b.setAttribute('aria-pressed', on ? 'true' : 'false');
     if (MI){
-      document.getElementById('ap-routes').style.display = on ? '' : 'none';
+      document.getElementById('ap-routes').style.display = on && !PL.active ? '' : 'none';
       if (on){ layout(); if (first && !MI.drawn){ MI.drawn = true; MI.draw(); } }
     }
   }
@@ -1173,6 +1461,7 @@
     var tabs = document.querySelectorAll('.tab');
     Array.prototype.forEach.call(tabs, function(t){
       t.addEventListener('click', function(){
+        if (typeof plPause === 'function') plPause();
         Array.prototype.forEach.call(tabs, function(y){
           y.classList.remove('active'); y.setAttribute('aria-selected', 'false'); y.tabIndex = -1;
         });
