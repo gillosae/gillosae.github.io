@@ -1,5 +1,5 @@
 /* ==========================================================================
-   IEEE TASLPRO Research Companion — Interactive Audio & HiDPI Visualization
+   Vocal Music under Phoneme-Conditional Analysis — Interactive Audio & Visualization
    Modules:
      1. Dynamic Corpus Metrics & Sticky Nav Observer
      2. Canonical Average Song Studio (15 Langs, 4-Mode Audio, 3-Track HiDPI Canvas,
@@ -765,7 +765,7 @@ function updateDynamicCorpusMetrics() {
   document.getElementById("metricSpeechVal").textContent = `${fmtInt(speechUtts)} Speech Utterances`;
   document.getElementById("metricSpeechSub").textContent = `${fmtInt(speechSyls)} Spoken Syllables · Mean Vocalise F0 r = ${meanF0Corr.toFixed(3)}`;
   document.getElementById("heroCorpusTag").textContent =
-    `${fmtInt(nLangs)} Languages · ${fmtInt(nSongs)} Real Vocal Tracks · ${fmtInt(nSegs)} Breath-Bounded Segments + Neural Studio Vocalise`;
+    `${fmtInt(nLangs)} Languages · ${fmtInt(nSongs)} Solo Vocal Tracks · ${fmtInt(nSegs)} Phrase Segments`;
 }
 
 /* ==========================================================================
@@ -3574,7 +3574,7 @@ document.getElementById("btnLiveDownloadWav")?.addEventListener("click", () => {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `taslpro_singing_${res.lang}_${liveMelodyId}_h1_${liveH1Intensity}.wav`;
+  a.download = `vocal_demo_${res.lang}_${liveMelodyId}_h1_${liveH1Intensity}.wav`;
   document.body.appendChild(a);
   a.click();
   a.remove();

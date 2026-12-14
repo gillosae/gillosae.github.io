@@ -1,6 +1,6 @@
 /* ==========================================================================
    Client-Side 15-Language Grapheme-to-Phoneme (G2P) & H1 Typological Analyzer
-   Supports native scripts + romanization across all 15 TASLPRO languages:
+   Supports native scripts + romanization across all 15 languages:
      ara, aze, cmn, eng, fin, fra, hin, hun, jpn, kor, spa, swe, tur, vie, yue
    ========================================================================== */
 
