@@ -56,7 +56,7 @@ const EMPIRICAL_LANG_REF = {
     lang_family: "Afroasiatic",
     regime: "Type A · Articulatory",
     primary_marker_type: "Pharyngeals & Emphatics",
-    marker_ipa: "/ʕ ħ tˤ dˤ sˤ zˤ/",
+    marker_ipa: "/ʕ ħ tˤ dˤ sˤ ðˤ/",
     marker_rate: 0.168,
     npvi: 47.8,
     melisma_rate: 0.184,
@@ -5241,7 +5241,7 @@ function updateSegAudioStageCaption(seg, mode) {
       seg && Array.isArray(seg.purification_steps) && seg.purification_steps.length
         ? seg.purification_steps.join(" → ")
         : "RoFormer Vocal Sep → Dereverb → Denoise → 48 kHz FlashSR";
-    el.textContent = `Stage 1b · Purified Plain Vocal (${steps})`;
+    el.innerHTML = `Stage 1b &middot; Purified Plain Vocal (${escapeHtml(steps)} &mdash; <strong>demo listening only; 0% SR used in statistical features</strong>)`;
   } else {
     el.textContent =
       "Stage 4 · Delexicalized Vocalise (RMVPE + Octave-Lattice Viterbi F0 → 48 kHz Studio /la/)";
@@ -5783,6 +5783,22 @@ async function boot() {
 
   if (abxManifest) {
     loadRandomAbxTrial();
+  }
+
+  const btnCopyBib = document.getElementById("btnCopyBibtex");
+  const bibCodeEl = document.getElementById("footerBibtexCode");
+  if (btnCopyBib && bibCodeEl) {
+    btnCopyBib.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(bibCodeEl.textContent || "");
+        btnCopyBib.textContent = "Copied ✓";
+        setTimeout(() => {
+          btnCopyBib.textContent = "Copy BibTeX";
+        }, 1800);
+      } catch (_err) {
+        btnCopyBib.textContent = "Select & Copy";
+      }
+    });
   }
 
   requestAnimationFrame(animationTick);

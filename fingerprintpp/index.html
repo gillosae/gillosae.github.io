@@ -56,7 +56,7 @@
           </div>
           <h2>Cumulative Counterfactual Profile</h2>
           <p>
-            Within-song CMN-debiased marker neutralization across <strong>10,575 L1 solo songs</strong> drops cross-linguistic accuracy from <strong>44.8% &rarr; 35.1%</strong> (LR) and <strong>47.9% &rarr; 37.8%</strong> (LightGBM; 10,000-perm excess <strong>+7.97% / +7.69%, <em>p</em> = 0.0001</strong>) and shrinks pairwise RBF MMD&sup2; <strong>6.0&times;</strong> more than matched random ablation.
+            Within-song CMN-debiased marker neutralization across <strong>10,575 L1 solo songs</strong> drops cross-linguistic accuracy from <strong>44.8% &rarr; 35.1%</strong> (LR) and <strong>47.9% &rarr; 37.8%</strong> (LightGBM; 10,000-perm excess <strong>+7.97&nbsp;pp / +7.69&nbsp;pp, <em>p</em> = 0.0001</strong>) and shrinks pairwise RBF MMD&sup2; <strong>6.0&times;</strong> more than matched random ablation.
           </p>
         </article>
 
@@ -70,6 +70,13 @@
             Buffered non-marker syllables (<code>dist &ge; 2</code>, 271,131 syllables) retain <strong>37.3%</strong> separability (5.59&times; chance). MRM (<em>R</em>&sup2; = 0.47, <em>p</em> = 0.0001) decouples phylogeny (<em>p</em> = 0.70) while tracking areal geography (&beta; = 0.70, <em>p</em> = 0.0001); Full profiles preserve both phylogeny (<em>p</em> = 0.001) and geography, and <strong>64 bilingual singers</strong> shift non-marker style cross-linguistically (78.8% concordance, <em>p</em> = 1.0&times;10<sup>&minus;8</sup>).
           </p>
         </article>
+      </div>
+
+      <!-- Hero Quick-Jump Audio & Proofs Actions -->
+      <div class="hero-quick-actions" aria-label="Quick Navigation to Audio Demos and Empirical Proofs">
+        <a href="#average-songs" class="btn-primary">&#9654; Jump to 3-Mode Vocal Studio</a>
+        <a href="#abx-lab" class="btn-secondary">&#127911; Try Blind /la/ ABX Lab</a>
+        <a href="#findings" class="btn-ghost">&#128202; H1&ndash;H3 &amp; RD-1&ndash;5 Proofs</a>
       </div>
 
       <!-- Dynamic Corpus & Metrics Strip -->
@@ -444,7 +451,7 @@
                 <span id="fpMarkerTypeBadge" class="marker-regime-pill">Type A · Articulatory</span>
               </div>
               <strong id="fpPrimaryMarker" class="fp-marker-title">Pharyngeals &amp; Pharyngealized Emphatics</strong>
-              <p id="fpMarkerDesc" class="fp-marker-ipa">/&#661; &#295; t&#740; d&#740; s&#740; z&#740;/</p>
+              <p id="fpMarkerDesc" class="fp-marker-ipa">/&#661; &#295; t&#740; d&#740; s&#740; &#240;&#740;/</p>
             </div>
 
             <!-- Key Prosodic & Marker Rates -->
@@ -607,7 +614,7 @@
             <div class="card live-controls-card">
               <div class="fp-header">
                 <div>
-                  <span class="fp-eyebrow">100% In-Browser WebAudio TD-PSOLA Engine</span>
+                  <span class="fp-eyebrow">100% In-Browser WebAudio TD-PSOLA Sandbox &middot; Didactic phonological perturbation demo (not a neural SVS benchmark)</span>
                   <h3>Live Custom Lyric-to-Singing Synthesizer</h3>
                 </div>
                 <span id="liveLatencyBadge" class="subtle-pill">Ready · &lt;100 ms</span>
@@ -856,7 +863,7 @@
                 <button id="btnModeDelex" class="seg-btn" type="button" title="Lyrics-free RMVPE + 48 kHz studio /la/ vocalise">Delexicalized (/la/)</button>
               </div>
               <div id="segAudioStageCaption" class="seg-stage-caption">
-                Stage 1b &middot; Purified Plain Vocal (RoFormer Vocal Sep &rarr; Dereverb &rarr; Denoise &rarr; 48 kHz FlashSR)
+                Stage 1b &middot; Purified Plain Vocal (RoFormer Vocal Sep &rarr; Dereverb &rarr; Denoise &rarr; 48 kHz FlashSR &mdash; <strong>demo listening only; 0% SR used in statistical features</strong>)
               </div>
               <div class="audio-bar-wrap compact">
                 <audio id="audioPlayer" controls preload="metadata"></audio>
@@ -918,7 +925,7 @@
             <h2 class="section-title">Blind Perceptual ABX Listening Lab</h2>
           </div>
           <p class="section-desc">
-            Test whether macro-prosodic singing style remains human-discriminable after 100% of lexical lyrics, consonants, and singer/channel cues are replaced by a single neural studio vocalist singing <code>/la/</code> (44.1&nbsp;kHz <code>PC-NSF-HiFiGAN</code>). Audition stimuli <strong>A</strong>, <strong>B</strong>, and reference <strong>X</strong> (different soloists), then decide whether <strong>X</strong> shares its language with <strong>A</strong> or <strong>B</strong>.
+            Test whether macro-prosodic singing style remains human-discriminable after 100% of lexical lyrics, consonants, and singer/channel cues are replaced by a single neural studio vocalist singing <code>/la/</code> (44.1&nbsp;kHz <code>PC-NSF-HiFiGAN</code>). Audition stimuli <strong>A</strong>, <strong>B</strong>, and reference <strong>X</strong> (different soloists), then decide whether <strong>X</strong> shares its language with <strong>A</strong> or <strong>B</strong>. This interactive lab serves as a reader self-test companion to the corpus-level acoustic proofs below.
           </p>
         </div>
 
@@ -1070,7 +1077,7 @@
               <img src="assets/figures/h2_counterfactual_ablation.png" alt="H2 Four-Condition Counterfactual Marker Neutralization" loading="lazy" />
             </div>
             <figcaption>
-              <strong>Counterfactual Marker Neutralization:</strong> Across 10,575 L1 solo songs (artist-disjoint 5-fold CV, 5,737 soloists), neutralizing H1 markers drops accuracy from 44.79% &rarr; 35.10% (LR) and 47.92% &rarr; 37.79% (LightGBM; 10,000-perm excess +7.97% / +7.69% over random ablation, <em>p</em> = 0.00010) and yields a 6.0&times; larger RBF MMD&sup2; drop (&minus;22.1% vs. &minus;3.7%).
+              <strong>Counterfactual Marker Neutralization:</strong> Across 10,575 L1 solo songs (artist-disjoint 5-fold CV, 5,737 soloists), neutralizing H1 markers drops accuracy from 44.79% &rarr; 35.10% (LR) and 47.92% &rarr; 37.79% (LightGBM; 10,000-perm excess +7.97&nbsp;pp / +7.69&nbsp;pp over random ablation, <em>p</em> = 0.00010) and yields a 6.0&times; larger RBF MMD&sup2; drop (&minus;22.1% vs. &minus;3.7%).
             </figcaption>
           </figure>
 
@@ -1139,7 +1146,7 @@
                   <td><span class="step-tag step-h2">RD-1</span></td>
                   <td><strong>H2 Variance-Collapse Artifact</strong><br /><small>Point-mean substitution shrinks marker dispersion</small></td>
                   <td>(A) Strict 19-D pure arithmetic mean-only (0 dispersion terms)<br />(B) Within-song empirical non-marker bootstrap resampling (59-D <code>mean+std+IQR</code>)</td>
-                  <td><strong>(A) +16.69%p</strong> causal excess (43.99% &rarr; 23.89% vs. 40.58%, <em>p</em> = 0.00010, MMD&sup2; ratio <strong>6.13&times;</strong>)<br /><strong>(B) +7.06%p</strong> (21-D) &amp; <strong>+4.77%p</strong> (59-D dispersion preserved, <em>p</em> = 0.00010)</td>
+                  <td><strong>(A) +16.69 pp</strong> causal excess (43.99% &rarr; 23.89% vs. 40.58%, <em>p</em> = 0.00010, MMD&sup2; ratio <strong>6.13&times;</strong>)<br /><strong>(B) +7.06 pp</strong> (21-D) &amp; <strong>+4.77 pp</strong> (59-D dispersion preserved, <em>p</em> = 0.00010)</td>
                 </tr>
                 <tr>
                   <td><span class="step-tag step-h3">RD-2</span></td>
@@ -1151,7 +1158,7 @@
                   <td><span class="step-tag step-h2">RD-3</span></td>
                   <td><strong>DSP Dereverb / Denoise Rate Imbalance</strong><br /><small>Cross-language recording era / mastering proxy</small></td>
                   <td>(A) Fold-internal OOF Ridge residualization of <code>[dereverb, denoise, lead_iso, acapella, SDR]</code><br />(B) Homogeneous uniformly dereverbed (<em>N</em>=8,214) &amp; untouched dry (<em>N</em>=2,156) subsets</td>
-                  <td><strong>(A) 100% H2 causal excess preserved (+7.88%p</strong>, <em>p</em> = 0.00010) &amp; <strong>96.1% of H3 retained</strong> (35.65%, &beta;<sub>geo</sub> <em>p</em> = 0.0003); DSP flags alone = 10.76%<br /><strong>(B) Replicated in both</strong> dereverbed (&Delta;H2 = &minus;10.84%p, H3 = 35.66%) &amp; untouched dry (&Delta;H2 = &minus;9.70%p, H3 = 30.72% LR)</td>
+                  <td><strong>(A) 100% H2 causal excess preserved (+7.88 pp</strong>, <em>p</em> = 0.00010) &amp; <strong>96.1% of H3 retained</strong> (35.65%, &beta;<sub>geo</sub> <em>p</em> = 0.0003); DSP flags alone = 10.76%<br /><strong>(B) Replicated in both</strong> dereverbed (&Delta;H2 = &minus;10.84 pp, H3 = 35.66%) &amp; untouched dry (&Delta;H2 = &minus;9.70 pp, H3 = 30.72% LR)</td>
                 </tr>
                 <tr>
                   <td><span class="step-tag step-h1">RD-4</span></td>
@@ -1174,10 +1181,37 @@
   </main>
 
   <footer class="site-footer">
-    <div class="container footer-inner">
-      <div>
-        <strong>Linguistic Fingerprints of Vocal Music</strong>
+    <div class="container footer-stack">
+      <div class="footer-inner">
+        <div>
+          <strong>Linguistic Fingerprints of Vocal Music</strong>
+          <p>15 Languages &middot; 10,575 L1 Solo Songs &middot; 5,737 Soloists &middot; Reproducible Research Companion</p>
+        </div>
+        <div class="footer-links" aria-label="Paper, Code, and Data Resources">
+          <a href="#overview" class="footer-resource-link" id="footerPaperLink" title="Preprint / manuscript link slot (update href upon arXiv release)">Paper (arXiv &middot; Preprint)</a>
+          <span class="footer-sep" aria-hidden="true">&middot;</span>
+          <a href="https://github.com/gillosae/fingerprintpp" class="footer-resource-link" target="_blank" rel="noopener noreferrer">GitHub Code</a>
+          <span class="footer-sep" aria-hidden="true">&middot;</span>
+          <a href="assets/reviewer_defenses_bundle.json" class="footer-resource-link" target="_blank" rel="noopener noreferrer">Metadata &amp; Checkpoints</a>
+        </div>
       </div>
+
+      <details class="footer-bibtex-details">
+        <summary class="footer-bibtex-summary">Cite / BibTeX Reference</summary>
+        <div class="footer-bibtex-box">
+          <div class="footer-bibtex-bar">
+            <span>BibTeX Entry (update arXiv / journal fields upon publication)</span>
+            <button type="button" id="btnCopyBibtex" class="bibtex-copy-btn">Copy BibTeX</button>
+          </div>
+          <pre class="footer-bibtex-pre"><code id="footerBibtexCode">@article{linguistic_fingerprints_vocal_music_2026,
+  title   = {Linguistic Fingerprints of Vocal Music},
+  author  = {Author(s)},
+  year    = {2026},
+  note    = {15-language, 10,575-song phoneme-conditional vocal music analysis and interactive companion},
+  url     = {https://gillosae.github.io/fingerprintpp/}
+}</code></pre>
+        </div>
+      </details>
     </div>
   </footer>
 
