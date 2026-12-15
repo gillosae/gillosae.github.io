@@ -1113,6 +1113,62 @@
             </figcaption>
           </figure>
         </div>
+
+        <!-- Adversarial Falsification & Methodological Robustness Summary Card (RD-1 to RD-5) -->
+        <div class="card attrition-table-card" style="margin-top: 22px;">
+          <div class="table-toolbar">
+            <div>
+              <span class="fp-eyebrow">Section 05B &middot; Preemptive Falsification Controls (RD-1 &ndash; RD-5)</span>
+              <h3 class="card-title">Methodological Robustness &amp; Confound-Elimination Matrix</h3>
+            </div>
+            <span class="verdict-pass-pill">&#10003; 5 / 5 Adversarial Controls Verified</span>
+          </div>
+
+          <div class="table-scroll-wrap">
+            <table class="attrition-table" aria-label="Five Adversarial Falsification Controls">
+              <thead>
+                <tr>
+                  <th>Control ID</th>
+                  <th>Potential Confound Tested</th>
+                  <th>Falsification Design</th>
+                  <th>Empirical Result (10,575 L1 Songs &middot; 5,737 Soloists)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="step-tag step-h2">RD-1</span></td>
+                  <td><strong>H2 Variance-Collapse Artifact</strong><br /><small>Point-mean substitution shrinks marker dispersion</small></td>
+                  <td>(A) Strict 19-D pure arithmetic mean-only (0 dispersion terms)<br />(B) Within-song empirical non-marker bootstrap resampling (59-D <code>mean+std+IQR</code>)</td>
+                  <td><strong>(A) +16.69%p</strong> causal excess (43.99% &rarr; 23.89% vs. 40.58%, <em>p</em> = 0.00010, MMD&sup2; ratio <strong>6.13&times;</strong>)<br /><strong>(B) +7.06%p</strong> (21-D) &amp; <strong>+4.77%p</strong> (59-D dispersion preserved, <em>p</em> = 0.00010)</td>
+                </tr>
+                <tr>
+                  <td><span class="step-tag step-h3">RD-2</span></td>
+                  <td><strong>H3 Unmodeled Phonotactics / Allophony</strong><br /><small>Residual coda/vowel cues in formants or MFCCs</small></td>
+                  <td>(A) Delete all 11 vocal-tract channels (<code>F1..F3, MFCC1..6, centroid, tilt</code>)<br />(B) Classify synthesized 44.1&nbsp;kHz <code>/la/</code> neural vocalise waveforms directly</td>
+                  <td><strong>(A) 8-ch Prosody+Phonation:</strong> 28.44% (<strong>4.27&times;</strong> chance), &beta;<sub>phylo</sub> = +0.0002 (<em>p</em> = 0.998), <strong>&beta;<sub>geo</sub> = +0.574 (<em>p</em> = 0.0003)</strong>; <strong>5-ch Pitch+Rhythm only:</strong> 24.96% (3.74&times;), <strong>&beta;<sub>geo</sub> = +0.549 (<em>p</em> = 0.0001)</strong><br /><strong>(B) <code>/la/</code> Vocalise WAVs:</strong> <strong>32.17%</strong> OOF areal acc. vs. 20% chance (<em>p</em> = 0.0010)</td>
+                </tr>
+                <tr>
+                  <td><span class="step-tag step-h2">RD-3</span></td>
+                  <td><strong>DSP Dereverb / Denoise Rate Imbalance</strong><br /><small>Cross-language recording era / mastering proxy</small></td>
+                  <td>(A) Fold-internal OOF Ridge residualization of <code>[dereverb, denoise, lead_iso, acapella, SDR]</code><br />(B) Homogeneous uniformly dereverbed (<em>N</em>=8,214) &amp; untouched dry (<em>N</em>=2,156) subsets</td>
+                  <td><strong>(A) 100% H2 causal excess preserved (+7.88%p</strong>, <em>p</em> = 0.00010) &amp; <strong>96.1% of H3 retained</strong> (35.65%, &beta;<sub>geo</sub> <em>p</em> = 0.0003); DSP flags alone = 10.76%<br /><strong>(B) Replicated in both</strong> dereverbed (&Delta;H2 = &minus;10.84%p, H3 = 35.66%) &amp; untouched dry (&Delta;H2 = &minus;9.70%p, H3 = 30.72% LR)</td>
+                </tr>
+                <tr>
+                  <td><span class="step-tag step-h1">RD-4</span></td>
+                  <td><strong>Source-Separation Phonation Smoothing</strong><br /><small><code>RoFormer</code> vs. glottal singing stabilization in <em>R<sub>c</sub></em></small></td>
+                  <td>(A) Controlled 0&nbsp;dB mix &rarr; <code>Mel-Band RoFormer</code> pass-through (180 paired windows)<br />(B) Unseparated dry acapella singing vs. dry <code>FLEURS</code> speech</td>
+                  <td><strong>(A) Contrast slopes <em>T</em><sub>sep</sub>:</strong> 0.949 (<code>CPPS</code>), 0.835 (<code>HNR</code>), 0.763 (<code>H1*-H2*</code>); calibrated <em>R<sub>c</sub></em><sup>cal</sup> stays attenuated (0.154&ndash;0.251)<br /><strong>(B) Dry unseparated acapella HNR = 24.61&nbsp;dB vs. 11.49&nbsp;dB speech</strong> (~75&ndash;85% physiological stabilization)</td>
+                </tr>
+                <tr>
+                  <td><span class="step-tag step-h3">RD-5</span></td>
+                  <td><strong>Bilingual Genre / Repertoire Mixing</strong><br /><small>Cross-language track pairs crossing Trad vs. Pop</small></td>
+                  <td>Restrict within-singer cross-language evaluation strictly to 100% same-genre <code>(artist_id, genre_tier)</code> pairs (<em>N</em> = 55 pairs across 55 soloists)</td>
+                  <td>H3 (<code>dist &ge; 2</code>) shift concordance <strong>increases from 78.79% &rarr; 81.82%</strong> (45/55, Wilcoxon <em>p</em> = 3.92&times;10<sup>&minus;8</sup>; Pop-only 80.77%, <em>p</em> = 7.79&times;10<sup>&minus;8</sup>; Formant/MFCC-free prosody H3: <strong>74.55%</strong>, <em>p</em> = 8.95&times;10<sup>&minus;7</sup>)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </section>
   </main>
