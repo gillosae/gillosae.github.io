@@ -14,19 +14,19 @@ const config = {
     events: [
         {
             name: "ACL ARR",
-            date: "2027-01-05",
+            date: "2027-01-04",
             time: "23:59:59",
             est: false
         },
         {
             name: "ICML",
-            date: "2027-01-23",
+            date: "2027-01-22",
             time: "23:59:59",
             est: false
         },
         {
             name: "Interspeech",
-            date: "2027-02-17",
+            date: "2027-02-16",
             time: "23:59:59",
             est: false
         },
@@ -38,7 +38,7 @@ const config = {
         },
         {
             name: "WASPAA",
-            date: "2027-04-22",
+            date: "2027-04-21",
             time: "23:59:59",
             est: false
         },
