@@ -32,7 +32,7 @@ const config = {
         },
         {
             name: "ISMIR",
-            date: "2027-03-17",
+            date: "2027-03-16",
             time: "23:59:59",
             est: false
         },
