@@ -211,3 +211,16 @@ table.tv tbody tr:last-child td { border-bottom: 0; }
 
 footer { border-top: 1px solid var(--grid); margin-top: 40px; padding-block: 20px 40px; font-size: 0.86rem; color: var(--ink2); }
 footer p { margin: 6px 0; max-width: none; }
+/* round 2 */
+.chart .cell-off { fill: var(--surface2); stroke: var(--axis); stroke-width: 1; }
+.chart .t-cell { font-size: 10px; fill: #ffffff; font-weight: 650; font-variant-numeric: tabular-nums; }
+.chart .t-cell-off { font-size: 11px; fill: var(--ink3); }
+.chart .capline { fill: none; stroke: var(--ink); stroke-width: 2; stroke-dasharray: 6 3; }
+.chart .line-halo { fill: none; stroke: var(--surface); stroke-width: 5; stroke-linejoin: round; opacity: 0.85; }
+.chart .floorline { fill: none; stroke: var(--s2); stroke-width: 2; }
+.ov-badge2 { fill: var(--surface); stroke: var(--s1); stroke-width: 2.2; }
+.ov-badge2-t { font-size: 12px; font-weight: 800; fill: var(--s1); }
+.clip-row4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; }
+@media (max-width: 560px) { .clip-row4 { grid-template-columns: minmax(0, 1fr); } }
+.ver-r1 { border-top-color: var(--s3); }
+.kicker2 { color: var(--s1); }
