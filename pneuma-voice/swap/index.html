@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Pneuma 음원 × 성도 바꿔 끼우기</title>
+<meta name="description" content="사람 녹음과 Pneuma 합성음을 각각 성문 음원과 성도 필터로 나눈 뒤 서로 바꿔 끼운 소리. 사람 음원 + Pneuma 1D 성도, Pneuma 음원 + 사람 성도의 소리와 임펄스, 점수.">
+<link rel="icon" href="/assets/logo.png">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-2S4N123Q9E"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-2S4N123Q9E');
+</script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<link rel="stylesheet" href="../style.css">
+<style>
+  .ov-swap { fill: var(--surface); stroke: var(--s3); stroke-width: 2; }
+  .ver-swap { border-top-color: var(--s3); }
+  .ver-s { font-size: 0.78rem; color: var(--ink3); margin-bottom: 4px; }
+  .fig-wide img { width: 100%; height: auto; border-radius: 6px; }
+  .tv tr.alt td { color: var(--ink2); }
+  .backlink { font-size: 0.9rem; }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#top">본문으로 건너뛰기</a>
+<main class="wrap" id="top">
+<header class="hero">
+  <p class="eyebrow"><a class="backlink" href="../">← Pneuma 목소리 고치기</a> · 2차 최종 · test-clean 129클립 · 2026년 12월 18일</p>
+  <h1>음원 × 성도 바꿔 끼우기</h1>
+  <p class="lead">사람의 목소리와 Pneuma의 목소리를 각각 <b>성문 음원</b>(glottal source, 성대가 만드는 펄스)과 <b>성도 필터</b>(vocal tract filter, 그 펄스를 모음과 자음으로 빚는 관)로 나눈 뒤, 둘을 서로 바꿔 곱했습니다. ②는 진짜 사람의 성대 음원을 Pneuma의 1D 성도에 통과시킨 소리이고, ③은 Pneuma의 성대 음원을 진짜 사람의 성도에 통과시킨 소리입니다. 어느 쪽이 더 자연스럽게 들리는지가, Pneuma에서 음원과 성도 중 무엇이 더 부족한지를 말해 줍니다.</p>
+  <figure class="figure"><div class="scroll"><svg class="ov" viewBox="0 0 860 270" role="img" aria-label="사람 녹음과 Pneuma 출력을 각각 음원과 성도로 나눈 뒤, 넷을 서로 바꿔 곱해 네 소리를 만드는 그림. 2번과 3번이 바꿔 끼운 소리다." xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="sA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ov-arrowhead"/></marker></defs>
+<rect x="16" y="34" width="150" height="62" rx="10" class="ov-box ov-human"/><text x="91" y="60" text-anchor="middle" class="ov-h">사람 녹음</text><text x="91" y="80" text-anchor="middle" class="ov-s">Y<tspan baseline-shift="sub" font-size="9">사람</tspan> = S · T</text>
+<rect x="16" y="174" width="150" height="62" rx="10" class="ov-box ov-model"/><text x="91" y="200" text-anchor="middle" class="ov-h">Pneuma 출력</text><text x="91" y="220" text-anchor="middle" class="ov-s">Y<tspan baseline-shift="sub" font-size="9">P</tspan> = S · T</text>
+<line x1="166" y1="65" x2="226" y2="45" class="ov-flow" marker-end="url(#sA)"/><line x1="166" y1="65" x2="226" y2="85" class="ov-flow" marker-end="url(#sA)"/>
+<line x1="166" y1="205" x2="226" y2="185" class="ov-flow" marker-end="url(#sA)"/><line x1="166" y1="205" x2="226" y2="225" class="ov-flow" marker-end="url(#sA)"/>
+<rect x="230" y="28" width="170" height="34" rx="8" class="ov-chip"/><text x="244" y="50" class="ov-s"><tspan class="ov-strong">사람 음원</tspan> S<tspan baseline-shift="sub" font-size="9">사람</tspan> (성문 펄스)</text>
+<rect x="230" y="70" width="170" height="34" rx="8" class="ov-chip"/><text x="244" y="92" class="ov-s"><tspan class="ov-strong">사람 성도</tspan> T<tspan baseline-shift="sub" font-size="9">사람</tspan> (IAIF 추정)</text>
+<rect x="230" y="168" width="170" height="34" rx="8" class="ov-chip"/><text x="244" y="190" class="ov-s"><tspan class="ov-strong">Pneuma 음원</tspan> S<tspan baseline-shift="sub" font-size="9">P</tspan> = Y<tspan baseline-shift="sub" font-size="9">P</tspan>/T<tspan baseline-shift="sub" font-size="9">P</tspan></text>
+<rect x="230" y="210" width="170" height="34" rx="8" class="ov-chip"/><text x="244" y="232" class="ov-s"><tspan class="ov-strong">Pneuma 성도</tspan> T<tspan baseline-shift="sub" font-size="9">P</tspan> (32구간 관)</text>
+<g class="ov-grid">
+<text x="640" y="22" text-anchor="middle" class="ov-tier">성도</text>
+<text x="560" y="44" text-anchor="middle" class="ov-s">사람 T</text><text x="720" y="44" text-anchor="middle" class="ov-s">Pneuma T</text>
+<text x="470" y="96" text-anchor="end" class="ov-s">사람 S</text><text x="470" y="186" text-anchor="end" class="ov-s">Pneuma S</text>
+<text x="440" y="140" text-anchor="middle" class="ov-tier" transform="rotate(-90 440 140)">음원</text>
+<rect x="490" y="56" width="140" height="76" rx="10" class="ov-box ov-human"/><text x="560" y="92" text-anchor="middle" class="ov-h">① 사람 원음</text><text x="560" y="112" text-anchor="middle" class="ov-xs">S사람 · T사람 = 원래 녹음</text>
+<rect x="650" y="56" width="140" height="76" rx="10" class="ov-box ov-swap"/><text x="720" y="92" text-anchor="middle" class="ov-h">② 바꿔 끼움</text><text x="720" y="112" text-anchor="middle" class="ov-xs">사람 음원 + Pneuma 성도</text>
+<rect x="490" y="146" width="140" height="76" rx="10" class="ov-box ov-swap"/><text x="560" y="182" text-anchor="middle" class="ov-h">③ 바꿔 끼움</text><text x="560" y="202" text-anchor="middle" class="ov-xs">Pneuma 음원 + 사람 성도</text>
+<rect x="650" y="146" width="140" height="76" rx="10" class="ov-box ov-model"/><text x="720" y="182" text-anchor="middle" class="ov-h">④ Pneuma</text><text x="720" y="202" text-anchor="middle" class="ov-xs">SP · TP = 원래 출력</text>
+</g>
+<text x="640" y="256" text-anchor="middle" class="ov-xs">25 ms 창마다 Y = S · T 로 나눈 뒤, 바꿔 곱하고 다시 이어 붙인다 (hop 6.25 ms)</text>
+</svg></div>
+  <figcaption><b>한눈에 보기.</b> 왼쪽의 두 소리를 창마다 음원 $S$와 성도 $T$로 나눕니다. 오른쪽의 2×2 칸에서 ①과 ④는 원래 소리 그대로이고, 청록 테두리의 ②와 ③이 바꿔 끼운 소리입니다.</figcaption></figure>
+</header>
+
+<section id="w1">
+  <p class="kicker">1 · 어떻게 나눴나</p>
+  <h2>창마다 $Y = S \cdot T$</h2>
+  <p>아래 식에서 위 첨자 h는 사람(human), P는 Pneuma입니다. 저장소의 진단 도구 <code>diagnose_source_vs_tract.py</code>를 그대로 썼습니다. 소리를 25 ms Hann 창으로 자르고(6.25 ms 간격, 렌더러와 같은 창) 창 $k$마다 스펙트럼 $Y_k(f)$를 구합니다. 성도 필터 $T_k(f)$를 정하면 음원은 나머지 $S_k = Y_k / T_k$입니다. 그러면 바꿔 끼운 소리는 다른 쪽의 $T$를 곱한 뒤 창들을 다시 이어 붙인 것입니다.</p>
+  <div class="formula">$$Y^{(2)}_k = S^{\mathrm{h}}_k\,T^{\mathrm{P}}_k, \qquad Y^{(3)}_k = S^{\mathrm{P}}_k\,T^{\mathrm{h}}_k, \qquad S_k = \frac{Y_k}{T_k}$$</div>
+  <ul>
+    <li><b>Pneuma의 성도 $T^{\mathrm{P}}$</b>는 추정이 아니라 모델 그 자체입니다. 인코더와 polish가 이 녹음에서 찾아낸 32구간 단면적, 연구개, 혀 옆길, 입술로 Pneuma의 관 방정식(코 가지와 부비동, 벽 손실, 입술·콧구멍 방사 포함)을 풀어 얻은 전달함수입니다.</li>
+    <li><b>사람의 성도 $T^{\mathrm{h}}$</b>는 녹음에서 추정합니다. 2단계 IAIF(Alku 1992)로 성문과 방사의 완만한 기울기(3차 극점)를 먼저 떼어 내고, 남은 스펙트럼을 F0에 맞춘 켑스트럼 리프터($\tau \lt \min(0.44\,T_0,\ 2\ \mathrm{ms})$)로 매끈하게 만든 최소 위상 필터입니다. 진짜 사람 성도라서 3D 효과(이상와 영점, 고역 교차 모드)가 들어 있습니다.</li>
+    <li>무성 창(마찰음, 파열음)은 두 쪽 모두 LPC 공명기로 대신합니다. 성대가 떨지 않는 창에서는 음원과 성도의 구분이 흐리기 때문입니다.</li>
+  </ul>
+  <div class="note"><b>주의.</b> 이 분해는 비대칭입니다. Pneuma의 성도는 정확한 물리 필터이고, 사람의 성도는 매끈하게 만든 추정치입니다. 그래서 사람 성도의 날카로운 결 일부는 사람 음원 $S^{\mathrm{h}}$에 남습니다. Pneuma 음원 $S^{\mathrm{P}}$에는 관 방정식이 담지 못한 것이 들어갑니다. 협착부의 잡음 음원, 그리고 2차의 성문 감쇠(⑤, Norton 음원의 내부 임피던스이니 음원 쪽이 맞습니다)입니다. 이 비대칭이 결론을 바꾸는지 보려고, Pneuma 출력에도 사람과 같은 IAIF 추정기를 쓴 대칭판(②′, ③′)을 함께 쟀습니다.</div>
+</section>
+
+<section id="w2">
+  <p class="kicker">2 · 점수</p>
+  <h2>음원 쪽이 더 부족하다</h2>
+  <div class='tv-wrap'><table class='tv'><thead><tr><th>조건 (test-clean 129클립)</th><th>UTMOS</th><th>DNSMOS OVRL</th><th>SIG</th><th>P.808</th><th>CER</th><th>WER</th></tr></thead><tbody><tr><td>① 사람 원음</td><td class='num'>3.925</td><td class='num'>3.031</td><td class='num'>3.290</td><td class='num'>3.562</td><td class='num'>1.7%</td><td class='num'>4.2%</td></tr><tr><td>② 사람 음원 + Pneuma 1D 성도</td><td class='num'>3.183</td><td class='num'>2.737</td><td class='num'>3.040</td><td class='num'>3.507</td><td class='num'>2.5%</td><td class='num'>5.7%</td></tr><tr><td>③ Pneuma 음원 + 사람 성도</td><td class='num'>2.365</td><td class='num'>2.679</td><td class='num'>2.890</td><td class='num'>3.320</td><td class='num'>3.3%</td><td class='num'>7.3%</td></tr><tr><td>④ Pneuma 출력</td><td class='num'>2.974</td><td class='num'>2.874</td><td class='num'>3.105</td><td class='num'>3.429</td><td class='num'>3.7%</td><td class='num'>8.5%</td></tr><tr class='alt'><td>②′ 사람 음원 + Pneuma 성도 (같은 추정기)</td><td class='num'>3.022</td><td class='num'>2.726</td><td class='num'>3.036</td><td class='num'>3.362</td><td class='num'>2.4%</td><td class='num'>5.2%</td></tr><tr class='alt'><td>③′ Pneuma 음원 + 사람 성도 (같은 추정기)</td><td class='num'>2.665</td><td class='num'>2.714</td><td class='num'>2.924</td><td class='num'>3.376</td><td class='num'>2.2%</td><td class='num'>5.6%</td></tr></tbody></table></div>
+  <p>사람 음원을 Pneuma 성도에 넣은 ②는 UTMOS 3.183입니다. Pneuma 출력 ④(2.974)보다 높습니다. 반대로 Pneuma 음원을 사람 성도에 넣은 ③은 2.365로 Pneuma 출력보다도 낮습니다. 같은 추정기를 쓴 대칭판에서도 방향은 같습니다(②′ 3.022, ③′ 2.665). 다만 차이는 줄어듭니다. 따라서 자연스러움(UTMOS) 기준으로는 Pneuma의 음원이 성도보다 더 부족합니다. 사람 음원은 남의 성도에 넣어도 자연스러움을 상당히 지키지만, Pneuma 음원은 사람 성도와 짝지으면 오히려 더 어색해집니다. Pneuma 음원이 자기 성도에 맞춰져 있다는 뜻으로 읽습니다.</p>
+  <p>알아듣기(CER)는 이야기가 다릅니다. 두 바꿔 끼운 소리 모두 Pneuma 출력(3.7%)보다 잘 들립니다(② 2.5%, ③ 3.3%, ③′ 2.2%). 특히 사람 성도를 넣은 ③′는 사람 원음(1.7%)에 가깝습니다. 무슨 말인지는 성도가, 얼마나 사람 같은지는 음원이 더 많이 정한다고 정리할 수 있습니다. 이 페이지의 본문 §3.6(음원이 너무 깨끗하다)과 §8의 남은 과제와 같은 방향입니다.</p>
+  <p>1차 최종에서 같은 분해를 해도 결과는 같은 모양입니다.</p>
+  <div class='tv-wrap'><table class='tv'><thead><tr><th>1차 최종에서 같은 분해</th><th>UTMOS</th><th>DNSMOS OVRL</th><th>P.808</th><th>CER</th></tr></thead><tbody><tr><td>① 사람 원음</td><td class='num'>3.925</td><td class='num'>3.031</td><td class='num'>3.562</td><td class='num'>—</td></tr><tr><td>② 사람 음원 + Pneuma 1D 성도</td><td class='num'>3.154</td><td class='num'>2.675</td><td class='num'>3.501</td><td class='num'>2.5%</td></tr><tr><td>③ Pneuma 음원 + 사람 성도</td><td class='num'>2.407</td><td class='num'>2.650</td><td class='num'>3.321</td><td class='num'>2.1%</td></tr><tr><td>④ Pneuma 출력</td><td class='num'>2.897</td><td class='num'>2.737</td><td class='num'>3.448</td><td class='num'>4.3%</td></tr></tbody></table></div>
+  <p>2차 수정은 주로 ④를 올렸습니다(1차 2.897 → 2차 2.974). 바꿔 끼운 소리는 ②가 3.154 → 3.183, ③이 2.407 → 2.365로 거의 같습니다. 같은 분해의 같은 칸이라도, 둘 다 Pneuma 쪽 절반이 바뀐 결과입니다.</p>
+</section>
+
+<section id="w3">
+  <p class="kicker">3 · 들어 보기와 임펄스</p>
+  <h2>여섯 클립</h2>
+  <p>본문의 “들어 보기”와 같은 클립입니다. test의 여덟 묶음 중 앞의 여섯 묶음에서 첫 클립을 가져왔고, 좋은 예를 고르지 않았습니다. 네 소리의 크기는 말소리 구간 RMS −24 dBFS로 맞췄습니다. 그림의 아래 줄이 두 종류의 임펄스입니다. 하나는 성도의 임펄스 응답 $h(t)$, 곧 성도가 펄스 하나를 받았을 때 울리는 모양입니다. 다른 하나는 음원의 성문 펄스 $s(t)$로, 사람은 닫힐 때마다 날카로운 음의 펄스가 서고 Pneuma는 그 꺾임이 무딥니다.</p>
+  <div class="clip"><div class="clip-h"><span class="clip-id">1089-134686-0027</span> <span class="clip-gt">He clasped his hands on the desk and said</span></div>
+<div class="clip-row4"><div class='ver ver-human'><div class='ver-n'>① 사람 원음</div><div class='ver-s'>사람 음원 · 사람 성도</div><audio controls preload='none' src='audio/1089-134686-0027_human.wav'></audio></div><div class='ver ver-swap'><div class='ver-n'>② 사람 음원 + Pneuma 1D 성도</div><div class='ver-s'>S<sub>사람</sub> · T<sub>Pneuma</sub></div><audio controls preload='none' src='audio/1089-134686-0027_hsrc_ptract.wav'></audio></div><div class='ver ver-swap'><div class='ver-n'>③ Pneuma 음원 + 사람 성도</div><div class='ver-s'>S<sub>Pneuma</sub> · T<sub>사람</sub></div><audio controls preload='none' src='audio/1089-134686-0027_psrc_htract.wav'></audio></div><div class='ver ver-final'><div class='ver-n'>④ Pneuma 출력</div><div class='ver-s'>Pneuma 음원 · Pneuma 성도</div><audio controls preload='none' src='audio/1089-134686-0027_pneuma.wav'></audio></div></div>
+<figure class="figure fig-wide"><picture><source srcset="img/1089-134686-0027_dark.png" media="(prefers-color-scheme: dark)"><img src="img/1089-134686-0027_light.png" alt="1089-134686-0027의 네 조건 스펙트로그램과, 점선으로 표시한 0.56초 창에서의 성도 임펄스 응답, 성도 전달함수, 성문 펄스, 음원 스펙트럼" loading="lazy" width="1540" height="814"></picture>
+<figcaption>위: 네 조건의 스펙트로그램(0–8 kHz)입니다. 점선은 아래 그림을 뽑은 0.56초의 25 ms 창입니다. 아래: 그 창에서 두 성도의 임펄스 응답 $h(t)$와 전달함수 $|T(f)|$, 두 음원의 성문 펄스 $s(t)$와 스펙트럼 $|S(f)|$입니다. 주황이 사람, 파랑이 Pneuma입니다. ②는 주황 음원에 파랑 성도를, ③은 파랑 음원에 주황 성도를 곱한 것입니다. 이 화자의 성도 길이 추정은 16.6 cm입니다.</figcaption></figure></div><div class="clip"><div class="clip-h"><span class="clip-id">1284-1180-0022</span> <span class="clip-gt">I&#x27;m afraid i don&#x27;t know much about the land of oz</span></div>
+<div class="clip-row4"><div class='ver ver-human'><div class='ver-n'>① 사람 원음</div><div class='ver-s'>사람 음원 · 사람 성도</div><audio controls preload='none' src='audio/1284-1180-0022_human.wav'></audio></div><div class='ver ver-swap'><div class='ver-n'>② 사람 음원 + Pneuma 1D 성도</div><div class='ver-s'>S<sub>사람</sub> · T<sub>Pneuma</sub></div><audio controls preload='none' src='audio/1284-1180-0022_hsrc_ptract.wav'></audio></div><div class='ver ver-swap'><div class='ver-n'>③ Pneuma 음원 + 사람 성도</div><div class='ver-s'>S<sub>Pneuma</sub> · T<sub>사람</sub></div><audio controls preload='none' src='audio/1284-1180-0022_psrc_htract.wav'></audio></div><div class='ver ver-final'><div class='ver-n'>④ Pneuma 출력</div><div class='ver-s'>Pneuma 음원 · Pneuma 성도</div><audio controls preload='none' src='audio/1284-1180-0022_pneuma.wav'></audio></div></div>
+<figure class="figure fig-wide"><picture><source srcset="img/1284-1180-0022_dark.png" media="(prefers-color-scheme: dark)"><img src="img/1284-1180-0022_light.png" alt="1284-1180-0022의 네 조건 스펙트로그램과, 점선으로 표시한 1.44초 창에서의 성도 임펄스 응답, 성도 전달함수, 성문 펄스, 음원 스펙트럼" loading="lazy" width="1540" height="814"></picture>
+<figcaption>위: 네 조건의 스펙트로그램(0–8 kHz)입니다. 점선은 아래 그림을 뽑은 1.44초의 25 ms 창입니다. 아래: 그 창에서 두 성도의 임펄스 응답 $h(t)$와 전달함수 $|T(f)|$, 두 음원의 성문 펄스 $s(t)$와 스펙트럼 $|S(f)|$입니다. 주황이 사람, 파랑이 Pneuma입니다. ②는 주황 음원에 파랑 성도를, ③은 파랑 음원에 주황 성도를 곱한 것입니다. 이 화자의 성도 길이 추정은 14.0 cm입니다.</figcaption></figure></div><div class="clip"><div class="clip-h"><span class="clip-id">237-134500-0019</span> <span class="clip-gt">He dropped a handful into her lap</span></div>
+<div class="clip-row4"><div class='ver ver-human'><div class='ver-n'>① 사람 원음</div><div class='ver-s'>사람 음원 · 사람 성도</div><audio controls preload='none' src='audio/237-134500-0019_human.wav'></audio></div><div class='ver ver-swap'><div class='ver-n'>② 사람 음원 + Pneuma 1D 성도</div><div class='ver-s'>S<sub>사람</sub> · T<sub>Pneuma</sub></div><audio controls preload='none' src='audio/237-134500-0019_hsrc_ptract.wav'></audio></div><div class='ver ver-swap'><div class='ver-n'>③ Pneuma 음원 + 사람 성도</div><div class='ver-s'>S<sub>Pneuma</sub> · T<sub>사람</sub></div><audio controls preload='none' src='audio/237-134500-0019_psrc_htract.wav'></audio></div><div class='ver ver-final'><div class='ver-n'>④ Pneuma 출력</div><div class='ver-s'>Pneuma 음원 · Pneuma 성도</div><audio controls preload='none' src='audio/237-134500-0019_pneuma.wav'></audio></div></div>
+<figure class="figure fig-wide"><picture><source srcset="img/237-134500-0019_dark.png" media="(prefers-color-scheme: dark)"><img src="img/237-134500-0019_light.png" alt="237-134500-0019의 네 조건 스펙트로그램과, 점선으로 표시한 0.98초 창에서의 성도 임펄스 응답, 성도 전달함수, 성문 펄스, 음원 스펙트럼" loading="lazy" width="1540" height="814"></picture>
+<figcaption>위: 네 조건의 스펙트로그램(0–8 kHz)입니다. 점선은 아래 그림을 뽑은 0.98초의 25 ms 창입니다. 아래: 그 창에서 두 성도의 임펄스 응답 $h(t)$와 전달함수 $|T(f)|$, 두 음원의 성문 펄스 $s(t)$와 스펙트럼 $|S(f)|$입니다. 주황이 사람, 파랑이 Pneuma입니다. ②는 주황 음원에 파랑 성도를, ③은 파랑 음원에 주황 성도를 곱한 것입니다. 이 화자의 성도 길이 추정은 14.9 cm입니다.</figcaption></figure></div><div class="clip"><div class="clip-h"><span class="clip-id">3729-6852-0010</span> <span class="clip-gt">I never had any family</span></div>
+<div class="clip-row4"><div class='ver ver-human'><div class='ver-n'>① 사람 원음</div><div class='ver-s'>사람 음원 · 사람 성도</div><audio controls preload='none' src='audio/3729-6852-0010_human.wav'></audio></div><div class='ver ver-swap'><div class='ver-n'>② 사람 음원 + Pneuma 1D 성도</div><div class='ver-s'>S<sub>사람</sub> · T<sub>Pneuma</sub></div><audio controls preload='none' src='audio/3729-6852-0010_hsrc_ptract.wav'></audio></div><div class='ver ver-swap'><div class='ver-n'>③ Pneuma 음원 + 사람 성도</div><div class='ver-s'>S<sub>Pneuma</sub> · T<sub>사람</sub></div><audio controls preload='none' src='audio/3729-6852-0010_psrc_htract.wav'></audio></div><div class='ver ver-final'><div class='ver-n'>④ Pneuma 출력</div><div class='ver-s'>Pneuma 음원 · Pneuma 성도</div><audio controls preload='none' src='audio/3729-6852-0010_pneuma.wav'></audio></div></div>
+<figure class="figure fig-wide"><picture><source srcset="img/3729-6852-0010_dark.png" media="(prefers-color-scheme: dark)"><img src="img/3729-6852-0010_light.png" alt="3729-6852-0010의 네 조건 스펙트로그램과, 점선으로 표시한 0.82초 창에서의 성도 임펄스 응답, 성도 전달함수, 성문 펄스, 음원 스펙트럼" loading="lazy" width="1540" height="814"></picture>
+<figcaption>위: 네 조건의 스펙트로그램(0–8 kHz)입니다. 점선은 아래 그림을 뽑은 0.82초의 25 ms 창입니다. 아래: 그 창에서 두 성도의 임펄스 응답 $h(t)$와 전달함수 $|T(f)|$, 두 음원의 성문 펄스 $s(t)$와 스펙트럼 $|S(f)|$입니다. 주황이 사람, 파랑이 Pneuma입니다. ②는 주황 음원에 파랑 성도를, ③은 파랑 음원에 주황 성도를 곱한 것입니다. 이 화자의 성도 길이 추정은 15.2 cm입니다.</figcaption></figure></div><div class="clip"><div class="clip-h"><span class="clip-id">4992-23283-0001</span> <span class="clip-gt">Miss milner&#x27;s health is not good</span></div>
+<div class="clip-row4"><div class='ver ver-human'><div class='ver-n'>① 사람 원음</div><div class='ver-s'>사람 음원 · 사람 성도</div><audio controls preload='none' src='audio/4992-23283-0001_human.wav'></audio></div><div class='ver ver-swap'><div class='ver-n'>② 사람 음원 + Pneuma 1D 성도</div><div class='ver-s'>S<sub>사람</sub> · T<sub>Pneuma</sub></div><audio controls preload='none' src='audio/4992-23283-0001_hsrc_ptract.wav'></audio></div><div class='ver ver-swap'><div class='ver-n'>③ Pneuma 음원 + 사람 성도</div><div class='ver-s'>S<sub>Pneuma</sub> · T<sub>사람</sub></div><audio controls preload='none' src='audio/4992-23283-0001_psrc_htract.wav'></audio></div><div class='ver ver-final'><div class='ver-n'>④ Pneuma 출력</div><div class='ver-s'>Pneuma 음원 · Pneuma 성도</div><audio controls preload='none' src='audio/4992-23283-0001_pneuma.wav'></audio></div></div>
+<figure class="figure fig-wide"><picture><source srcset="img/4992-23283-0001_dark.png" media="(prefers-color-scheme: dark)"><img src="img/4992-23283-0001_light.png" alt="4992-23283-0001의 네 조건 스펙트로그램과, 점선으로 표시한 1.27초 창에서의 성도 임펄스 응답, 성도 전달함수, 성문 펄스, 음원 스펙트럼" loading="lazy" width="1540" height="814"></picture>
+<figcaption>위: 네 조건의 스펙트로그램(0–8 kHz)입니다. 점선은 아래 그림을 뽑은 1.27초의 25 ms 창입니다. 아래: 그 창에서 두 성도의 임펄스 응답 $h(t)$와 전달함수 $|T(f)|$, 두 음원의 성문 펄스 $s(t)$와 스펙트럼 $|S(f)|$입니다. 주황이 사람, 파랑이 Pneuma입니다. ②는 주황 음원에 파랑 성도를, ③은 파랑 음원에 주황 성도를 곱한 것입니다. 이 화자의 성도 길이 추정은 14.6 cm입니다.</figcaption></figure></div><div class="clip"><div class="clip-h"><span class="clip-id">5683-32879-0015</span> <span class="clip-gt">Yes said rachel</span></div>
+<div class="clip-row4"><div class='ver ver-human'><div class='ver-n'>① 사람 원음</div><div class='ver-s'>사람 음원 · 사람 성도</div><audio controls preload='none' src='audio/5683-32879-0015_human.wav'></audio></div><div class='ver ver-swap'><div class='ver-n'>② 사람 음원 + Pneuma 1D 성도</div><div class='ver-s'>S<sub>사람</sub> · T<sub>Pneuma</sub></div><audio controls preload='none' src='audio/5683-32879-0015_hsrc_ptract.wav'></audio></div><div class='ver ver-swap'><div class='ver-n'>③ Pneuma 음원 + 사람 성도</div><div class='ver-s'>S<sub>Pneuma</sub> · T<sub>사람</sub></div><audio controls preload='none' src='audio/5683-32879-0015_psrc_htract.wav'></audio></div><div class='ver ver-final'><div class='ver-n'>④ Pneuma 출력</div><div class='ver-s'>Pneuma 음원 · Pneuma 성도</div><audio controls preload='none' src='audio/5683-32879-0015_pneuma.wav'></audio></div></div>
+<figure class="figure fig-wide"><picture><source srcset="img/5683-32879-0015_dark.png" media="(prefers-color-scheme: dark)"><img src="img/5683-32879-0015_light.png" alt="5683-32879-0015의 네 조건 스펙트로그램과, 점선으로 표시한 0.56초 창에서의 성도 임펄스 응답, 성도 전달함수, 성문 펄스, 음원 스펙트럼" loading="lazy" width="1540" height="814"></picture>
+<figcaption>위: 네 조건의 스펙트로그램(0–8 kHz)입니다. 점선은 아래 그림을 뽑은 0.56초의 25 ms 창입니다. 아래: 그 창에서 두 성도의 임펄스 응답 $h(t)$와 전달함수 $|T(f)|$, 두 음원의 성문 펄스 $s(t)$와 스펙트럼 $|S(f)|$입니다. 주황이 사람, 파랑이 Pneuma입니다. ②는 주황 음원에 파랑 성도를, ③은 파랑 음원에 주황 성도를 곱한 것입니다. 이 화자의 성도 길이 추정은 14.9 cm입니다.</figcaption></figure></div>
+</section>
+
+<section id="w4">
+  <p class="kicker">4 · 재현</p>
+  <h2>파일과 명령</h2>
+  <p>입력은 2차 최종 test 실행의 <code>bench_bundle.npz</code>(녹음, polish 출력, 추론한 제어 궤적, 성도 길이)입니다. <code>swap_export.py</code>가 저장소의 <code>diagnose_source_vs_tract.py</code> 함수를 불러 129클립 전부를 네 조건으로 다시 합성합니다(<code>SWAP_SYM=1</code>이면 대칭판). <code>score_mos.py</code>와 <code>swap_whisper.py</code>가 UTMOS·DNSMOS와 Whisper large-v3-turbo CER을 잽니다. 결과와 스크립트는 <code>runs/claude_vocal_fixes_20261217/results/swap</code>과 <code>scripts/</code>에 있습니다.</p>
+  <p><a href="../">← 본문으로 돌아가기</a></p>
+</section>
+</main>
+<footer><div class="wrap"><p>데이터: LibriSpeech test-clean (CC BY 4.0). 분해: 저장소의 diagnose_source_vs_tract.py (IAIF, Alku 1992). 측정: UTMOS22-Strong, DNSMOS P.835·P.808, Whisper large-v3-turbo.</p></div></footer>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script defer src="../page.js"></script>
+<script src="/assets/js/pages.js" defer></script>
+</body>
+</html>
