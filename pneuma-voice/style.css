@@ -224,3 +224,23 @@ footer p { margin: 6px 0; max-width: none; }
 @media (max-width: 560px) { .clip-row4 { grid-template-columns: minmax(0, 1fr); } }
 .ver-r1 { border-top-color: var(--s3); }
 .kicker2 { color: var(--s1); }
+/* round 3 */
+.chart .band { fill: var(--s2); opacity: 0.13; }
+.chart .t-band { font-size: 11px; fill: var(--ink2); }
+.chart .refdash { stroke: var(--ink2); stroke-width: 1.2; stroke-dasharray: 5 4; }
+.chart .ci { stroke: var(--s1); stroke-width: 2; stroke-linecap: round; }
+.chart .pt-hollow { fill: var(--surface); stroke: var(--s1); stroke-width: 2; }
+.kicker3 { color: var(--s3); }
+.ov-badge3 { fill: var(--ink); }
+.ov-badge3-t { font-size: 12px; font-weight: 800; fill: var(--surface); }
+.ov-call { fill: var(--surface2); stroke: none; }
+.ov-fold-m { fill: var(--s1); opacity: 0.85; }
+.ov-press { fill: none; stroke: var(--s2); stroke-width: 1.8; }
+.ov-arrowhead-h { fill: var(--s2); }
+.ov-area { fill: none; stroke-width: 2; stroke-linejoin: round; }
+.ov-area-1 { stroke: var(--mute); } .ov-area-2 { stroke: var(--s1); } .ov-area-3 { stroke: var(--s3); }
+.ov-grad { stroke: var(--s3); stroke-width: 1.8; fill: none; stroke-dasharray: 5 4; }
+.ov-arrowhead-g { fill: var(--s3); }
+.ov-cross { stroke: var(--bad); stroke-width: 2.2; }
+.num-badge3 { display: inline-grid; place-items: center; min-width: 1.35em; height: 1.35em; padding: 0 0.2em; border-radius: 5px; background: var(--ink); color: var(--surface); font-size: 0.78em; font-weight: 800; vertical-align: 0.08em; margin-right: 3px; }
+table.tv.plain td { white-space: normal; }
