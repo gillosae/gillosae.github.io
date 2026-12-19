@@ -244,3 +244,12 @@ footer p { margin: 6px 0; max-width: none; }
 .ov-cross { stroke: var(--bad); stroke-width: 2.2; }
 .num-badge3 { display: inline-grid; place-items: center; min-width: 1.35em; height: 1.35em; padding: 0 0.2em; border-radius: 5px; background: var(--ink); color: var(--surface); font-size: 0.78em; font-weight: 800; vertical-align: 0.08em; margin-right: 3px; }
 table.tv.plain td { white-space: normal; }
+/* review check (2026-12-19) */
+.chart .conn { stroke: var(--axis); stroke-width: 2; stroke-linecap: round; }
+.chart .mk-fd { fill: var(--ink); }
+.chart .mk-sur { fill: var(--surface); stroke: var(--s1); stroke-width: 2.2; }
+.chart .mk-ex { fill: var(--s3); stroke: var(--surface); stroke-width: 1.2; }
+.legend-row i.lg-fd { width: 9px; height: 9px; border-radius: 50%; background: var(--ink); }
+.legend-row i.lg-sur { border-radius: 50%; background: var(--surface); box-shadow: inset 0 0 0 2px var(--s1); }
+.legend-row i.lg-ex { border-radius: 50%; background: var(--s3); }
+.legend-row i.lg-ln { width: 16px; height: 3px; border-radius: 2px; }
